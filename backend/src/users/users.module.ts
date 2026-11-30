@@ -6,9 +6,9 @@ import { StatsController } from './stats.controller.js';
 import { StatsService } from './stats.service.js';
 
 @Module({
-    imports: [PrismaModule],
-    controllers: [UsersController, StatsController],
-    providers: [UsersService, StatsService],
-    exports: [UsersService]
+  imports: [PrismaModule],
+  controllers: [UsersController, StatsController],
+  providers: [UsersService, StatsService],
+  exports: [UsersService],
 })
 export class UsersModule {}

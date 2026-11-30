@@ -87,4 +87,15 @@ describe('StatsService', () => {
     );
     expect(prisma.gamePlayer.aggregate).not.toHaveBeenCalled();
   });
+
+  it('returns an empty leaderboard page with the global total', async () => {
+    prisma.$queryRaw
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ total: 14 }]);
+
+    await expect(service.getLeaderboard(3)).resolves.toEqual({
+      data: [],
+      meta: { total: 14, page: 3, limit: 10, totalPages: 2 },
+    });
+  });
 });

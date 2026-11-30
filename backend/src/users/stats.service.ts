@@ -16,7 +16,6 @@ interface LeaderboardRow {
   avatarUrl: string | null;
   score: number;
   gamesPlayed: number;
-  total: number;
 }
 
 @Injectable()
@@ -61,10 +60,7 @@ export class StatsService {
           players: { some: { userId: user.id } },
         },
         _count: { categoryId: true },
-        orderBy: [
-          { _count: { categoryId: 'desc' } },
-          { categoryId: 'asc' },
-        ],
+        orderBy: [{ _count: { categoryId: 'desc' } }, { categoryId: 'asc' }],
         take: 1,
       }),
     ]);
@@ -154,33 +150,40 @@ export class StatsService {
 
   async getLeaderboard(page: number): Promise<LeaderboardDto> {
     const offset = (page - 1) * PAGE_SIZE;
-    const rows = await this.prisma.$queryRaw<LeaderboardRow[]>(Prisma.sql`
-      WITH totals AS (
-        SELECT player."userId",
-               SUM(player.score)::int AS score,
-               COUNT(*)::int AS "gamesPlayed"
+    const [rows, count] = await Promise.all([
+      this.prisma.$queryRaw<LeaderboardRow[]>(Prisma.sql`
+        WITH totals AS (
+          SELECT player."userId",
+                 SUM(player.score)::int AS score,
+                 COUNT(*)::int AS "gamesPlayed"
+          FROM "GamePlayer" player
+          JOIN "Game" game ON game.id = player."gameId"
+          WHERE game.status = 'FINISHED'
+          GROUP BY player."userId"
+        ),
+        ranked AS (
+          SELECT totals.*,
+                 RANK() OVER (ORDER BY totals.score DESC)::int AS rank
+          FROM totals
+        )
+        SELECT ranked.rank, user_record.id AS "userId",
+               user_record."userName", user_record."avatarUrl",
+               ranked.score, ranked."gamesPlayed"
+        FROM ranked
+        JOIN "User" user_record ON user_record.id = ranked."userId"
+        ORDER BY ranked.score DESC, user_record.id ASC
+        LIMIT ${PAGE_SIZE} OFFSET ${offset}
+      `),
+      this.prisma.$queryRaw<{ total: number }[]>(Prisma.sql`
+        SELECT COUNT(DISTINCT player."userId")::int AS total
         FROM "GamePlayer" player
         JOIN "Game" game ON game.id = player."gameId"
         WHERE game.status = 'FINISHED'
-        GROUP BY player."userId"
-      ),
-      ranked AS (
-        SELECT totals.*,
-               RANK() OVER (ORDER BY totals.score DESC)::int AS rank,
-               COUNT(*) OVER ()::int AS total
-        FROM totals
-      )
-      SELECT ranked.rank, user_record.id AS "userId",
-             user_record."userName", user_record."avatarUrl",
-             ranked.score, ranked."gamesPlayed", ranked.total
-      FROM ranked
-      JOIN "User" user_record ON user_record.id = ranked."userId"
-      ORDER BY ranked.score DESC, user_record.id ASC
-      LIMIT ${PAGE_SIZE} OFFSET ${offset}
-    `);
-    const total = rows[0]?.total ?? 0;
+      `),
+    ]);
+    const total = count[0]?.total ?? 0;
     return {
-      data: rows.map(({ total: _total, ...row }) => row),
+      data: rows,
       meta: {
         total,
         page,
