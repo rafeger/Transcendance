@@ -25,8 +25,9 @@ export default function PublicRoomCard({ room, onJoin, disabled = false }: Props
             <button onClick={() => onJoin(room.code)}
             disabled={isFull || disabled}
             className="mt-4 w-full rounded-lg border border-white/20 bg-blue-600 py-2
-            hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40">
-                {isFull ? "Room Full" : "Join Room"}
+            hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40 text-white">
+                {isFull ? "Room Full" : room.status === "playing" ? "Game started"
+                : "Join Room"}
             </button>
         </div>
     );
