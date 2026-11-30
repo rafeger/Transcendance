@@ -112,13 +112,13 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     client.data.profile = profile;
 
     this.registry.add(userId, client);
-    client.join(LOBBY_CHANNEL);
+    void client.join(LOBBY_CHANNEL);
     // cameback in time 
     this.cancelLeaveTimer(userId);
 
     // already in a room (a second tab, or a refresh) - all sockets must GET IT
     const current = this.rooms.getRoomOf(userId);
-    if (current) client.join(roomChannel(current.code));
+    if (current) void client.join(roomChannel(current.code));
 
     this.logger.log(`Connected : user=${userId} socket=${client.id}
                 (${this.registry.count(userId)} socket(s))`);
@@ -297,12 +297,12 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   // all the user's sockets (everytabs), not just the one that sent the msg
   private joinChannel(userId: number, code: string): void {
     for (const socket of this.registry.getSockets(userId)) {
-      socket.join(roomChannel(code));
+      void socket.join(roomChannel(code));
     }
   }
   private leaveChannel(userId: number, code: string): void {
     for (const socket of this.registry.getSockets(userId)) {
-      socket.leave(roomChannel(code));
+      void socket.leave(roomChannel(code));
     }
   }
   // sends message to all sockets of one
