@@ -2,8 +2,8 @@ import { useState, type SubmitEvent } from "react";
 import { Button, Input, Select } from "../ui";
 import type { CreateRoomInput } from "../../contexts/RoomContext";
 
-const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
-const NAME_MAX_LENGTH = 30;
+// const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
+// const NAME_MAX_LENGTH = 30;
 
 type CreateRoomProps = {
     onCreate: (input: CreateRoomInput) => void;
