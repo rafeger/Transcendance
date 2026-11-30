@@ -87,6 +87,7 @@ model Game {
 
 
   @@index([categoryId])
+  @@index([status, endedAt])
 }
 
 model Category {
@@ -144,4 +145,5 @@ model GamePlayer {
 
   @@unique([gameId, userId]) // player joins once 
   @@index([userId])
+  @@index([userId, gameId])
 }
