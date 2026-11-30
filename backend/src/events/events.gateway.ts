@@ -122,12 +122,15 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     this.logger.log(`Connected : user=${userId} socket=${client.id}
                 (${this.registry.count(userId)} socket(s))`);
-
+    // need to take out afterwards
     this.server.emit('room', client.id + ' joined');
+
+    client.emit('session:ready', { userId });
   }
 
   private extractJwtFromCookie(client: Socket): string | null {
     const cookieHeader: string | undefined = client.handshake.headers?.cookie;
+    // need to take out afterwards
     this.logger.debug(`Cookie header reçu : ${cookieHeader}`); //debug
     if (!cookieHeader) {
       return null;
@@ -154,6 +157,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     } else {
       this.logger.log(`Socket not Authentified closed : ${client.id}`);
     }
+    // need to take out afterwards
     this.server.emit('room', client.id + ' left');
   }
 
@@ -200,7 +204,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       const room = this.rooms.create(profile, dto);
       this.joinChannel(profile.userId, room.code);
       this.emitRoomState(room);
-      if (room.isPublic) this.emitLobbyRooms(); // a new room in the list
+      if (room.isPublic) this.emitLobbyRooms();
       return { room };
     });
   }
@@ -215,7 +219,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       const room = this.rooms.join(profile, dto.roomCode);
       this.joinChannel(profile.userId, room.code);
       this.emitRoomState(room);
-      if (room.isPublic) this.emitLobbyRooms(); // player count changed
+      if (room.isPublic) this.emitLobbyRooms();
       return { room };
     });
   }
@@ -272,14 +276,13 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   // everything "leaving a room" means (room:leave)
   private removeFromRoom(userId: number): void {
     const result = this.rooms.leave(userId);
-    if (!result) return; // was in no room
+    if (!result) return;
 
     this.leaveChannel(userId, result.room.code);
     // tell all the user's tabs, so they don't keep
     this.emitToUser(userId, 'room:closed', { code: result.room.code });
     // tell players restants (new host, one player fewer)
     if (!result.deleted) this.emitRoomState(result.room);
-    // count, host name, or the room is gone from the list
     if (result.room.isPublic) this.emitLobbyRooms();
   }
 

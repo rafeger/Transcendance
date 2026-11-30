@@ -132,7 +132,7 @@ export class RoomsService {
     }
 
     if (room.hostId === userId) {
-      room.hostId = room.players[0].userId; // earliest arrival
+      room.hostId = room.players[0].userId;
       this.logger.log(`Room ${code}: host transferred to user=${room.hostId}`);
     }
     return { room: this.copy(room), deleted: false };
@@ -181,7 +181,6 @@ export class RoomsService {
     return code;
   }
 
-  // Callers get a copy, so nothing outside this service can mutate a room.
   private copy(room: RoomState): RoomState {
     return { ...room, players: room.players.map((p) => ({ ...p })) };
   }

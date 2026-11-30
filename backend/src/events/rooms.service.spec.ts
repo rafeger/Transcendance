@@ -113,7 +113,6 @@ describe('RoomsService', () => {
 
       expect(() => rooms.join(dave, room.code)).toThrow('ROOM_FULL');
       expect(rooms.getRoomOf(alice.userId)!.players).toHaveLength(3);
-      // The refused player is in no room, so they can still create their own.
       expect(rooms.getRoomOf(dave.userId)).toBeNull();
     });
   });

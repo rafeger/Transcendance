@@ -1,35 +1,32 @@
-import type { Room } from "../../types/room";
+import type { RoomSummary } from "../../types/room";
 
 type Props = {
-    room: Room;
+    room: RoomSummary;
     onJoin: (code: string) => void;
+    disabled?: boolean;
 };
 
-export default function PublicRoomCard({ room, onJoin }: Props) {
-    const isFull = room.players.length >= room.maxPlayers;
-    const canJoin = room.status === "waiting" && !isFull;
+export default function PublicRoomCard({ room, onJoin, disabled = false }: Props) {
+    const isFull = room.playerCount >= room.maxPlayers;
 
     return (
         <div className="rounded-xl border border-gray-700 bg-gray-900 p-4">
             <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold text-white">{room.name}</h3>
-                <span className="text-sm text-green-400">
-                    {room.status === "waiting" ? "Waiting" : "Playing"}
-                </span>
+                <span className="text-sm text-green-400">Waiting</span>
             </div>
 
             <div className="mt-3 flex justify-between text-sm text-gray-400">
-                <span>Host: {room.host}</span>
-                <span>{room.players.length}/{room.maxPlayers} players</span>
+                <span>Host: {room.hostName}</span>
+                <span>{room.playerCount}/{room.maxPlayers} players</span>
             </div>
             <p className="mt-2 text-sm text-slate-400">Code: {room.code}</p>
 
-            <button onClick={() =>onJoin(room.code)}
-            disabled={!canJoin}
+            <button onClick={() => onJoin(room.code)}
+            disabled={isFull || disabled}
             className="mt-4 w-full rounded-lg border border-white/20 bg-blue-600 py-2
             hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40">
-                {isFull ? "Room Full" : room.status === "playing" ? "Game started"
-                : "Join Room"}
+                {isFull ? "Room Full" : "Join Room"}
             </button>
         </div>
     );

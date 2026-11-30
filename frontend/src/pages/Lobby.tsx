@@ -3,14 +3,32 @@ import PublicRoomCard from '../components/lobby/PublicRoomCard';
 import { useNavigate } from 'react-router-dom';
 import CreateRoomForm from '../components/lobby/CreateRoomForm';
 import { useRoom } from '../contexts/useRoom';
+import type { CreateRoomInput, RoomResult } from '../contexts/RoomContext';
+import type { RoomState } from '../types/room';
 import { useTheme } from '../contexts/ThemeContext';
-import { Card, Button, Input } from '../components/ui';
+import { Card, Button, Input, useToast } from '../components/ui';
+import { roomErrorMessage } from '../lib/roomErrors';
 
 function Lobby() {
     const { isDark } = useTheme();
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [codeQuiz, setCodeQuiz] = useState("");
-    const { rooms, createRoom, joinRoom } = useRoom();
+
+    const [pending, setPending] = useState(false);
+    const { rooms, currentRoom, createRoom, joinRoom } = useRoom();
+
+    async function goToRoom(request: Promise<RoomResult<{ room: RoomState }>>) {
+        setPending(true);
+        const answer = await request;
+        setPending(false);
+
+        if (!answer.ok) {
+            showToast({ variant: 'error', message: roomErrorMessage(answer.code) });
+            return;
+        }
+        navigate(`/room/${answer.room.code}`);
+    }
 
     function handleJoinLobby(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -19,27 +37,15 @@ function Lobby() {
         if (!code) {
             return ;
         }
-
-        const room = joinRoom(codeQuiz.trim());
-        if (!room) {
-            alert("Room not found, full or already started!");
-            return ;
-        }
-        navigate(`/room/${room.code}`);
+        goToRoom(joinRoom(code));
     }
 
     function handleRoom(code: string) {
-        const room = joinRoom(code);
-        if (!room) {
-            alert("This room cannot be joined!");
-            return ;
-        }
-        navigate(`/room/${room.code}`);
+        goToRoom(joinRoom(code));
     }
 
-    function handleCreateRoom(name: string, maxPlayers: number) {
-        const newRoom = createRoom(name, maxPlayers);
-        navigate(`/room/${newRoom.code}`);
+    function handleCreateRoom(input: CreateRoomInput) {
+        goToRoom(createRoom(input));
     }
 
     return (
@@ -49,9 +55,21 @@ function Lobby() {
                 <p className="text-center mt-4 text-slate-400">Join your friends be ready to play!</p>
             </div>
 
+            {}
+            {currentRoom && (
+                <section className="mt-10 mx-auto max-w-3xl">
+                    <Card padding="lg" className="flex items-center justify-between gap-4">
+                        <p>You are in the room <strong>{currentRoom.name}</strong> ({currentRoom.code}).</p>
+                        <Button onClick={() => navigate(`/room/${currentRoom.code}`)}>
+                            Back to my room
+                        </Button>
+                    </Card>
+                </section>
+            )}
+
             <section className="mt-10 mx-auto max-w-3xl">
                 <Card padding="lg">
-                    <CreateRoomForm onCreate={handleCreateRoom} />
+                    <CreateRoomForm onCreate={handleCreateRoom} submitting={pending} />
                 </Card>
             </section>
 
@@ -68,7 +86,7 @@ function Lobby() {
                             <Input label="" type="text" placeholder="Enter the quiz code"
                             value={codeQuiz} onChange={(e) => setCodeQuiz(e.target.value)} />
                         </div>
-                        <Button type="submit">Join a room</Button>
+                        <Button type="submit" loading={pending}>Join a room</Button>
                     </form>
                 </Card>
             </section>
@@ -81,11 +99,18 @@ function Lobby() {
                     </span>
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                    {rooms.map((room) => (
-                        <PublicRoomCard key={room.id} room={room} onJoin={handleRoom}/>
-                    ))}
-                </div>
+                {rooms.length === 0 ? (
+                    <p className="text-center text-muted">
+                        No public room yet. Create one!
+                    </p>
+                ) : (
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        {rooms.map((room) => (
+                            <PublicRoomCard key={room.code} room={room}
+                            onJoin={handleRoom} disabled={pending} />
+                        ))}
+                    </div>
+                )}
             </section>
         </main>
     );

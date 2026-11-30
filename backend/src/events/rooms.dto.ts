@@ -14,7 +14,6 @@ import {
 } from 'class-validator';
 import { MAX_PLAYERS, MIN_PLAYERS } from './rooms.service.js';
 
-// room:create
 export class CreateRoomDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
@@ -31,7 +30,6 @@ export class CreateRoomDto {
   isPublic!: boolean;
 }
 
-// room:join
 // check only the struct
 // remember upper the code and ROOM_NOT_FOUND if !room.
 export class JoinRoomDto {
@@ -41,7 +39,6 @@ export class JoinRoomDto {
   roomCode!: string;
 }
 
-// room:ready
 export class ReadyDto {
   @IsBoolean()
   ready!: boolean;
