@@ -9,7 +9,6 @@ type CreateRoomProps = {
         category: Category,
         difficulty: "easy" | "medium" | "hard",
         nbQuestions: number,
-        timeLimit: number,
     ) => void;
 };
 
@@ -20,7 +19,6 @@ function CreateRoomForm({ onCreate }: CreateRoomProps) {
     const [category, setCategory] = useState<Category>("maths");
     const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
     const [nbQuestions, setNbQuestions] = useState(5);
-    const [timeLimit, setTimeLimit] = useState(10);
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -32,7 +30,7 @@ function CreateRoomForm({ onCreate }: CreateRoomProps) {
             return;
         }
         setError("");
-        onCreate(roomName, maxPlayers, category, difficulty, nbQuestions, timeLimit);
+        onCreate(roomName, maxPlayers, category, difficulty, nbQuestions);
     }
 
     return (
@@ -83,14 +81,7 @@ function CreateRoomForm({ onCreate }: CreateRoomProps) {
                     onChange={(event) => setNbQuestions(Number(event.target.value))}>
                         <option value={5}>5</option>
                         <option value={10}>10</option>
-                        <option value={20}>20</option>
-                    </Select>
-
-                    <Select label='Time limit' value={timeLimit} className='pb-2'
-                    onChange={(event) => setTimeLimit(Number(event.target.value))}>
-                        <option value={5}>5</option>
-                        <option value={7}>7</option>
-                        <option value={10}>10</option>
+                        <option value={15}>15</option>
                     </Select>
                 </div>
 
