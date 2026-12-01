@@ -61,9 +61,6 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 </div>
 
                 <div className="justify-end">
-                    <Button type="submit" variant="primary" size="md">
-                        Create a room
-                    </Button>
                 </div>
 
                 <label className="flex items-center gap-2 text-sm">
