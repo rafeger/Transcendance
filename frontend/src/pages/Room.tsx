@@ -1,61 +1,87 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { useRoom } from "../contexts/useRoom";
+import { useAuth } from "../contexts/useAuth";
+import { useToast } from "../components/ui";
+import { roomErrorMessage } from "../lib/roomErrors";
 import PlayerCard from "../components/room/PlayerCard";
 
 function Room() {
-    const { code } = useParams();
+    const { code = "" } = useParams();
     const navigate = useNavigate();
+    const { showToast } = useToast();
+    const { user } = useAuth();
+    const { currentRoom, isSynced, joinRoom, leaveRoom, setReady } = useRoom();
+    // true while waiting for the server: buttons are disabled in between
+    const [pending, setPending] = useState(false);
 
-    const {
-        getRoom,
-        currentPlayer,
-        leaveRoom,
-        removePlayer,
-        startRoom,
-        toggleReady,
-    } = useRoom();
-
-    const room = code ? getRoom(code) : undefined;
-
-    if (!room) {
+    // not loaded yet (first load, refresh, recon) wait for server
+    if (!isSynced) {
         return (
             <main className="min-h-screen bg-slate-950 p-10 text-white">
-                <p>Room not found.</p>
-                <button onClick={() => navigate("/lobby")}>
-                    Back to Lobby
-                </button>
+                <p>Loading…</p>
             </main>
         );
     }
 
-    const currentRoom = room;
+    // in a room, but not the one in the URL: go to me room
+    if (currentRoom && currentRoom.code !== code.toUpperCase()) {
+        return <Navigate to={`/room/${currentRoom.code}`} replace />;
+    }
 
-    const isHost = room.players.some(
-        (player) => player.id === currentPlayer.id && player.isHost
-    );
+    // im in no room: i opened an invite link, or i just left this room
+    //    (maybe from another tab). choose i for me
+    if (!currentRoom) {
+        async function handleJoin() {
+            setPending(true);
+            const answer = await joinRoom(code);
+            setPending(false);
+            if (!answer.ok) {
+                showToast({ variant: "error", message: roomErrorMessage(answer.code) });
+            }
+        }
 
-    function handleLeaveRoom() {
-        leaveRoom(currentRoom.code);
+        return (
+            <main className="min-h-screen bg-slate-950 p-10 text-white">
+                <p>You are not in the room {code.toUpperCase()}.</p>
+                <div className="mt-4 flex gap-3">
+                    <button onClick={handleJoin} disabled={pending}
+                    className="rounded-lg bg-blue-600 px-4 py-2 hover:bg-blue-500 disabled:opacity-40">
+                        Join this room
+                    </button>
+                    <button onClick={() => navigate("/lobby")}
+                    className="rounded-lg border border-white/20 px-4 py-2">
+                        Back to Lobby
+                    </button>
+                </div>
+            </main>
+        );
+    }
+
+// im in this room show me
+    const room = currentRoom;
+    const me = room.players.find((player) => player.userId === user?.id);
+    const host = room.players.find((player) => player.userId === room.hostId);
+    const readyCount = room.players.filter((player) => player.ready).length;
+
+    async function handleLeaveRoom() {
+        setPending(true);
+        const answer = await leaveRoom();
+        setPending(false);
+        if (!answer.ok) {
+            showToast({ variant: "error", message: roomErrorMessage(answer.code) });
+            return;
+        }
         navigate("/lobby");
     }
 
-    function handleRemovePlayer(playerId: string) {
-        const success = removePlayer(currentRoom.code, playerId);
-
-        if (!success) {
-            alert("Unable to remove this player.");
+    async function handleToggleReady() {
+        setPending(true);
+        const answer = await setReady(!me?.ready);
+        setPending(false);
+        if (!answer.ok) {
+            showToast({ variant: "error", message: roomErrorMessage(answer.code) });
         }
-    }
-
-    function handleStartGame() {
-        const success = startRoom(currentRoom.code);
-
-        if (!success) {
-            alert("You cannot start this game.");
-            return;
-        }
-
-        alert("Game started!");
     }
 
     return (
@@ -68,62 +94,54 @@ function Room() {
 
                 <p className="mt-4 text-center text-slate-400">
                     Room code: {room.code}
+                    {!room.isPublic && " (private: share this code to invite friends)"}
                 </p>
 
                 <section className="mt-10 rounded-2xl bg-indigo-900 p-6">
 
-                    {/* Room information */}
+                    {/*room information*/}
                     <div className="flex items-center justify-between">
                         <h2 className="text-2xl font-semibold">
                             {room.name}
                         </h2>
 
                         <span className="text-green-400">
-                            {room.status}
+                            {readyCount}/{room.players.length} ready
                         </span>
                     </div>
 
+                    {/* chqnges by itself when the host leaves (host transfer) */}
                     <p className="mt-4 text-slate-300">
-                        Host: {room.host}
+                        Host: {host?.displayName}
                     </p>
 
-                    {/* Players list */}
+                    {/* plyrs list, in order */}
                     <h3 className="mt-8 text-xl font-semibold">
                         Players ({room.players.length}/{room.maxPlayers})
                     </h3>
 
                     <div className="mt-5 space-y-3">
                         {room.players.map((player) => (
-                            <PlayerCard key={player.id} player={player}
-                            isCurrentPlayer={player.id === currentPlayer.id}
-                            isHost={isHost} onRemove={handleRemovePlayer} />
+                            <PlayerCard key={player.userId} player={player}
+                            isCurrentPlayer={player.userId === user?.id}
+                            isHost={player.userId === room.hostId} />
                         ))}
                     </div>
 
-                    {/* Start game */}
-                    {isHost && (
-                        <button
-                            onClick={handleStartGame}
-                            disabled={room.players.length < 2}
-                            className="mt-8 w-full rounded-lg bg-green-600 py-3 font-semibold hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Start Game
-                        </button>
-                    )}
+                    {/* starting the game??? */}
 
-                    {/* Leave room */}
+                    {/* leqave room */}
                     <button
                         onClick={handleLeaveRoom}
-                        className="mt-3 w-full rounded-lg border border-white/20 py-3 hover:bg-red-600"
+                        disabled={pending}
+                        className="mt-8 w-full rounded-lg border border-white/20 py-3 hover:bg-red-600 disabled:opacity-40"
                     >
                         Leave Room
                     </button>
 
-                    <button onClick={() => toggleReady(room.code)}
-                    className="mt-6 rounded-lg bg-blue-600 px-2 py-3 hover:bg-blue-500">
-                        {room.players.find(
-                            (player) => player.id === currentPlayer.id
-                        )?.isReady ? "Not ready" : "Ready"}
+                    <button onClick={handleToggleReady} disabled={pending}
+                    className="mt-6 rounded-lg bg-blue-600 px-2 py-3 hover:bg-blue-500 disabled:opacity-40">
+                        {me?.ready ? "Not ready" : "Ready"}
                     </button>
                 </section>
             </div>
