@@ -27,7 +27,7 @@ export function RoomRouterSync() {
             return;
         }
 
-        if (!currentRoom && (location.pathname.startWith('/quiz') || location.pathname.startWith('/room'))) {
+        if (!currentRoom && (location.pathname === ('/quiz') || location.pathname === ('/room'))) {
             navigate('/lobby', { replace: true});
         }
 

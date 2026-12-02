@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useEffect } from 'react';
 import { socket } from './lib/socket';
 import { ProtectedRoute } from './components/guard/ProtectedRoute';
-import { RoomRouterSync } from '../components/guard/RoomRouterSync';
+import { RoomRouterSync } from './components/guard/RoomRouterSync';
 
 import Home from './pages/Home';
 import Quiz from './pages/Quiz';
@@ -32,12 +32,14 @@ const DevUi = import.meta.env.DEV
 function App() {
 
   const [isReconnecting, setIsReconnecting] = useState(false);
+
   // check connection state + log debug
   useEffect(() => {
     const onConnect = () => {
       console.log('connected WS, id=', socket.id);
       setIsReconnecting(false); // Cache le bandeau dès que ça revient
     };
+
     const onDisconnect = (reason: string) => {
       console.log('disconnected WS :', reason);
       // Si la coupure n'est pas volontaire (ex: perte réseau ou redémarrage serveur)
@@ -45,20 +47,25 @@ function App() {
         setIsReconnecting(true); //Affiche bandeau "Reconnexion..."
       }
     };
-    socket.on('connect_error', (err) =>
-      console.log('refused WS :', err.message),
-    );
-    socket.on('exception', (err) =>
-      console.log('⚠️ Erreur ValidationPipe:', err),
-    );
+
+    const onError = (err: Error) => {
+      console.log('refused WS :', err.message);
+    };
+
+    const onException = (err: unknown) => {
+      console.log('⚠️ Erreur ValidationPipe:', err);
+    };
 
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
+    socket.on('connect_error', onError);
+    socket.on('exception', onException);
 
     return () => {
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
-      socket.off('connect_error');
+      socket.off('connect_error', onError);
+      socket.off('exception', onException);
     };
   }, []);
 
@@ -88,6 +95,9 @@ function App() {
           Reconnection...
         </div>
       )}
+
+      <RoomRouterSync />
+
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
@@ -95,6 +105,7 @@ function App() {
           <Route path="/auth" element={<Auth />} />
           <Route path="/quiz" element={<Quiz />} />
           <Route path="/lobby" element={<ProtectedRoute><Lobby /></ProtectedRoute>} />
+          <Route path="/room/:code" element={<ProtectedRoute><Room /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/friends" element={<ProtectedRoute><Friends /></ProtectedRoute>} />
           <Route path="/ranking" element={<ProtectedRoute><Ranking /></ProtectedRoute>} />
@@ -111,7 +122,6 @@ function App() {
             />
           )}
           <Route path="*" element={<Error404 />} />
-          <Route path="/room/:code" element={<ProtectedRoute><Room /></ProtectedRoute>} />
         </Route>
       </Routes>
     </BrowserRouter>

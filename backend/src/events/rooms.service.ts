@@ -34,6 +34,7 @@ export interface PlayerProfile {
 
 export interface RoomPlayer extends PlayerProfile {
   ready: boolean;
+  connected: boolean;
 }
 
 export interface RoomState {
@@ -81,7 +82,7 @@ export class RoomsService {
       state: 'LOBBY',
       hostId: profile.userId,
       maxPlayers: input.maxPlayers,
-      players: [{ ...profile, ready: false }],
+      players: [{ ...profile, ready: false, connected: true }],
     };
     this.rooms.set(room.code, room);
     this.roomOfUser.set(profile.userId, room.code);
@@ -108,7 +109,7 @@ export class RoomsService {
       throw new RoomError('ROOM_FULL');
     }
 
-    room.players.push({ ...profile, ready: false });
+    room.players.push({ ...profile, ready: false, connected: true });
     this.roomOfUser.set(profile.userId, code);
 
     this.logger.log(`User=${profile.userId} joined room ${code}`);
@@ -150,6 +151,17 @@ export class RoomsService {
   getRoomOf(userId: number): RoomState | null {
     const room = this.findRoomOf(userId);
     return room ? this.copy(room) : null;
+  }
+
+  setPlayerConnected(userId: number, connected: boolean): RoomState | null  {
+    const room = this.findRoomOf(userId);
+    if (!room) return null;
+
+    const player = room.players.find((p) => p.userId === userId);
+    if (player) {
+      player.connected = connected;
+    }
+    return this.copy(room);
   }
 
   listPublic(): RoomSummary[] {

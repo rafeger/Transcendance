@@ -33,7 +33,7 @@ type Ack<T extends object = object> =
 const roomChannel = (code: string) => `room:${code}`;
 const LOBBY_CHANNEL = 'lobby';
 // closed tab grace period - if we are triying to reconnect 
-const LEAVE_GRACE_MS = 5_000;
+const LEAVE_GRACE_MS = 30_000;
 type Timer = ReturnType<typeof setTimeout>;
 
 @WebSocketGateway({
@@ -120,23 +120,12 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const current = this.rooms.getRoomOf(userId);
     if (current) void client.join(roomChannel(current.code));
 
-    this.logger.log(`Connected : user=${userId} socket=${client.id}
-                (${this.registry.count(userId)} socket(s))`);
+    const updatedRoom = this.rooms.setPlayerConnected(userId, true);
+    if (updatedRoom) this.emitRoomState(updatedRoom);
 
-    //renvoie état complet uniquement au joueur qui se reconnecte
-   // client.emit('room_list', this.gameService.getAllRooms());
+    this.logger.log(`Connected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s))`);
 
-    // Vérifie si le joueur fait déjà partie d'une room
-    //const activeRoom = this.gameService.findRoomByUser(userId);
-    //if (activeRoom) {
-    //  client.join(activeRoom.code);
-    //  this.gameService.setPlayerConnected(activeRoom.code, userId,true);
-//
-    //  // Préviens les autres joueurs de la room que le joueur est revenu
-    //  client.to(activeRoom.code).emit('room_updated', activeRoom);
-    //}
-
-    this.server.emit('room', client.id + ' joined');
+    //this.server.emit('room', client.id + ' joined'); DEBUG
 
     client.emit('session:ready', { userId });
   }
@@ -162,9 +151,11 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const userId: number | undefined = client.data?.userId;
     if (userId) {
       this.registry.remove(userId, client);
-      this.logger.log(`Disconnected : user =${userId} socket=${client.id}
-                (${this.registry.count(userId)} socket(s) left))`);
+      this.logger.log(`Disconnected : user =${userId} socket=${client.id} (${this.registry.count(userId)} socket(s) left))`);
       if (this.registry.count(userId) === 0 && this.rooms.getRoomOf(userId)) {
+         const updatedRoom = this.rooms.setPlayerConnected(userId, false);
+         if (updatedRoom)
+          this.emitRoomState(updatedRoom);
         this.startLeaveTimer(userId);
       }
     } else {

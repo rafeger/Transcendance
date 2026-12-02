@@ -41,12 +41,3 @@ export type SessionSync = {
     currentRoom: RoomState | null;
 };
 
-//My old type
-// export type Player = {
-//     id: string;
-//     username: string;
-//     avatar: string;
-//     isReady: boolean;
-//     isHost: boolean;
-    
-// };
