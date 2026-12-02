@@ -4,8 +4,8 @@ export type RoomPlayer = {
     displayName: string;
     avatarUrl: string | null;
     ready: boolean;
-    score?: number;
-    connected: boolean;
+    score?: number;//I added this 
+    connected: boolean; // I added this
 };
 
 export type RoomState = {
@@ -40,11 +40,13 @@ export type SessionSync = {
     rooms: RoomSummary[];
     currentRoom: RoomState | null;
 };
-export type Player = {
-    id: string;
-    username: string;
-    avatar: string;
-    isReady: boolean;
-    isHost: boolean;
+
+//My old type
+// export type Player = {
+//     id: string;
+//     username: string;
+//     avatar: string;
+//     isReady: boolean;
+//     isHost: boolean;
     
-};
+// };

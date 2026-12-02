@@ -5,18 +5,19 @@ type PlayerCardProps = {
     player: RoomPlayer;
     isCurrentPlayer: boolean;
     isHost: boolean;
-}
-
-function PlayerCard({ player, isCurrentPlayer, isHost }: PlayerCardProps) {
-    return (
-        <div className="flex items-center justify-between rounded-xl bg-indigo-950 p-4">
-            <div className="flex items-center gap-3">
-                <img src={player.avatarUrl ?? DEFAULT_AVATAR}
-                alt={`${player.displayName}'s avatar`}
-                className="h-12 w-12 rounded-full object-cover" />
     onRemove?: (playerId: string) => void;
-
 }
+
+// function PlayerCard({ player, isCurrentPlayer, isHost }: PlayerCardProps) {
+//     return (
+//         <div className="flex items-center justify-between rounded-xl bg-indigo-950 p-4">
+//             <div className="flex items-center gap-3">
+//                 <img src={player.avatarUrl ?? DEFAULT_AVATAR}
+//                 alt={`${player.displayName}'s avatar`}
+//                 className="h-12 w-12 rounded-full object-cover" />
+
+
+// }
 
 function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardProps) {
 
@@ -29,17 +30,14 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
             >
             <div className="flex items-center gap-3">
                 <img 
-                    src={player.avatar} 
-                    alt={`${player.username}'s avatar`}
+                    src={player.avatarUrl ?? DEFAULT_AVATAR} 
+                    alt={`${player.displayName}'s avatar`}
                     className="h-12 w-12 rounded-full object-cover" 
                 />
                 <div>
-                    <p className="font-semibold">{player.displayName}
-                        {isCurrentPlayer && " (You)"}
-                    </p>
                     <div className="flex items-center gap-2">
                         <p className="font-semibold">
-                            {player.username}
+                            {player.displayName}
                             {isCurrentPlayer && " (You)"}
                         </p>
 
@@ -67,20 +65,20 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
                 <span className={`rounded-full px-3 py-1 text-sm ${
                 !isPlayerOnline
                     ? "bg-red-500/10 text-red-400"
-                    : player.isReady 
+                    : player.ready 
                         ? "bg-green-600/20 text-green-400" 
                         : "bg-slate-600/20 text-slate-400"
                 }`}
                 >
                     {!isPlayerOnline
                         ? "Offline" 
-                        : player.isReady 
+                        : player.ready 
                             ? "Ready" 
                             : "Not ready"}
                 </span>
 
-                {isHost && !player.isHost && onRemove && (
-                    <button onClick={() => onRemove(player.id)}
+                {isHost && onRemove && (
+                    <button onClick={() => onRemove(player.userId)}
                     className="text-red-400 hover:text-red-300">Remove</button>
                 )}
             </div>

@@ -21,67 +21,67 @@ async function request<T extends object = object>(
   }
 }
 
-import { useState, type ReactNode, useEffect } from 'react';
-import { RoomContext } from './RoomContext';
-import type { Room, Player } from '../types/room';
-import { socket } from '../lib/socket';
+// import { useState, type ReactNode, useEffect } from 'react';
+// import { RoomContext } from './RoomContext';
+// import type { Room, Player } from '../types/room';
+// import { socket } from '../lib/socket';
 
 
 
-const initialRooms: Room[] = [
-  {
-    id: '1',
-    code: 'QUIZ42',
-    name: 'General Knowledge',
-    host: 'PlayerOne',
-    players: [
-      {
-        id: 'p1',
-        username: 'PlayerOne',
-        avatar: '/avatars/player1.png',
-        isHost: true,
-        isReady: true,
-        connected: true,
-      },
-      {
-        id: 'p2',
-        username: 'PlayerTwo',
-        avatar: '/avatars/player2.png',
-        isHost: false,
-        isReady: false,
-        connected: false,
-      },
-    ],
-    maxPlayers: 4,
-    status: 'waiting',
-  },
-  {
-    id: '2',
-    code: 'QUIZ99',
-    name: 'General',
-    host: 'PlayerOne',
-    players: [
-      {
-        id: 'p1',
-        username: 'PlayerOne',
-        avatar: '/avatars/player1.png',
-        isHost: true,
-        isReady: true,
-        connected: true,
-      },
-      {
-        id: 'p2',
-        username: 'PlayerTwo',
-        avatar: '/avatars/player2.png',
-        isHost: false,
-        isReady: true,
-        connected: true,
-      },
-    ],
-    maxPlayers: 3,
-    status: 'waiting',
-  },
-];
+// const initialRooms: Room[] = [
+//   {
+//     id: '1',
+//     code: 'QUIZ42',
+//     name: 'General Knowledge',
+//     host: 'PlayerOne',
+//     players: [
+//       {
+//         id: 'p1',
+//         username: 'PlayerOne',
+//         avatar: '/avatars/player1.png',
+//         isHost: true,
+//         isReady: true,
+//         connected: true,
+//       },
+//       {
+//         id: 'p2',
+//         username: 'PlayerTwo',
+//         avatar: '/avatars/player2.png',
+//         isHost: false,
+//         isReady: false,
+//         connected: false,
+//       },
+//     ],
+//     maxPlayers: 4,
+//     status: 'waiting',
+//   },
+//   {
+//     id: '2',
+//     code: 'QUIZ99',
+//     name: 'General',
+//     host: 'PlayerOne',
+//     players: [
+//       {
+//         id: 'p1',
+//         username: 'PlayerOne',
+//         avatar: '/avatars/player1.png',
+//         isHost: true,
+//         isReady: true,
+//         connected: true,
+//       },
+//       {
+//         id: 'p2',
+//         username: 'PlayerTwo',
+//         avatar: '/avatars/player2.png',
+//         isHost: false,
+//         isReady: true,
+//         connected: true,
+//       },
+//     ],
+//     maxPlayers: 3,
+//     status: 'waiting',
+//   },
+// ];
 
 export function RoomProvider({ children }: { children: ReactNode }) {
   const [isConnected, setIsConnected] = useState<boolean>(socket.connected);
@@ -149,7 +149,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       setCurrentRoom((current) => (current?.code === code ? null : current));
     }
 
-    // not nonnect: the server only accepts messages once it sent session:ready
+    // my collegue's code : not nonnect: the server only accepts messages once it sent session:ready
     socket.on('session:ready', sync);
     socket.on('disconnect', onDisconnect);
     socket.on('lobby:rooms', setRooms);
