@@ -13,7 +13,7 @@ function Home() {
     <main className={`min-h-screen px-4 py-16 ${theme === 'dark' ?
     "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" : theme === 'light' ?
     "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200" :
-    "bg-[#d9d3c4]"}`}>
+    "bg-[#FAE6BC]"}`}>
 
       <section className="flex flex-col items-center px-6 py-24 text-center md:py-32">
         <span className={`rounded-full border border-blue-400/30 bg-blue-400/10 px-4 
@@ -45,7 +45,7 @@ function Home() {
                                 ? "bg-indigo-300" : "bg-yellow-50"}`}>
           <div className="text-xl">
             <GiBrain size={40} className="text-pink-400" />
-            <h2 className="mt-4 text-4xl font-bold text-blue-500">Knowledges</h2>
+            <h2 className="mt-4 text-4xl font-bold text-[#98690B]">Knowledges</h2>
             <p className={`py-4 ${theme === 'dark'
                                 ? "text-pink-200" : theme === 'light' 
                                 ? "text-purple-400" : "text-[#654321]"}`}>
