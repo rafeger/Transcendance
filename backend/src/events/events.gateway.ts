@@ -257,6 +257,31 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     });
   }
 
+  @SubscribeMessage('profile:updated')
+  async handleProfileUpdated(@ConnectedSocket() client: Socket): Promise<void> {
+    const userId: number | undefined = client.data?.userId;
+    if (!userId) return;
+
+    const user = withAvatarUrl(await this.users.getMe(userId));
+    const profile: PlayerProfile = {
+      userId,
+      displayName: user.userName,
+      avatarUrl: user.avatarUrl,
+    };
+
+    for (const s of this.registry.getSockets(userId)) {
+      s.data.profile = profile;
+    }
+
+    const updatedRoom = this.rooms.updatePlayerProfile(userId, profile);
+    if (updatedRoom) {
+      this.emitRoomState(updatedRoom);
+      if (updatedRoom.isPublic && updatedRoom.hostId === userId) {
+        this.emitLobbyRooms();
+      }
+    }
+  }
+
   // you run 'action'; room-err (ex . ROOM_FULL) -> {ok: false, code}.
   private answer<T extends object>(action: () => T): Ack<T> {
     try {

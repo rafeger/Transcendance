@@ -164,6 +164,18 @@ export class RoomsService {
     return this.copy(room);
   }
 
+  updatePlayerProfile(userId: number, profile: PlayerProfile): RoomState | null {
+    const room = this.findRoomOf(userId);
+    if (!room) return null;
+
+    const player = room.players.find((p) => p.userId === userId);
+    if (player) {
+      player.avatarUrl = profile.avatarUrl;
+      player.displayName = profile. displayName;
+    }
+    return this.copy(room);
+  }
+
   listPublic(): RoomSummary[] {
     return [...this.rooms.values()]
       .filter((room) => room.isPublic && room.state === 'LOBBY')

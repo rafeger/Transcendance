@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Avatar, Button } from '../ui';
 import { apiFetch } from '../../lib/api';
 import { DEFAULT_AVATAR_URL, toAvatarBlob } from '../../lib/avatar';
+import { socket } from '../../lib/socket';
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
@@ -49,6 +50,7 @@ export function AvatarUploader({
     onSuccess: (data) => {
       setPreview(null);
       onChange(data.avatarUrl);
+      socket.emit('profile:updated');
     },
     onError: (err) => setError(err.message),
   });
@@ -56,7 +58,10 @@ export function AvatarUploader({
   const remove = useMutation({
     mutationFn: () =>
       apiFetch<AvatarResponse>('/users/me/avatar', { method: 'DELETE' }),
-    onSuccess: (data) => onChange(data.avatarUrl),
+    onSuccess: (data) => {
+      onChange(data.avatarUrl),
+      socket.emit('profile:updated');
+    },
     onError: (err) => setError(err.message),
   });
 
