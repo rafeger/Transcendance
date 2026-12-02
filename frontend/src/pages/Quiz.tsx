@@ -2,6 +2,7 @@ import { useState } from "react";
 import { questions } from "../data/questions";
 import QuestionCard from "../components/quiz/QuestionCard";
 import { useTheme } from "../contexts/ThemeContext";
+import QuizTimer from "../components/quiz/Timer";
 
 function Quiz() {
     const { isDark } = useTheme();
@@ -10,6 +11,7 @@ function Quiz() {
     const [score,setScore] = useState(0);
     const [isFinished, setFinished] = useState(false);
     const currentQuestion = questions[currentQuestionIndex];
+    const [timer, setTimer] = useState(0);
 
     function handleSelectAnswer(index: number) {
         if (selectedAnswer !== null) return ;
@@ -23,6 +25,7 @@ function Quiz() {
         if (selectedAnswer === null) return ;
         if (currentQuestionIndex < questions.length - 1) {
             setCurrentQuestionIndex((previousIndex) => previousIndex + 1);
+            setTimer((previous) => previous + 1);
             setSelectedAnswer(null);
         } else {
             setFinished(true);
@@ -34,6 +37,11 @@ function Quiz() {
         setSelectedAnswer(null);
         setScore(0);
         setFinished(false);
+    }
+
+    function handleTimer() {
+        if (selectedAnswer !== null || isFinished) return ;
+        handleNextQuestion();
     }
 
     if (isFinished) {
@@ -65,6 +73,9 @@ function Quiz() {
                     Question: {currentQuestionIndex + 1} / {questions.length}
                 </p>
                 <div className="mt-8 text-white">
+                    {selectedAnswer === null && (
+                        <QuizTimer key={timer} timeLimit={15} onTimeUp={handleTimer}/>
+                    )}
                     <QuestionCard question={currentQuestion} selectedAnswer={selectedAnswer}
                     onSelectAnswer={handleSelectAnswer} />
                 </div>
