@@ -58,11 +58,15 @@ export class QuestionsService {
         );
       }
       const n =
-        await tx.$executeRaw`INSERT INTO "GameQuestion" ("gameId", "questionId", "position") SELECT "Game"."id", "Question"."id", 
-        ROW_NUMBER()OVER(ORDER BY random()) - 1 AS position 
-        FROM "Question" INNER JOIN "Game" USING ("difficulty", "categoryId") 
-        WHERE "Game"."id" = ${gameId} 
-        ORDER BY position 
+        await tx.$executeRaw`INSERT INTO "GameQuestion" ("gameId", "questionId", "position")
+        SELECT "gameId", "questionId", ROW_NUMBER() OVER (ORDER BY rn, r) - 1 AS position
+        FROM (SELECT "Game"."id" AS "gameId", "Question"."id" AS "questionId",
+         random() AS r, ROW_NUMBER() OVER (PARTITION BY "Question"."categoryId" ORDER BY random()) AS rn
+        FROM "Question" INNER JOIN "Game"
+        ON ("Game"."categoryId" IS NULL OR "Question"."categoryId" = "Game"."categoryId")
+        AND ("Game"."difficulty" IS NULL OR "Question"."difficulty" = "Game"."difficulty")
+        WHERE "Game"."id" = ${gameId}) AS drawn
+        ORDER BY position
         LIMIT ${count};`;
       if (n < count) {
         throw new UnprocessableEntityException(
