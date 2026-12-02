@@ -10,7 +10,7 @@ import { Card, Button, Input, useToast } from '../components/ui';
 import { roomErrorMessage } from '../lib/roomErrors';
 
 function Lobby() {
-    const { isDark } = useTheme();
+    const { theme } = useTheme();
     const navigate = useNavigate();
     const { showToast } = useToast();
     const [codeQuiz, setCodeQuiz] = useState("");
@@ -49,9 +49,10 @@ function Lobby() {
     }
 
     return (
-        <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+        <main className={`min-h-screen px-4 py-16 ${theme === 'dark' ?
+    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" : theme === 'light' ?
+    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200" :
+    "bg-[#d9d3c4]"}`}>
             <div className="mx-auto max-w-3xl">
             <h1 className="text-center text-4xl font-bold">Lobby Quiz Arena</h1>
                 <p className="text-center mt-4">Join your friends be ready to play!</p>
@@ -70,17 +71,17 @@ function Lobby() {
             )}
 
             <section className="mt-10 mx-auto max-w-3xl">
-                <Card padding="lg" className={`${isDark
-                                ? "bg-purple-600"
-                                : "bg-pink-200"}`}>
+                <Card padding="lg" className={`${theme === 'dark'
+                                ? "bg-purple-600" : theme === 'light'
+                                ? "bg-pink-200" : "bg-yellow-50"}`}>
                     <CreateRoomForm onCreate={handleCreateRoom} />
                 </Card>
             </section>
 
             <section className="mx-auto mt-6 max-w-xl">
-                <Card as="article" padding="lg" className={`text-center ${isDark
-                                ? "bg-purple-600"
-                                : "bg-pink-200"}`}>
+                <Card as="article" padding="lg" className={`text-center ${theme === 'dark'
+                                ? "bg-purple-600" : theme === 'light'
+                                ? "bg-pink-200" : "bg-yellow-50"}`}>
                     <h2 className="text-2xl font-bold">Join a Room</h2>
                     <p className="mt-2 text-sm">
                         Enter the quiz code to join your friends

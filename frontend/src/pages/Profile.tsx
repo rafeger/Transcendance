@@ -43,7 +43,7 @@ function Profile() {
     });
 
     const { showToast } = useToast();
-    const { isDark } = useTheme();
+    const { theme } = useTheme();
 
     
     const [isEdit, setEdit] = useState(false);
@@ -157,9 +157,10 @@ function Profile() {
     }
 
     return (
-        <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+        <main className={`min-h-screen px-4 py-16 ${theme === 'dark' ?
+    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" : theme === 'light' ?
+    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200" :
+    "bg-[#d9d3c4]"}`}>
 
             <ProgressBar level={level} currentXP={currentXP} requiredXP={requiredXP}/>
 

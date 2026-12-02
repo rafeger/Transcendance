@@ -5,43 +5,61 @@ import { IoSettingsSharp } from "react-icons/io5";
 import { Button } from './ui';
 
 function Header() {
-  const { isDark, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [isSettingOpen, setSettingOpen] = useState(false);
 
   return (
-    <header className={`border-b ${isDark ?
-    "bg-linear-to-r from-purple-700 to-pink-600" :
-    "bg-linear-to-r from-teal-300 to-sky-300"}`}>
+    <header className={`border-b ${theme === 'dark' ?
+    "bg-linear-to-r from-purple-700 to-pink-600" : theme === 'light' ?
+    "bg-linear-to-r from-teal-300 to-sky-300" : 
+    "bg-linear-to-r from-[#E9D7B5] to-[#D8BD91] border-[#C4A779]"}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5">
         <div className="relative z-50">
           <Button
             type="button"
             onClick={() => setSettingOpen((open) => !open)}
             className={`rounded-lg border px-4 py-2 transition ${
-            isDark
-              ? "border-white/20 bg-blue-700"
+            theme === 'dark' ? "border-white/20 bg-blue-700" : 
+            theme === 'papyrus' ? "border-[#C4A779] bg-[#D8BD91] hover:bg-[#CDB083]"
               : "border-slate-300 bg-rose-200 hover:bg-rose-300"
               }`}
             >
             <IoSettingsSharp size={24} color='black'/>
           </Button>
           {isSettingOpen && (
-            <section className={`mt-4 max-w-sm rounded-xl border p-5 ${
-              isDark ? "bg-blue-700" : "bg-rose-200"
-              }`}
-            >
+          <section
+            className={`mt-4 max-w-sm rounded-xl border p-5 ${
+            theme === "dark"
+            ? "border-white/20 bg-blue-700 text-white"
+            : theme === "papyrus"
+              ? "border-[#C4A779] bg-[#F3E6CC] text-[#654321]"
+              : "border-slate-300 bg-rose-200 text-slate-900"
+          }`}>
             <h2 className="text-xl font-bold">
               Settings
             </h2>
       
             <div className="mt-4 flex items-center justify-between gap-4">
               <span>Theme</span>
-      
-              <Button type="button" onClick={toggleTheme}
-              className="text-white transition hover:bg-blue-500"
-              >
-                {isDark ? "Light" : "Dark"}
-              </Button>
+              <div className='flex flex-col'>
+                <Button type="button" onClick={() => setTheme('dark')}
+                variant={theme === 'dark' ? 'primary' : 'secondary'}
+                >
+                  Dark
+                </Button>
+
+                <Button type="button" onClick={() => setTheme('light')}
+                variant={theme === 'light' ? 'primary' : 'secondary'}
+                >
+                  Light
+                </Button>
+
+                <Button type="button" onClick={() => setTheme('papyrus')}
+                variant={theme === 'papyrus' ? 'primary' : 'secondary'}
+                >
+                  Papyrus
+                </Button>
+              </div>
             </div>
           </section>
         )}

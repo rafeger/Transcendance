@@ -3,12 +3,13 @@ import { FaGithub, FaDiscord, FaInstagram } from 'react-icons/fa';
 import { useTheme } from '../contexts/ThemeContext';
 
 function Footer() {
-  const { isDark } = useTheme();
+  const { theme } = useTheme();
 
   return (
-    <footer className={`border-t ${isDark ?
-    "bg-linear-to-r from-purple-700 to-pink-600" :
-    "bg-linear-to-r from-teal-300 to-sky-300"}`}>
+    <footer className={`border-t ${theme === 'dark' ?
+    "bg-linear-to-r from-purple-700 to-pink-600" : theme === 'light' ?
+    "bg-linear-to-r from-teal-300 to-sky-300" : 
+    "bg-linear-to-r from-[#E9D7B5] to-[#D8BD91] border-[#C4A779]"}`}>
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between 
       gap-4 px-6 py-8 sm:flex-row md:px-12">
         <Link

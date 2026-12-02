@@ -18,7 +18,7 @@ type AuthFormData = {
 };
 
 function Auth() {
-  const { isDark } = useTheme();
+  const { theme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const { checkAuth } = useAuth();
@@ -108,9 +108,10 @@ function Auth() {
   };
           
   return (
-  <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+  <main className={`min-h-screen px-4 py-16 ${theme === 'dark' ?
+    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" : theme === 'light' ?
+    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200" :
+    "bg-[#d9d3c4]"}`}>
     <div className="mx-auto max-w-md text-center">
       <h1 className="mb-6 text-3xl font-bold">
         {isRegister ? 'Create an account' : 'Welcome!'}
