@@ -122,7 +122,20 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     this.logger.log(`Connected : user=${userId} socket=${client.id}
                 (${this.registry.count(userId)} socket(s))`);
-    // need to take out afterwards
+
+    //renvoie état complet uniquement au joueur qui se reconnecte
+   // client.emit('room_list', this.gameService.getAllRooms());
+
+    // Vérifie si le joueur fait déjà partie d'une room
+    //const activeRoom = this.gameService.findRoomByUser(userId);
+    //if (activeRoom) {
+    //  client.join(activeRoom.code);
+    //  this.gameService.setPlayerConnected(activeRoom.code, userId,true);
+//
+    //  // Préviens les autres joueurs de la room que le joueur est revenu
+    //  client.to(activeRoom.code).emit('room_updated', activeRoom);
+    //}
+
     this.server.emit('room', client.id + ' joined');
 
     client.emit('session:ready', { userId });
@@ -157,7 +170,14 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     } else {
       this.logger.log(`Socket not Authentified closed : ${client.id}`);
     }
-    // need to take out afterwards
+
+    //if (this.registry.count(userId) === 0){
+    //  const activeRoom = this.gameService.findRoomByUser(userId);
+    //  if (activeRoom) {
+    //    this.gameService.setPlayerConnected(activeRoom.room, userId, false);
+    //    this.server.to(activeRoom.code).emit('game_state', activeRoom);
+    //  }
+    //}
     this.server.emit('room', client.id + ' left');
   }
 

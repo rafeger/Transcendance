@@ -4,6 +4,8 @@ export type RoomPlayer = {
     displayName: string;
     avatarUrl: string | null;
     ready: boolean;
+    score?: number;
+    connected: boolean;
 };
 
 export type RoomState = {
@@ -37,4 +39,12 @@ export type Ack<T extends object = object> =
 export type SessionSync = {
     rooms: RoomSummary[];
     currentRoom: RoomState | null;
+};
+export type Player = {
+    id: string;
+    username: string;
+    avatar: string;
+    isReady: boolean;
+    isHost: boolean;
+    
 };
