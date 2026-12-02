@@ -1,24 +1,20 @@
 import { useState, type SubmitEvent } from "react";
-import { Input, Button, Select } from "../ui";
-import type { Category } from "../../data/questions";
+import { Button, Input, Select } from "../ui";
+import type { CreateRoomInput } from "../../contexts/RoomContext";
+
+// const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
+// const NAME_MAX_LENGTH = 30;
 
 type CreateRoomProps = {
-    onCreate: (
-        name: string,
-        maxPlayers: number,
-        category: Category,
-        difficulty: "easy" | "medium" | "hard",
-        nbQuestions: number,
-    ) => void;
+    onCreate: (input: CreateRoomInput) => void;
+    submitting?: boolean;
 };
 
-function CreateRoomForm({ onCreate }: CreateRoomProps) {
+function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
     const [name, setName] = useState("");
     const [maxPlayers, setMaxPlayers] = useState(4);
+    const [isPublic, setIsPublic] = useState(true);
     const [error, setError] = useState("");
-    const [category, setCategory] = useState<Category>("maths");
-    const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
-    const [nbQuestions, setNbQuestions] = useState(5);
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -30,7 +26,7 @@ function CreateRoomForm({ onCreate }: CreateRoomProps) {
             return;
         }
         setError("");
-        onCreate(roomName, maxPlayers, category, difficulty, nbQuestions);
+        onCreate({ name: roomName, maxPlayers, isPublic });
     }
 
     return (
@@ -60,36 +56,19 @@ function CreateRoomForm({ onCreate }: CreateRoomProps) {
                         <option value={5}>5 players</option>
                         <option value={6}>6 players</option>
                     </Select>
-
-                    <Select label='Category' value={category} className='pb-4'
-                    onChange={(event) => setCategory(event.target.value as Category)}>
-                        <option value="maths">Maths</option>
-                        <option value="geography">Geography</option>
-                    </Select>
-
-                    <Select label='Difficulty' value={difficulty} className='pb-4'
-                    onChange={(event) => setDifficulty(event.target.value as
-                        "easy" | "medium" | "hard"
-                    )}>
-                        <option value="easy">Easy</option>
-                        <option value="medium">Medium</option>
-                        <option value="hard">Hard</option>
-                    </Select>
-
-                    <Select label='Number of questions' value={nbQuestions}
-                    className='pb-4'
-                    onChange={(event) => setNbQuestions(Number(event.target.value))}>
-                        <option value={5}>5</option>
-                        <option value={10}>10</option>
-                        <option value={15}>15</option>
-                    </Select>
                 </div>
 
                 <div className="justify-end">
-                    <Button type="submit" variant="primary" size="md">
-                        Create a room
-                    </Button>
                 </div>
+
+                <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={isPublic}
+                    onChange={(e) => setIsPublic(e.target.checked)} />
+                    Public room (listed in the lobby). Otherwise, only people
+                    with the code can join.
+                </label>
+
+                <Button type="submit" loading={submitting}>Create room</Button>
             </form>
         </section>
     );
