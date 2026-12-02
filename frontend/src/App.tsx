@@ -4,6 +4,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useEffect } from 'react';
 import { socket } from './lib/socket';
 import { ProtectedRoute } from './components/guard/ProtectedRoute';
+import { RoomRouterSync } from '../components/guard/RoomRouterSync';
+
 import Home from './pages/Home';
 import Quiz from './pages/Quiz';
 import Auth from './pages/Auth';

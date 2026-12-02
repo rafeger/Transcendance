@@ -15,20 +15,20 @@ export type CreateRoomInput = {
 };
 
 export type RoomContextType = {
-  rooms: Room[];
-  createRoom: (name: string, maxPlayers: number) => Room;
-  joinRoom: (code: string) => Room | null;
-  leaveRoom: (code: string) => void;
-  removePlayer: (code: string, playerId: string) => boolean;
-  startRoom: (code: string) => boolean;
-  getRoom: (code: string) => Room | undefined;
-  toggleReady: (code: string) => void;
-  currentPlayer: Player;
-  isConnected: boolean;
+  // rooms: Room[];
+  // createRoom: (name: string, maxPlayers: number) => Room;
+  // joinRoom: (code: string) => Room | null;
+  // leaveRoom: (code: string) => void;
+  // removePlayer: (code: string, playerId: string) => boolean;
+  // startRoom: (code: string) => boolean;
+  // getRoom: (code: string) => Room | undefined;
+  // toggleReady: (code: string) => void;
+  // currentPlayer: Player;
   rooms: RoomSummary[];
   currentRoom: RoomState | null;
   isSynced: boolean;
-
+  isConnected: boolean;
+  
   createRoom: (
     input: CreateRoomInput,
   ) => Promise<RoomResult<{ room: RoomState }>>;
