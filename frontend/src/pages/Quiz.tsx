@@ -22,11 +22,10 @@ function Quiz() {
     }
 
     function handleNextQuestion() {
-        if (selectedAnswer === null) return ;
         if (currentQuestionIndex < questions.length - 1) {
             setCurrentQuestionIndex((previousIndex) => previousIndex + 1);
-            setTimer((previous) => previous + 1);
             setSelectedAnswer(null);
+            setTimer((previous) => previous + 1);
         } else {
             setFinished(true);
         }

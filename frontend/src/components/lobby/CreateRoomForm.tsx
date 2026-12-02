@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { Button, Input, Select } from "../ui";
 import type { CreateRoomInput } from "../../contexts/RoomContext";
+import type { Category } from "../../data/questions";
 
 // const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 // const NAME_MAX_LENGTH = 30;
@@ -15,6 +16,9 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
     const [maxPlayers, setMaxPlayers] = useState(4);
     const [isPublic, setIsPublic] = useState(true);
     const [error, setError] = useState("");
+    const [category, setCategory] = useState<Category>("maths");
+    const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
+    const [nbQuestions, setNbQuestions] = useState(5);
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -56,9 +60,26 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                         <option value={5}>5 players</option>
                         <option value={6}>6 players</option>
                     </Select>
-                </div>
 
-                <div className="justify-end">
+                    <Select label='Category' value={category} className='pb-4'
+                    onChange={(event) => setCategory(event.target.value as Category)}>
+                        <option value="maths">Maths</option>
+                        <option value="geography">Geography</option>
+                    </Select>
+
+                    <Select label='Difficulty' value={difficulty} className='pb-4'
+                    onChange={(event) => setDifficulty(event.target.value as "easy" | "medium" | "hard")}>
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </Select>
+
+                    <Select label='Number of questions' value={nbQuestions}
+                    onChange={(event) => setNbQuestions(Number(event.target.value))}>
+                        <option value={5}>5</option>
+                        <option value={10}>10</option>
+                        <option value={15}>15</option>
+                    </Select>
                 </div>
 
                 <label className="flex items-center gap-2 text-sm">

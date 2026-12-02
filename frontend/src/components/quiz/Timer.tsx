@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BiSolidTimer } from "react-icons/bi";
 
 type TimerProps = {
     timeLimit: number;
@@ -22,14 +23,11 @@ function QuizTimer({ timeLimit, onTimeUp }: TimerProps) {
 
     return (
         <div className="mb-6">
+            <section className="flex flex-col items-center">
+                <BiSolidTimer size={100} />
+            </section>
             <div className="mb-2 flex justify-between">
-                <span>Time remaining</span>
-                <span className="font-bold">{timeLeft}s</span>
-            </div>
-
-            <div className="h-3 w-full overflow-hidden rounded-full bg-slate-300">
-                <div className="h-full rounded-full bg-blue-500 transition-all duration-1000"
-                style={{ width: `${(timeLeft / timeLimit) * 100}%` }} />
+                <span className="font-bold pl-96 text-blue-500">{timeLeft}s</span>
             </div>
         </div>
     );

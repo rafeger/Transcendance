@@ -3,7 +3,6 @@ import { AiFillThunderbolt } from 'react-icons/ai';
 import { BiSolidTrophy } from 'react-icons/bi';
 import { GiBrain } from 'react-icons/gi';
 import { useTheme } from '../contexts/ThemeContext';
-import { SiQuizlet } from 'react-icons/si';
 import { Card, Button } from '../components/ui';
 
 
@@ -14,9 +13,6 @@ function Home() {
     <main className={`min-h-screen px-4 py-16 ${isDark ?
     "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
     "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
-      <section className="flex flex-col items-end px-8">
-        <SiQuizlet size={48} color='blue' />
-      </section>
 
       <section className="flex flex-col items-center px-6 py-24 text-center md:py-32">
         <span className={`rounded-full border border-blue-400/30 bg-blue-400/10 px-4 

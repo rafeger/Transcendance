@@ -7,7 +7,6 @@ export type Question = {
   question: string;
   answers: string[];
   correctAnswer: number;
-  timeLimit: number;
 };
 
 export const questions: Question[] = [
@@ -18,7 +17,6 @@ export const questions: Question[] = [
     question: '6 x 7',
     answers: ['49', '65', '12', '42'],
     correctAnswer: 3,
-    timeLimit: 10,
   },
   {
     id: 2,
@@ -27,6 +25,5 @@ export const questions: Question[] = [
     question: 'What is the capital of France',
     answers: ['Berlin', 'Paris', 'Oslo', 'London'],
     correctAnswer: 1,
-    timeLimit: 10,
   },
 ];

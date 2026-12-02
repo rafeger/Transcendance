@@ -92,7 +92,8 @@ function Lobby() {
                             <Input label="" type="text" placeholder="Enter the quiz code"
                             value={codeQuiz} onChange={(e) => setCodeQuiz(e.target.value)} />
                         </div>
-                        <Button type="submit" loading={pending}>Join a room</Button>
+                        <Button type="submit" loading={pending}
+                        className='mt-1.5'>Join a room</Button>
                     </form>
                 </Card>
             </section>
