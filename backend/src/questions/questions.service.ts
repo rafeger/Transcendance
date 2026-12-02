@@ -1,5 +1,11 @@
-import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 
 export type QuestionRow = {
   position: number;
@@ -36,7 +42,21 @@ export type CategoryRow = {
 export class QuestionsService {
   constructor(private readonly prisma: PrismaService) {}
   async drawQuestion(gameId: number, count: number) {
+    if (!Number.isInteger(count) || count < 1) {
+      throw new BadRequestException('count must be a positive integer');
+    }
     await this.prisma.$transaction(async (tx) => {
+      const game = await tx.$queryRaw<{ id: number }[]>`
+  SELECT "id" FROM "Game" WHERE "id" = ${gameId} FOR UPDATE`;
+      if (game.length === 0) {
+        throw new NotFoundException(`Game ${gameId} not found`);
+      }
+      const already = await tx.gameQuestion.count({ where: { gameId } });
+      if (already > 0) {
+        throw new ConflictException(
+          `Questions already drawn for game ${gameId}`,
+        );
+      }
       const n =
         await tx.$executeRaw`INSERT INTO "GameQuestion" ("gameId", "questionId", "position") SELECT "Game"."id", "Question"."id", 
         ROW_NUMBER()OVER(ORDER BY random()) - 1 AS position 
@@ -44,12 +64,9 @@ export class QuestionsService {
         WHERE "Game"."id" = ${gameId} 
         ORDER BY position 
         LIMIT ${count};`;
-      if (n === 0) {
-        throw new Error('Game not found');
-      }
       if (n < count) {
-        throw new Error(
-          'Not enough questions available for the specified game.',
+        throw new UnprocessableEntityException(
+          `Not enough questions (${n}/${count})`,
         );
       }
     });
@@ -99,14 +116,13 @@ export class QuestionsService {
   }
 
   async loadCategories() {
-    return  this.prisma.$queryRaw<CategoryRow[]>`
+    return this.prisma.$queryRaw<CategoryRow[]>`
       SELECT "Category"."name" AS "categoryName", CAST(COUNT("Question"."id") as INTEGER) AS "questionCount", "Question"."difficulty" AS "difficulty"
       FROM "Category"
       INNER JOIN "Question" ON "Category"."id" = "Question"."categoryId"
       GROUP BY "Category"."id", "Question"."difficulty"
       ORDER BY "Category"."id", "Question"."difficulty"
     `;
-    
   }
   async getCategories() {
     const categoryRows = await this.loadCategories();
@@ -117,7 +133,7 @@ export class QuestionsService {
       }
       map.get(row.categoryName)?.push(row);
     }
-    const result= Array.from(map.entries()).map(([categoryName, rows]) => {
+    const result = Array.from(map.entries()).map(([categoryName, rows]) => {
       const difficulties = rows.map((row) => ({
         difficulty: row.difficulty,
         questionCount: row.questionCount,

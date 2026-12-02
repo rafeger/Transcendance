@@ -1,7 +1,4 @@
-import {
-  Controller,
-  Get,
-} from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { QuestionsService } from './questions.service.js';
 import { Public } from '../auth/public.decorator.js';
 
@@ -15,9 +12,5 @@ export class QuestionsController {
     return this.questionsService.getCategories();
   }
 }
-
-
-
-
 
 //GET /api/categories avec le nombre de questions disponibles par catégorie et par difficulté
