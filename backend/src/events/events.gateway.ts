@@ -131,6 +131,8 @@ export class EventsGateway
     this.logger.log(
       `Connected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s))`,
     );
+    // the front waits for this to ask session:sync (lobby list + my room)
+    client.emit('session:ready', { userId });
   }
 
   handleDisconnect(client: Socket): void {

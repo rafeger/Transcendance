@@ -265,6 +265,8 @@ export interface ClientToServerEvents {
 }
 
 export interface ServerToClientEvents {
+  /** Envoyé à chaque connexion : le front répond par session:sync. */
+  'session:ready': (payload: { userId: number }) => void;
   'room:state': (room: RoomState) => void;
   'lobby:rooms': (rooms: RoomSummary[]) => void;
   'room:closed': (payload: { code: string }) => void;
