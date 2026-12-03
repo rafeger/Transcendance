@@ -2,6 +2,9 @@ import { useState, type SubmitEvent } from "react";
 import { Button, Input, Select } from "../ui";
 import type { CreateRoomInput } from "../../contexts/RoomContext";
 import type { Category } from "../../data/questions";
+import { useQuery } from "@tanstack/react-query";
+import { apiFetch } from "../../lib/api";
+import { categorySchema } from "../../schemas/category";
 
 // const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 // const NAME_MAX_LENGTH = 30;
@@ -16,9 +19,21 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
     const [maxPlayers, setMaxPlayers] = useState(4);
     const [isPublic, setIsPublic] = useState(true);
     const [error, setError] = useState("");
-    const [category, setCategory] = useState<Category>("maths");
-    const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
+    const [category, setCategory] = useState("");
+    const [difficulty, setDifficulty] = useState<"EASY" | "MEDIUM" | "HARD">("EASY");
     const [nbQuestions, setNbQuestions] = useState(5);
+
+    const {
+        data: categories,
+        isPending,
+        isError,
+    } = useQuery({
+        queryKey: ["categories"],
+        queryFn: async () => {
+            const data = await apiFetch<unknown>("/categories");
+            return categorySchema.parse(data);
+        },
+    });
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -61,17 +76,28 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                         <option value={6}>6 players</option>
                     </Select>
 
-                    <Select label='Category' value={category} className='pb-4'
+                <div>
+                    {isPending ? (
+                        <p>Loading categories...</p>
+                    ) : isError ? (
+                        <p className="text-error">Unable to load categories</p>
+                    ) : (
+                    <Select label='Category' value={category} className="pb-4"
                     onChange={(event) => setCategory(event.target.value as Category)}>
-                        <option value="maths">Maths</option>
-                        <option value="geography">Geography</option>
+                        {categories.map((item) => (
+                            <option key={item.categoryName} value={item.categoryName}>
+                                {item.categoryName}
+                            </option>
+                        ))}
                     </Select>
+                    )}
+                </div>
 
                     <Select label='Difficulty' value={difficulty} className='pb-4'
-                    onChange={(event) => setDifficulty(event.target.value as "easy" | "medium" | "hard")}>
-                        <option value="easy">Easy</option>
-                        <option value="medium">Medium</option>
-                        <option value="hard">Hard</option>
+                    onChange={(event) => setDifficulty(event.target.value as "EASY" | "MEDIUM" | "HARD")}>
+                        <option value="EASY">Easy</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HARD">Hard</option>
                     </Select>
 
                     <Select label='Number of questions' value={nbQuestions}
