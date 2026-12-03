@@ -67,6 +67,14 @@ describe('RoomsService — réglages et lancement', () => {
       );
     });
 
+    it('assertCanEditSettings refuse comme updateSettings, sans rien changer', () => {
+      expect(() => rooms.assertCanEditSettings(bob.userId)).toThrow('NOT_HOST');
+      expect(() => rooms.assertCanEditSettings(carol.userId)).toThrow('INVALID_STATE');
+      rooms.setReady(bob.userId, true);
+      expect(() => rooms.assertCanEditSettings(alice.userId)).not.toThrow();
+      expect(rooms.getRoomOf(bob.userId)?.players[1].ready).toBe(true);
+    });
+
     it("ne garde pas de lien avec l'objet passé ni avec la copie renvoyée", () => {
       const settings = { ...HARD_10 };
       const room = rooms.updateSettings(alice.userId, settings);

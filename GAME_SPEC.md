@@ -93,19 +93,20 @@ Les questions viennent de **notre base** : le seed (#16) importe 5 296 questions
 
 Le tirage est fait par `QuestionsService` (#17) :
 
-- au lancement, une ligne `Game` est créée avec la catégorie et la difficulté choisies, puis `pickQuestion(gameId, count)` tire `count` questions au hasard qui correspondent et les inscrit dans `GameQuestion` (ordre = `position`) ;
+- au lancement, une ligne `Game` est créée avec la catégorie et la difficulté choisies, puis `pickQuestion(gameId, count)` tire `count` questions au hasard qui correspondent, **réparties entre les catégories** (en Mix, pas deux questions de la même catégorie tant que d'autres restent disponibles), et les inscrit dans `GameQuestion` (ordre = `position`) ;
 - les choix de chaque question sont mélangés de façon **stable pour une partie** (`md5(gameId-answerId)`) et reçoivent les identifiants `"a"`, `"b"`, `"c"`, `"d"` : un joueur qui se reconnecte retrouve les mêmes lettres ;
 - la bonne réponse **reste sur le serveur** : seuls les champs publics partent dans `question:new` (voir §2.5).
 
-| Point                                                                                                   | Statut                           |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Tirage + mélange des choix                                                                              | branche 17, intégrée au commit 8 |
-| Mix (catégorie et/ou difficulté à `null`) : colonnes rendues optionnelles + filtre `IS NULL OR …`       | commits 5 et 8                   |
-| `countAvailable(categoryOpentdbId, difficulty)` : nombre de questions disponibles, sans créer de `Game` | commit 8                         |
-| Erreur typée `NotEnoughQuestionsError`, traduite en `QUESTIONS_UNAVAILABLE`                             | commit 8                         |
-| Vrai / Faux dans un ordre fixe (True puis False)                                                        | facultatif                       |
+| Point                                                                                                                        | Statut            |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Tirage + mélange des choix                                                                                                   | fait (branche 17) |
+| Mix (catégorie et/ou difficulté à `null`) : colonnes rendues optionnelles + filtre `IS NULL OR …`                            | fait              |
+| `countAvailable(categoryOpentdbId, difficulty)` : nombre de questions disponibles, sans créer de `Game`                      | fait              |
+| Erreur typée `NotEnoughQuestionsError`, traduite en `QUESTIONS_UNAVAILABLE`                                                  | fait              |
+| Vrai / Faux dans un ordre fixe (True puis False)                                                                             | fait              |
+| `GET /api/categories` : catégories (`opentdbId`, nom) et nombre de questions par difficulté, pour le formulaire des réglages | fait              |
 
-Le nombre de questions disponibles est vérifié **dès que l'hôte change les réglages** (pas seulement au lancement) : 6 combinaisons catégorie / difficulté sur 72 ont moins de 15 questions.
+Le nombre de questions disponibles est vérifié **dès que l'hôte change les réglages** (pas seulement au lancement) : 6 combinaisons catégorie / difficulté sur 72 ont moins de 15 questions. Une catégorie inconnue donne 0 question disponible. Si le tirage échoue quand même au lancement, le `Game` passe en `CANCELLED` et le salon revient au `LOBBY`.
 
 ### 1.6 Anti-triche
 
@@ -182,24 +183,24 @@ if (!res.ok) showError(res.code); // ex. 'ROOM_FULL'
 
 ### 2.4 Messages client → serveur
 
-| Événement       | Payload                                   | Condition                                | Effet / réponse                                                                                                                  | Statut                      |
-| --------------- | ----------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `session:sync`  | —                                         | connecté                                 | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null }` (+ `currentGame` au commit 13). À envoyer à chaque (re)connexion. | fait                        |
-| `room:create`   | `{ name, maxPlayers, isPublic }`          | dans aucun salon                         | Crée le salon, l'émetteur devient hôte. `{ ok, room }`                                                                           | fait                        |
-| `room:join`     | `{ roomCode }`                            | dans aucun salon (ou déjà dans celui-ci) | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                           | fait                        |
-| `room:leave`    | —                                         | —                                        | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours, commit 13). `{ ok }`                            | fait                        |
-| `room:ready`    | `{ ready: boolean }`                      | `LOBBY`                                  | Change son statut « prêt ». `{ ok }`                                                                                             | fait                        |
-| `room:settings` | `{ questionCount, category, difficulty }` | `LOBBY`, hôte                            | Modifie les réglages, remet tout le monde « non prêt ». Vérifie les questions disponibles. `{ ok }`                              | fait (questions : commit 8) |
-| `room:start`    | —                                         | `LOBBY`, hôte, ≥ 2 joueurs, tous prêts   | Verrouille le salon (`PLAYING`) puis lance la partie. `{ ok }`                                                                   | commit 9 (règles : fait)    |
-| `answer:submit` | `{ questionIndex, choiceId }`             | phase `QUESTION`                         | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                    | commit 9                    |
-| `room:rematch`  | —                                         | `FINISHED`, hôte                         | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                    | commit 13                   |
-| `room:kick`     | `{ userId }`                              | `LOBBY`, hôte                            | Retire un joueur (bouton « Remove » du lobby).                                                                                   | facultatif                  |
+| Événement       | Payload                                   | Condition                                | Effet / réponse                                                                                                                  | Statut                   |
+| --------------- | ----------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `session:sync`  | —                                         | connecté                                 | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null }` (+ `currentGame` au commit 13). À envoyer à chaque (re)connexion. | fait                     |
+| `room:create`   | `{ name, maxPlayers, isPublic }`          | dans aucun salon                         | Crée le salon, l'émetteur devient hôte. `{ ok, room }`                                                                           | fait                     |
+| `room:join`     | `{ roomCode }`                            | dans aucun salon (ou déjà dans celui-ci) | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                           | fait                     |
+| `room:leave`    | —                                         | —                                        | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours, commit 13). `{ ok }`                            | fait                     |
+| `room:ready`    | `{ ready: boolean }`                      | `LOBBY`                                  | Change son statut « prêt ». `{ ok }`                                                                                             | fait                     |
+| `room:settings` | `{ questionCount, category, difficulty }` | `LOBBY`, hôte                            | Modifie les réglages, remet tout le monde « non prêt ». Vérifie les questions disponibles. `{ ok }`                              | fait                     |
+| `room:start`    | —                                         | `LOBBY`, hôte, ≥ 2 joueurs, tous prêts   | Verrouille le salon (`PLAYING`) puis lance la partie. `{ ok }`                                                                   | commit 9 (règles : fait) |
+| `answer:submit` | `{ questionIndex, choiceId }`             | phase `QUESTION`                         | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                    | commit 9                 |
+| `room:rematch`  | —                                         | `FINISHED`, hôte                         | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                    | commit 13                |
+| `room:kick`     | `{ userId }`                              | `LOBBY`, hôte                            | Retire un joueur (bouton « Remove » du lobby).                                                                                   | facultatif               |
 
 Validation des payloads :
 
 - `name` : 1 à 30 caractères (espaces de début et de fin retirés) ; `maxPlayers` : entier de 2 à 6 ; `isPublic` : booléen ;
 - `roomCode` : chaîne de 1 à 10 caractères ;
-- `questionCount` ∈ {5, 10, 15} ; `category` : `opentdbId` existant ou `null` ; `difficulty` ∈ {`easy`, `medium`, `hard`} ou `null`.
+- `questionCount` ∈ {5, 10, 15} ; `category` : `opentdbId` existant (liste : `GET /api/categories`) ou `null` ; `difficulty` ∈ {`easy`, `medium`, `hard`} ou `null`.
 
 ### 2.5 Messages serveur → client
 
@@ -284,7 +285,7 @@ Renvoyés dans l'accusé de réception (`{ ok: false, code }`) ; la connexion re
 | `BAD_MESSAGE`           | Payload mal formé ; l'accusé contient aussi `details` (voir §2.2)                                  | fait     |
 | `NOT_HOST`              | Action réservée à l'hôte                                                                           | fait     |
 | `NOT_ENOUGH_PLAYERS`    | Lancement avec moins de 2 joueurs ou des joueurs non prêts                                         | commit 9 |
-| `QUESTIONS_UNAVAILABLE` | Pas assez de questions pour ces réglages ; l'accusé contient aussi `available` (nombre disponible) | commit 8 |
+| `QUESTIONS_UNAVAILABLE` | Pas assez de questions pour ces réglages ; l'accusé contient aussi `available` (nombre disponible) | fait     |
 | `ALREADY_ANSWERED`      | Deuxième réponse à la même question                                                                | commit 9 |
 | `WRONG_QUESTION`        | `questionIndex` différent de la question en cours                                                  | commit 9 |
 | `TOO_LATE`              | Réponse après `deadline` + 300 ms                                                                  | commit 9 |
@@ -332,10 +333,10 @@ A → room:rematch                                       ← ack {ok}
 
 Les salons vivent **en mémoire** du backend (une seule instance : ne pas activer `@socket.io/cluster-adapter`). Une partie lancée est enregistrée dans les tables existantes :
 
-| Moment        | Écriture                                                                                                                                                                                                                        | Statut    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `room:start`  | `Game` créé (statut `IN_PROGRESS`, catégorie et difficulté, `null` pour Mix ; titre = code du salon ; mode `DUEL` à 2 joueurs, `MULTIPLAYER` au-delà) + `GameQuestion` par le tirage. `Game.id` = `gameId`.                     | commit 8  |
-| Fin de partie | En une transaction : `Game` passe en `FINISHED` (ou `CANCELLED` si arrêt anticipé), `endedAt` ; une ligne `GamePlayer` par joueur (score, bonnes réponses, forfait, rang) ; `User.totalScore` et `User.gamesPlayed` mis à jour. | commit 14 |
+| Moment        | Écriture                                                                                                                                                                                                                        | Statut                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `room:start`  | `Game` créé (statut `IN_PROGRESS`, catégorie et difficulté, `null` pour Mix ; titre = code du salon ; mode `DUEL` à 2 joueurs, `MULTIPLAYER` au-delà) + `GameQuestion` par le tirage. `Game.id` = `gameId`.                     | fait (appelé par room:start au commit 9) |
+| Fin de partie | En une transaction : `Game` passe en `FINISHED` (ou `CANCELLED` si arrêt anticipé), `endedAt` ; une ligne `GamePlayer` par joueur (score, bonnes réponses, forfait, rang) ; `User.totalScore` et `User.gamesPlayed` mis à jour. | commit 14                                |
 
 Migration nécessaire (commit 5) : `Game.categoryId` et `Game.difficulty` optionnels (Mix) ; ajout de `correctCount`, `forfeit` et `rank` dans `GamePlayer`. `Game.title` reste obligatoire : il reçoit le code du salon.
 

@@ -140,9 +140,7 @@ export class RoomsService {
   // room:settings - host only, in the lobby. Everyone (host included) is set
   // back to "not ready": they must agree to the new settings.
   updateSettings(userId: number, settings: RoomSettings): RoomState {
-    const room = this.findRoomOf(userId);
-    if (!room || room.state !== 'LOBBY') throw new RoomError('INVALID_STATE');
-    if (room.hostId !== userId) throw new RoomError('NOT_HOST');
+    const room = this.settingsRoomOf(userId);
 
     room.settings = { ...settings };
     for (const player of room.players) player.ready = false;
@@ -150,6 +148,19 @@ export class RoomsService {
       `Room ${room.code}: settings ${JSON.stringify(room.settings)}`,
     );
     return this.copy(room);
+  }
+
+  // throws like updateSettings would (INVALID_STATE / NOT_HOST): lets the
+  // gateway refuse before asking the database how many questions exist
+  assertCanEditSettings(userId: number): void {
+    this.settingsRoomOf(userId);
+  }
+
+  private settingsRoomOf(userId: number) {
+    const room = this.findRoomOf(userId);
+    if (!room || room.state !== 'LOBBY') throw new RoomError('INVALID_STATE');
+    if (room.hostId !== userId) throw new RoomError('NOT_HOST');
+    return room;
   }
 
   // room:start - host only, at least MIN_PLAYERS, everyone ready.

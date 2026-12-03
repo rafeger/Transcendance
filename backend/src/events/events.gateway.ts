@@ -30,6 +30,8 @@ import {
 } from './rooms.dto.js';
 import { WsAckExceptionFilter } from './ws-ack-exception.filter.js';
 import { UsersService } from '../users/users.service.js';
+import { QuestionsService } from '../questions/questions.service.js';
+import { toDbDifficulty } from '../game/game-setup.service.js';
 import {
   LOBBY_GRACE_MS,
   type Ack,
@@ -78,6 +80,7 @@ export class EventsGateway
     private readonly registry: SocketRegistryService,
     private readonly rooms: RoomsService,
     private readonly users: UsersService,
+    private readonly questions: QuestionsService,
   ) {}
 
   // Appelé une fois au démarrage. Deux middlewares, exécutés dans l'ordre
@@ -226,23 +229,34 @@ export class EventsGateway
     });
   }
 
-  // host only, in the LOBBY; everyone goes back to "not ready"
-  // (the check of the available questions comes with the questions service)
+  // host only, in the LOBBY; everyone goes back to "not ready".
+  // Refused right away if there are not enough questions for these settings
+  // (6 category / difficulty pairs out of 72 have fewer than 15).
   @SubscribeMessage('room:settings')
-  handleSettings(
+  async handleSettings(
     @MessageBody() dto: RoomSettingsDto,
     @ConnectedSocket() client: Socket,
-  ): Ack {
+  ): Promise<Ack> {
     const userId = userIdOf(client);
-    return this.answer(() => {
-      const room = this.rooms.updateSettings(userId, {
-        questionCount: dto.questionCount,
-        category: dto.category,
-        difficulty: dto.difficulty,
-      });
-      this.emitRoomState(room);
-      return {};
+    // NOT_HOST / INVALID_STATE before any database query
+    // (a RoomError thrown here comes back in the ack, see WsAckExceptionFilter)
+    this.rooms.assertCanEditSettings(userId);
+
+    const available = await this.questions.countAvailable(
+      dto.category,
+      toDbDifficulty(dto.difficulty),
+    );
+    if (available < dto.questionCount) {
+      return { ok: false, code: 'QUESTIONS_UNAVAILABLE', available };
+    }
+    // checked again: the room may have changed during the await
+    const room = this.rooms.updateSettings(userId, {
+      questionCount: dto.questionCount,
+      category: dto.category,
+      difficulty: dto.difficulty,
     });
+    this.emitRoomState(room);
+    return { ok: true };
   }
 
   // name + avatar shown in the room (withAvatarUrl is already applied by getMe)
