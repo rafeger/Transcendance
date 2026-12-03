@@ -60,6 +60,10 @@ cp .env.example .env
 | `JWT_SECRET`  | Secret used to sign tokens | `<secret>`      |
 | `<OTHER_VAR>` | <...>                      | <...>           |
 
+> generate the JWT_SECRET and DB_PASSWORD according to the security requirements:
+JWT_PASSWORD : 'openssl rand -base64 32'
+DB_PASSWORD : 'openssl rand -hex 16'
+
 > ⚠️ Never commit the `.env` file. Only `.env.example` is versioned.
 
 ### Installation & Run
@@ -67,9 +71,13 @@ cp .env.example .env
 ```bash
 # 1. Clone the repository
 git clone git@github.com:rafeger/Transcendance.git
+# 2. Configuration
 cd Transcendance
-
-lister la suite des infos
+cp .env.example .env #-> fill in variables in .env (JWT_PASSWORD and DB_PASSWORD at least) => see Configuration section
+# 3. Run in production mode
+make
+# 4. Navigate the app
+http:\\localhost:8443
 
 
 
@@ -97,10 +105,10 @@ lister la suite des infos
 | Login    | Role(s)                     | Responsibilities |
 | -------- | --------------------------- | ---------------- |
 | rafeger  | <PO / PM / Tech Lead / Dev> | <...>            |
-| <login2> | <role>                      | <...>            |
-| <login3> | <role>                      | <...>            |
-| <login4> | <role>                      | <...>            |
-| <login5> | <role>                      | <...>            |
+| jodde    | <role>                      | <...>            |
+| thhuynh  | <role>                      | <...>            |
+| lzannis  | <role>                      | <...>            |
+| ankim    | <role>                      | <...>            |
 
 ---
 
@@ -237,6 +245,30 @@ erDiagram
 
 ---
 
+## Routes and security
+HTTP
+{/api, GET} x non IDOR by design
+{/api/ping, GET} x non IDOR by design
+{/api/health, GET} x non IDOR by design
+{/api/users/me, GET} x non IDOR by design
+{/api/users/me, PATCH} x non IDOR by design
+{/api/users/me/avatar, POST} x non IDOR by design
+{/api/users/me/avatar, DELETE} x non IDOR by design
+{/api/users, GET} => | lists all users | ⚠️ to test (data exposure) |
+{/api/users/:username, GET} => | client-controlled object id (:username) | ⚠️ IDOR test — priority |
+{/api/auth/register, POST} x non IDOR by design
+{/api/auth/login, POST} x non IDOR by design
+{/api/auth/me, GET} x non IDOR by design
+{/api/auth/logout, POST} x non IDOR by design
+
+WEBSOCKETS
+\"chatMessage\" 
+\"session:sync\" 
+\"room:create\" 
+\"room:join\" 
+\"room:leave\" 
+\"room:ready\" 
+
 ## Individual Contributions
 
 ### rafeger
@@ -251,8 +283,37 @@ erDiagram
 
 ### jodde
 
-- **Contributed to:** <...>
+- **Contributed to:**
+[Infra] Docker Compose et Makefile : lancement en une seule commande
+[Auth] Inscription et connexion email + mot de passe (backend)
+[Backend] Service de sélection des questions
+[Sécurité] Durcissement transverse de l'application
+[Auth] OAuth 2.0 avec l'API de 42
+
 - **Challenges & solutions:** <...>
+- **Challenges & solutions:**
+  - **[Infra] One-command launch (Docker Compose + Makefile)**
+    - two build paths: dev (Vite HMR) and prod
+    - multi-stage Dockerfile to shrink image size
+    - Prisma migration step at startup, seed compiled to JS and run at startup, gated by SEED_DEMO_USERS so demo accounts are never seeded in prod
+  - **[Auth] Email + password (backend)**
+    - password protection: argon2id hashing, request throttling
+    - session handling: session token with HttpOnly, Secure and SameSite flags
+    - global auth guard, with @Public for open routes
+    - JWT signed with HS256, algorithm enforced at verification (verifyOptions: { algorithms: ['HS256'] }) to prevent alg:none / algorithm-confusion attacks
+    - generic error messages + dummy hash on login to avoid user enumeration and timing leaks
+  - **[Backend] Question selection service**
+    - Prisma $queryRaw to refine and optimize the SQL queries
+    - random shuffling of questions and of answers, stable answer shuffle via an md5() hash (reproducible across restarts)
+    - TypeScript typing of the returned data
+    - atomic "create game + insert its questions" in a transaction; positions via the ROW_NUMBER() window function
+  - **[Security] Application-wide hardening**
+    - full route inventory extracted from NestJS startup logs
+    - IDOR audit with two test accounts (each object cross-checked against req.user.sub)
+    - verified .env was never committed (git log --all -- .env)
+    -  OWASP Top 10 (2025) review as the hardening framework
+    - planned: helmet + Vite-compatible CSP, global rate limit + max body size, CORS restricted to the site origin, front+back form-validation checklist
+    - WebSocket authentication at the handshake (JWT verified, HS256 enforced)
 
 ### lzannis
 
