@@ -18,8 +18,13 @@ import type {
   RevealPayload,
 } from '../types/game';
 
+/** Nom et avatar d'un joueur de la partie (gardés même s'il quitte le salon). */
+export type GamePlayer = { displayName: string; avatarUrl: string | null };
+
 export type GameView = {
   gameId: number | null;
+  /** userId → nom / avatar, complété au fil des room:state. */
+  players: Record<number, GamePlayer>;
   /** IDLE : pas de partie en cours dans le salon. */
   phase: GamePhase | 'IDLE';
   /** Instant serveur du début de la 1re question (compte à rebours). */
@@ -42,6 +47,7 @@ export type GameView = {
 
 export const INITIAL_GAME: GameView = {
   gameId: null,
+  players: {},
   phase: 'IDLE',
   countdownAt: null,
   question: null,
@@ -66,6 +72,7 @@ export type GameAction =
   | { type: 'reconnected'; payload: PlayerEventPayload; receivedAt: number }
   | { type: 'forfeit'; payload: PlayerEventPayload; receivedAt: number }
   | { type: 'snapshot'; payload: GameSnapshot; receivedAt: number }
+  | { type: 'roster'; players: ({ userId: number } & GamePlayer)[] }
   | { type: 'answer'; choiceId: ChoiceId }
   | { type: 'answerFailed'; choiceId: ChoiceId }
   | { type: 'reset' };
@@ -85,6 +92,7 @@ export function gameReducer(state: GameView, action: GameAction): GameView {
     case 'countdown':
       return {
         ...INITIAL_GAME,
+        players: state.players,
         phase: 'COUNTDOWN',
         countdownAt: action.payload.startsAt,
         offset: action.payload.ts - action.receivedAt,
@@ -155,6 +163,7 @@ export function gameReducer(state: GameView, action: GameAction): GameView {
       const s = action.payload;
       return {
         ...INITIAL_GAME,
+        players: state.players,
         gameId: s.gameId,
         phase: s.phase,
         countdownAt: s.countdown?.startsAt ?? null,
@@ -169,6 +178,16 @@ export function gameReducer(state: GameView, action: GameAction): GameView {
       };
     }
 
+    // noms et avatars des joueurs du salon ; jamais retirés (un joueur
+    // parti reste affiché dans le classement)
+    case 'roster': {
+      const players = { ...state.players };
+      for (const p of action.players) {
+        players[p.userId] = { displayName: p.displayName, avatarUrl: p.avatarUrl };
+      }
+      return { ...state, players };
+    }
+
     // clic sur une réponse : verrouillé tout de suite (pas de double envoi)
     case 'answer':
       if (state.phase !== 'QUESTION' || state.myAnswer) return state;
@@ -180,6 +199,6 @@ export function gameReducer(state: GameView, action: GameAction): GameView {
       return { ...state, myAnswer: null };
 
     case 'reset':
-      return INITIAL_GAME;
+      return { ...INITIAL_GAME, players: state.players };
   }
 }

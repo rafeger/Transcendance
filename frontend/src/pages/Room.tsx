@@ -6,6 +6,7 @@ import { useToast } from "../components/ui";
 import { roomErrorMessage } from "../lib/roomErrors";
 import PlayerCard from "../components/room/PlayerCard";
 import SettingsPanel from "../components/room/SettingsPanel";
+import GameScreen from "../components/game/GameScreen";
 import { MIN_PLAYERS, type RoomSettings } from "../types/game";
 
 function Room() {
@@ -62,6 +63,12 @@ function Room() {
 
 // im in this room show me
     const room = currentRoom;
+
+    // partie lancée ou terminée : écran de jeu (retour ici au rematch)
+    if (room.state !== "LOBBY") {
+        return <GameScreen room={room} />;
+    }
+
     const me = room.players.find((player) => player.userId === user?.id);
     const host = room.players.find((player) => player.userId === room.hostId);
     const readyCount = room.players.filter((player) => player.ready).length;

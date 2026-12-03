@@ -77,6 +77,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
   }, [syncedGame]);
 
+  // noms et avatars des joueurs, pour l'affichage (même après leur départ)
+  const roomPlayers = currentRoom?.players;
+  useEffect(() => {
+    if (roomPlayers) dispatch({ type: 'roster', players: roomPlayers });
+  }, [roomPlayers]);
+
   // plus de salon, ou retour au LOBBY (rematch) : plus de partie
   const roomState = currentRoom?.state;
   useEffect(() => {
