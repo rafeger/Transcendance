@@ -177,24 +177,24 @@ if (!res.ok) showError(res.code); // ex. 'ROOM_FULL'
     └──────────────────────────────── FINISHED ◀───────────────────────────────────────────┘
 ```
 
-- `RoomState.state` vaut `LOBBY`, `PLAYING` ou `FINISHED`. Les phases entre parenthèses sont celles de la partie en cours (`GameState.phase`, commit 9) pendant que le salon est en `PLAYING`. Aujourd'hui (#20), seuls `LOBBY` et `PLAYING` existent.
+- `RoomState.state` vaut `LOBBY`, `PLAYING` ou `FINISHED`. Les phases entre parenthèses sont celles de la partie en cours pendant que le salon est en `PLAYING` ; elles se déduisent des messages de jeu reçus (`game:countdown`, `question:new`, `question:reveal`, `game:over`).
 - Un salon en `PLAYING` ou `FINISHED` n'apparaît pas dans la liste des salons publics et refuse les nouveaux joueurs.
 - Une action impossible dans l'état actuel répond `{ ok: false, code: 'INVALID_STATE' }`.
 
 ### 2.4 Messages client → serveur
 
-| Événement       | Payload                                   | Condition                                | Effet / réponse                                                                                                                                  | Statut                   |
-| --------------- | ----------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
-| `session:sync`  | —                                         | connecté                                 | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null }` (+ `currentGame` au commit 13). Envoyé par le front en réponse à `session:ready`. | fait                     |
-| `room:create`   | `{ name, maxPlayers, isPublic }`          | dans aucun salon                         | Crée le salon, l'émetteur devient hôte. `{ ok, room }`                                                                                           | fait                     |
-| `room:join`     | `{ roomCode }`                            | dans aucun salon (ou déjà dans celui-ci) | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                                           | fait                     |
-| `room:leave`    | —                                         | —                                        | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours, commit 13). `{ ok }`                                            | fait                     |
-| `room:ready`    | `{ ready: boolean }`                      | `LOBBY`                                  | Change son statut « prêt ». `{ ok }`                                                                                                             | fait                     |
-| `room:settings` | `{ questionCount, category, difficulty }` | `LOBBY`, hôte                            | Modifie les réglages, remet tout le monde « non prêt ». Vérifie les questions disponibles. `{ ok }`                                              | fait                     |
-| `room:start`    | —                                         | `LOBBY`, hôte, ≥ 2 joueurs, tous prêts   | Verrouille le salon (`PLAYING`) puis lance la partie. `{ ok }`                                                                                   | commit 9 (règles : fait) |
-| `answer:submit` | `{ questionIndex, choiceId }`             | phase `QUESTION`                         | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                                    | commit 9                 |
-| `room:rematch`  | —                                         | `FINISHED`, hôte                         | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                                    | commit 13                |
-| `room:kick`     | `{ userId }`                              | `LOBBY`, hôte                            | Retire un joueur (bouton « Remove » du lobby).                                                                                                   | facultatif               |
+| Événement       | Payload                                   | Condition                                | Effet / réponse                                                                                                                                  | Statut     |
+| --------------- | ----------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| `session:sync`  | —                                         | connecté                                 | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null }` (+ `currentGame` au commit 13). Envoyé par le front en réponse à `session:ready`. | fait       |
+| `room:create`   | `{ name, maxPlayers, isPublic }`          | dans aucun salon                         | Crée le salon, l'émetteur devient hôte. `{ ok, room }`                                                                                           | fait       |
+| `room:join`     | `{ roomCode }`                            | dans aucun salon (ou déjà dans celui-ci) | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                                           | fait       |
+| `room:leave`    | —                                         | —                                        | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours, commit 13). `{ ok }`                                            | fait       |
+| `room:ready`    | `{ ready: boolean }`                      | `LOBBY`                                  | Change son statut « prêt ». `{ ok }`                                                                                                             | fait       |
+| `room:settings` | `{ questionCount, category, difficulty }` | `LOBBY`, hôte                            | Modifie les réglages, remet tout le monde « non prêt ». Vérifie les questions disponibles. `{ ok }`                                              | fait       |
+| `room:start`    | —                                         | `LOBBY`, hôte, ≥ 2 joueurs, tous prêts   | Verrouille le salon (`PLAYING`) puis lance la partie. `{ ok }`                                                                                   | fait       |
+| `answer:submit` | `{ questionIndex, choiceId }`             | phase `QUESTION`                         | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                                    | fait       |
+| `room:rematch`  | —                                         | `FINISHED`, hôte                         | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                                    | commit 13  |
+| `room:kick`     | `{ userId }`                              | `LOBBY`, hôte                            | Retire un joueur (bouton « Remove » du lobby).                                                                                                   | facultatif |
 
 Validation des payloads :
 
@@ -210,11 +210,11 @@ Validation des payloads :
 | `room:state`          | tous les sockets du salon           | `RoomState` complet, à chaque changement                                                                                                            | fait      |
 | `lobby:rooms`         | tous les sockets connectés          | `RoomSummary[]`, à chaque changement de la liste des salons publics                                                                                 | fait      |
 | `room:closed`         | tous les sockets du joueur sortant  | `{ code }` — le joueur n'est plus dans ce salon (départ ou fin du délai de grâce)                                                                   | fait      |
-| `game:countdown`      | salon                               | `{ ts, startsAt }`                                                                                                                                  | commit 9  |
-| `question:new`        | salon                               | `{ ts, index, total, category, difficulty, type, text, choices: [{ id, text }], deadline, durationMs }`                                             | commit 9  |
-| `question:progress`   | salon                               | `{ ts, index, answered: userId[] }`                                                                                                                 | commit 9  |
-| `question:reveal`     | salon                               | `{ ts, index, correctChoiceId, results: [{ userId, choiceId \| null, correct, points, responseMs \| null }], scores: [{ userId, score }], nextAt }` | commit 9  |
-| `game:over`           | salon                               | `{ ts, ranking: [{ userId, score, correctCount, totalCorrectMs, forfeit, rank }], winnerId \| null, gameId }`                                       | commit 9  |
+| `game:countdown`      | salon                               | `{ ts, startsAt }`                                                                                                                                  | fait      |
+| `question:new`        | salon                               | `{ ts, index, total, category, difficulty, type, text, choices: [{ id, text }], deadline, durationMs }`                                             | fait      |
+| `question:progress`   | salon                               | `{ ts, index, answered: userId[] }`                                                                                                                 | fait      |
+| `question:reveal`     | salon                               | `{ ts, index, correctChoiceId, results: [{ userId, choiceId \| null, correct, points, responseMs \| null }], scores: [{ userId, score }], nextAt }` | fait      |
+| `game:over`           | salon                               | `{ ts, ranking: [{ userId, score, correctCount, totalCorrectMs, forfeit, rank }], winnerId \| null, gameId }`                                       | fait      |
 | `player:disconnected` | salon                               | `{ ts, userId, graceUntil }`                                                                                                                        | commit 13 |
 | `player:reconnected`  | salon                               | `{ ts, userId }`                                                                                                                                    | commit 13 |
 | `player:forfeit`      | salon                               | `{ ts, userId }`                                                                                                                                    | commit 13 |
@@ -244,7 +244,7 @@ Dans `question:new`, `category` est le **nom** de la catégorie (pour l'affichag
 }
 ```
 
-- `connected` : _commit 13_ ; `state: "FINISHED"` : utilisé à partir du commit 9.
+- `connected` : _commit 13_.
 - Les joueurs sont dans l'ordre d'arrivée (le premier est l'hôte d'origine).
 - Le code fait 6 caractères, tirés d'un alphabet sans `0`, `O`, `1`, `I` ni `L` (lisible à voix haute).
 
@@ -277,23 +277,23 @@ Le timer affiché est purement visuel : seule l'heure du serveur compte pour acc
 
 Renvoyés dans l'accusé de réception (`{ ok: false, code }`) ; la connexion reste ouverte.
 
-| `code`                  | Cas                                                                                                | Statut   |
-| ----------------------- | -------------------------------------------------------------------------------------------------- | -------- |
-| `ROOM_NOT_FOUND`        | Code de salon inconnu                                                                              | fait     |
-| `ROOM_FULL`             | Salon plein                                                                                        | fait     |
-| `ALREADY_IN_ROOM`       | Le joueur est déjà dans un autre salon                                                             | fait     |
-| `INVALID_STATE`         | Action impossible dans l'état actuel (ou hors d'un salon)                                          | fait     |
-| `BAD_MESSAGE`           | Payload mal formé ; l'accusé contient aussi `details` (voir §2.2)                                  | fait     |
-| `NOT_HOST`              | Action réservée à l'hôte                                                                           | fait     |
-| `NOT_ENOUGH_PLAYERS`    | Lancement avec moins de 2 joueurs ou des joueurs non prêts                                         | commit 9 |
-| `QUESTIONS_UNAVAILABLE` | Pas assez de questions pour ces réglages ; l'accusé contient aussi `available` (nombre disponible) | fait     |
-| `ALREADY_ANSWERED`      | Deuxième réponse à la même question                                                                | commit 9 |
-| `WRONG_QUESTION`        | `questionIndex` différent de la question en cours                                                  | commit 9 |
-| `TOO_LATE`              | Réponse après `deadline` + 300 ms                                                                  | commit 9 |
-| `INVALID_CHOICE`        | `choiceId` qui n'existe pas pour cette question                                                    | commit 9 |
-| `UNAUTHORIZED`          | Socket sans identité (ne devrait pas arriver : le handshake l'aurait refusé)                       | fait     |
-| `INTERNAL_ERROR`        | Erreur inattendue côté serveur (détail dans les logs du backend, jamais envoyé au client)          | fait     |
-| `RATE_LIMITED`          | Trop de messages (> 20 / s)                                                                        | #31      |
+| `code`                  | Cas                                                                                                | Statut |
+| ----------------------- | -------------------------------------------------------------------------------------------------- | ------ |
+| `ROOM_NOT_FOUND`        | Code de salon inconnu                                                                              | fait   |
+| `ROOM_FULL`             | Salon plein                                                                                        | fait   |
+| `ALREADY_IN_ROOM`       | Le joueur est déjà dans un autre salon                                                             | fait   |
+| `INVALID_STATE`         | Action impossible dans l'état actuel (ou hors d'un salon)                                          | fait   |
+| `BAD_MESSAGE`           | Payload mal formé ; l'accusé contient aussi `details` (voir §2.2)                                  | fait   |
+| `NOT_HOST`              | Action réservée à l'hôte                                                                           | fait   |
+| `NOT_ENOUGH_PLAYERS`    | Lancement avec moins de 2 joueurs ou des joueurs non prêts                                         | fait   |
+| `QUESTIONS_UNAVAILABLE` | Pas assez de questions pour ces réglages ; l'accusé contient aussi `available` (nombre disponible) | fait   |
+| `ALREADY_ANSWERED`      | Deuxième réponse à la même question                                                                | fait   |
+| `WRONG_QUESTION`        | `questionIndex` différent de la question en cours                                                  | fait   |
+| `TOO_LATE`              | Réponse après `deadline` + 300 ms                                                                  | fait   |
+| `INVALID_CHOICE`        | `choiceId` qui n'existe pas pour cette question                                                    | fait   |
+| `UNAUTHORIZED`          | Socket sans identité (ne devrait pas arriver : le handshake l'aurait refusé)                       | fait   |
+| `INTERNAL_ERROR`        | Erreur inattendue côté serveur (détail dans les logs du backend, jamais envoyé au client)          | fait   |
+| `RATE_LIMITED`          | Trop de messages (> 20 / s)                                                                        | #31    |
 
 **Connexion refusée ou coupée** (remplace les codes de fermeture de la v1) :
 
@@ -304,6 +304,12 @@ Renvoyés dans l'accusé de réception (`{ ok: false, code }`) ; la connexion re
 | `disconnect`, raison `io server disconnect`   | Coupé volontairement par le serveur                            |
 
 ### 2.8 Exemple de séquence (duel)
+
+Pour jouer cette séquence sans front (deux joueurs simulés, comptes de démo Alice et Bob) :
+
+```bash
+podman compose -f dev/compose.yml -p transcendance_dev exec backend npx tsx scripts/duel.ts
+```
 
 ```
 A → room:create {name, maxPlayers:2, isPublic:true}   ← ack {ok, room:{code:"K7Q2PM"}}
@@ -334,10 +340,10 @@ A → room:rematch                                       ← ack {ok}
 
 Les salons vivent **en mémoire** du backend (une seule instance : ne pas activer `@socket.io/cluster-adapter`). Une partie lancée est enregistrée dans les tables existantes :
 
-| Moment        | Écriture                                                                                                                                                                                                                        | Statut                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `room:start`  | `Game` créé (statut `IN_PROGRESS`, catégorie et difficulté, `null` pour Mix ; titre = code du salon ; mode `DUEL` à 2 joueurs, `MULTIPLAYER` au-delà) + `GameQuestion` par le tirage. `Game.id` = `gameId`.                     | fait (appelé par room:start au commit 9) |
-| Fin de partie | En une transaction : `Game` passe en `FINISHED` (ou `CANCELLED` si arrêt anticipé), `endedAt` ; une ligne `GamePlayer` par joueur (score, bonnes réponses, forfait, rang) ; `User.totalScore` et `User.gamesPlayed` mis à jour. | commit 14                                |
+| Moment        | Écriture                                                                                                                                                                                                                        | Statut    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `room:start`  | `Game` créé (statut `IN_PROGRESS`, catégorie et difficulté, `null` pour Mix ; titre = code du salon ; mode `DUEL` à 2 joueurs, `MULTIPLAYER` au-delà) + `GameQuestion` par le tirage. `Game.id` = `gameId`.                     | fait      |
+| Fin de partie | En une transaction : `Game` passe en `FINISHED` (ou `CANCELLED` si arrêt anticipé), `endedAt` ; une ligne `GamePlayer` par joueur (score, bonnes réponses, forfait, rang) ; `User.totalScore` et `User.gamesPlayed` mis à jour. | commit 14 |
 
 Migration nécessaire (commit 5) : `Game.categoryId` et `Game.difficulty` optionnels (Mix) ; ajout de `correctCount`, `forfeit` et `rank` dans `GamePlayer`. `Game.title` reste obligatoire : il reçoit le code du salon.
 

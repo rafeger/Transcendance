@@ -200,6 +200,12 @@ export class RoomsService {
     return this.copy(room);
   }
 
+  // a room by its code (copy), null if it no longer exists
+  getRoom(code: string): RoomState | null {
+    const room = this.rooms.get(code);
+    return room ? this.copy(room) : null;
+  }
+
   getRoomOf(userId: number): RoomState | null {
     const room = this.findRoomOf(userId);
     return room ? this.copy(room) : null;

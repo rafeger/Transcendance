@@ -7,15 +7,18 @@ import {
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
-  WsException,
 } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
-import { ValidationPipe, UsePipes, UseFilters, Logger } from '@nestjs/common';
+import { UsePipes, UseFilters, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { SocketRegistryService } from './socket-registry.services.js';
 import { ChatMessageDto } from './chat-message.dto.js';
 import {
-  MAX_MESSAGE_BYTES,
+  GATEWAY_OPTIONS,
+  createWsValidationPipe,
+  roomChannel,
+} from './gateway-options.js';
+import {
   WS_UNAUTHORIZED,
   profileOf,
   socketAuthMiddleware,
@@ -39,29 +42,13 @@ import {
   type RoomState,
 } from '../game/protocol.js';
 
-// socket.io room name that groups every socket of a room's players
-const roomChannel = (code: string) => `room:${code}`;
 const LOBBY_CHANNEL = 'lobby';
 // closed tab grace period - if we are triying to reconnect
 const LEAVE_GRACE_MS = LOBBY_GRACE_MS;
 type Timer = ReturnType<typeof setTimeout>;
 
-@WebSocketGateway({
-  cors: {
-    origin: ['https://localhost:8443', 'http://localhost:5173'], // ajouter 'https://adress_du_site.com',
-    credentials: true,
-  },
-  // Au-delà, socket.io coupe la connexion (défaut : 1 Mo).
-  maxHttpBufferSize: MAX_MESSAGE_BYTES,
-})
-@UsePipes(
-  new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true,
-    transform: true,
-    exceptionFactory: (errors) => new WsException(errors),
-  }),
-)
+@WebSocketGateway(GATEWAY_OPTIONS)
+@UsePipes(createWsValidationPipe())
 // errors (invalid payload, RoomError...) come back in the ack: { ok: false, code }
 @UseFilters(new WsAckExceptionFilter())
 export class EventsGateway
@@ -314,12 +301,13 @@ export class EventsGateway
   }
 
   // send the full room to every socket of every player inside
-  private emitRoomState(room: RoomState): void {
+  // (public: also used by GameGateway)
+  emitRoomState(room: RoomState): void {
     this.server.to(roomChannel(room.code)).emit('room:state', room);
   }
 
-  // sends whole list of lobbies
-  private emitLobbyRooms(): void {
+  // sends whole list of lobbies (public: also used by GameGateway)
+  emitLobbyRooms(): void {
     this.server.to(LOBBY_CHANNEL).emit('lobby:rooms', this.rooms.listPublic());
   }
 

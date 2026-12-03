@@ -13,6 +13,6 @@ import { QuestionsModule } from '../questions/questions.module.js';
   imports: [UsersModule, QuestionsModule],
   providers: [EventsGateway, SocketRegistryService, RoomsService],
   // utilisés par le module du jeu (#21)
-  exports: [SocketRegistryService, RoomsService],
+  exports: [SocketRegistryService, RoomsService, EventsGateway],
 })
 export class EventsModule {}
