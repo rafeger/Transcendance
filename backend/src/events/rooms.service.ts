@@ -144,7 +144,16 @@ export class RoomsService {
     if (!room || room.state !== 'LOBBY') throw new RoomError('INVALID_STATE');
 
     const player = room.players.find((p) => p.userId === userId)!;
-    player.ready = ready;
+    if (player) {
+      player.ready = ready;
+    }
+    
+    const allReady = room.players.length >= 2 && room.players.every((p) => p.ready);
+    if (allReady) {
+      room.state = 'PLAYING';
+      // first question + set timer quiz
+    }
+
     return this.copy(room);
   }
 

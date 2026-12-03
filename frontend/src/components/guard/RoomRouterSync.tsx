@@ -13,9 +13,12 @@ export function RoomRouterSync() {
 
         if (currentRoom?.state === 'PLAYING') {
             const quizPath = `/quiz/${currentRoom.code}`;
+            // const quizPath = `/quiz`;
+
             if (location.pathname !== quizPath) {
                 navigate(quizPath, { replace: true});
             }
+            
             return;
         }
 
@@ -27,7 +30,7 @@ export function RoomRouterSync() {
             return;
         }
 
-        if (!currentRoom && (location.pathname === ('/quiz') || location.pathname === ('/room'))) {
+        if (!currentRoom && (location.pathname.startsWith('/quiz') || location.pathname.startsWith('/room'))) {
             navigate('/lobby', { replace: true});
         }
 
