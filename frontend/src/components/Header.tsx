@@ -20,7 +20,7 @@ function Header() {
             onClick={() => setSettingOpen((open) => !open)}
             className={`rounded-lg border px-4 py-2 transition ${
             theme === 'dark' ? "border-white/20 bg-blue-700" : 
-            theme === 'papyrus' ? "border-[#C4A779] bg-[#D8BD91] hover:bg-[#CDB083]"
+            theme === 'papyrus' ? "bg-yellow-50 hover:bg-yellow-100"
               : "border-slate-300 bg-rose-200 hover:bg-rose-300"
               }`}
             >

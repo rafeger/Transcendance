@@ -45,10 +45,12 @@ function Home() {
                                 ? "bg-indigo-300" : "bg-yellow-50"}`}>
           <div className="text-xl">
             <GiBrain size={40} className="text-pink-400" />
-            <h2 className="mt-4 text-4xl font-bold text-[#98690B]">Knowledges</h2>
+            <h2 className={`mt-4 text-4xl font-bold ${theme === 'dark'
+            ? "text-blue-500" : theme === 'light'
+            ? "text-blue-400" : "text-[#98690B]"}`}>Knowledges</h2>
             <p className={`py-4 ${theme === 'dark'
                                 ? "text-pink-200" : theme === 'light' 
-                                ? "text-purple-400" : "text-[#654321]"}`}>
+                                ? "text-purple-500" : "text-[#654321]"}`}>
               Discover some new subjects
             </p>
           </div>
@@ -59,10 +61,12 @@ function Home() {
                                 ? "bg-fuchsia-200" : "bg-yellow-50"}`}>
           <div className="text-xl">
             <BiSolidTrophy size={40} className="text-yellow-300" />
-            <h2 className={`mt-4 text-4xl font-bold text-blue-500`}>Scores</h2>
+            <h2 className={`mt-4 text-4xl font-bold ${theme === 'dark'
+            ? "text-blue-500" : theme === 'light'
+            ? "text-blue-400" : "text-[#98690B]"}`}>Scores</h2>
             <p className={`py-4 ${theme === 'dark'
                                 ? "text-pink-200" : theme === 'light' 
-                                ? "text-purple-400" : "text-[#654321]"}`}>
+                                ? "text-purple-500" : "text-[#654321]"}`}>
               Get some results and watch your progress!
             </p>
           </div>
@@ -73,10 +77,12 @@ function Home() {
                                 ? "bg-teal-300" : "bg-yellow-50"}`}>
           <div className="text-xl">
             <AiFillThunderbolt size={40} className="text-yellow-300" />
-            <h2 className="mt-4 text-4xl font-bold text-blue-500">Challenges</h2>
+            <h2 className={`mt-4 text-4xl font-bold ${theme === 'dark'
+            ? "text-blue-500" : theme === 'light'
+            ? "text-blue-400" : "text-[#98690B]"}`}>Challenges</h2>
             <p className={`py-4 ${theme === 'dark'
                                 ? "text-pink-200" : theme === 'light' 
-                                ? "text-purple-400" : "text-[#654321]"}`}>
+                                ? "text-purple-500" : "text-[#654321]"}`}>
               Put your knowledge to the test
             </p>
           </div>
