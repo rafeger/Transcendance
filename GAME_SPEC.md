@@ -340,11 +340,13 @@ A → room:rematch                                       ← ack {ok}
 
 Les salons vivent **en mémoire** du backend (une seule instance : ne pas activer `@socket.io/cluster-adapter`). Une partie lancée est enregistrée dans les tables existantes :
 
-| Moment        | Écriture                                                                                                                                                                                                                        | Statut    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `room:start`  | `Game` créé (statut `IN_PROGRESS`, catégorie et difficulté, `null` pour Mix ; titre = code du salon ; mode `DUEL` à 2 joueurs, `MULTIPLAYER` au-delà) + `GameQuestion` par le tirage. `Game.id` = `gameId`.                     | fait      |
-| Fin de partie | En une transaction : `Game` passe en `FINISHED` (ou `CANCELLED` si arrêt anticipé), `endedAt` ; une ligne `GamePlayer` par joueur (score, bonnes réponses, forfait, rang) ; `User.totalScore` et `User.gamesPlayed` mis à jour. | commit 14 |
+| Moment        | Écriture                                                                                                                                                                                                                                          | Statut |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `room:start`  | `Game` créé (statut `IN_PROGRESS`, catégorie et difficulté, `null` pour Mix ; titre = code du salon ; mode `DUEL` à 2 joueurs, `MULTIPLAYER` au-delà) + `GameQuestion` par le tirage. `Game.id` = `gameId`.                                       | fait   |
+| Fin de partie | En une transaction : `Game` passe en `FINISHED` (aussi après des forfaits : le dernier joueur gagne), `endedAt` ; une ligne `GamePlayer` par joueur (score, bonnes réponses, forfait, rang) ; `User.totalScore` et `User.gamesPlayed` mis à jour. | fait   |
 
-Migration nécessaire (commit 5) : `Game.categoryId` et `Game.difficulty` optionnels (Mix) ; ajout de `correctCount`, `forfeit` et `rank` dans `GamePlayer`. `Game.title` reste obligatoire : il reçoit le code du salon.
+Une partie arrêtée sans résultat (salon vidé en cours de partie, arrêt du serveur) passe en `CANCELLED`. Au démarrage, le backend clôt aussi les parties restées `IN_PROGRESS` : les salons vivent en mémoire, elles ne peuvent plus se terminer.
+
+Colonnes ajoutées par la migration `game_mix_results` : `Game.categoryId` et `Game.difficulty` optionnels (Mix) ; `correctCount`, `forfeit` et `rank` dans `GamePlayer`. `Game.title` reçoit le code du salon.
 
 Ces données alimentent l'historique et les statistiques du profil (page stats, #38 : score, rang, adversaires par partie).

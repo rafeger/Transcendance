@@ -32,6 +32,7 @@ import { WsAckExceptionFilter } from '../events/ws-ack-exception.filter.js';
 import { NotEnoughQuestionsError } from '../questions/questions.service.js';
 import { AnswerDto } from './game.dto.js';
 import { GameSetupService } from './game-setup.service.js';
+import { GameResultsService } from './game-results.service.js';
 import {
   GameSession,
   type SessionEmit,
@@ -63,10 +64,17 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     private readonly registry: SocketRegistryService,
     private readonly events: EventsGateway,
     private readonly setup: GameSetupService,
+    private readonly results: GameResultsService,
   ) {}
 
-  // Branche le jeu sur les événements des salons (voir room-lifecycle.ts).
-  onModuleInit(): void {
+  // Branche le jeu sur les événements des salons (voir room-lifecycle.ts),
+  // et clôt les parties restées IN_PROGRESS d'un précédent démarrage.
+  async onModuleInit(): Promise<void> {
+    await this.results
+      .cancelStaleGames()
+      .catch((error: unknown) =>
+        this.logger.error('Could not cancel stale games', String(error)),
+      );
     this.events.setLifecycleHooks({
       graceMs: (room) =>
         room.state === 'PLAYING' ? GAME_GRACE_MS : LOBBY_GRACE_MS,
@@ -157,9 +165,12 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     return { ok: true };
   }
 
-  onModuleDestroy(): void {
+  // arrêt du serveur : les parties en cours sont annulées en base
+  async onModuleDestroy(): Promise<void> {
+    const running = [...this.sessions.values()].filter((s) => !s.isFinished);
     for (const session of this.sessions.values()) session.dispose();
     this.sessions.clear();
+    await Promise.all(running.map((s) => this.cancelInDb(s.gameId)));
   }
 
   // -------------------------------------------------------------------------
@@ -205,8 +216,10 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     const session = this.sessions.get(room.code);
     if (!session) return;
     if (roomDeleted) {
+      const wasRunning = !session.isFinished;
       session.dispose();
       this.sessions.delete(room.code);
+      if (wasRunning) void this.cancelInDb(session.gameId);
       this.logger.log(
         `Room ${room.code}: deleted, game ${session.gameId} stopped`,
       );
@@ -221,14 +234,30 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     return this.sessions.get(room.code)?.snapshot(userId) ?? null;
   }
 
-  // fin de partie : le salon passe en FINISHED, les joueurs y restent
-  // (l'enregistrement en base arrive au commit 11)
+  // fin de partie : enregistrement en base, le salon passe en FINISHED et
+  // les joueurs y restent (podium, rematch)
   private handleFinished(code: string, result: SessionResult): void {
+    this.results
+      .save(result)
+      .catch((error: unknown) =>
+        this.logger.error(
+          `Could not save game ${result.gameId}`,
+          error instanceof Error ? error.stack : String(error),
+        ),
+      );
     this.logger.log(
       `Room ${code}: game ${result.gameId} over (winner: ${result.winnerId ?? 'draw'})`,
     );
     const room = this.rooms.finish(code);
     if (room) this.events.emitRoomState(room);
+  }
+
+  private cancelInDb(gameId: number): Promise<void> {
+    return this.results
+      .cancel(gameId)
+      .catch((error: unknown) =>
+        this.logger.error(`Could not cancel game ${gameId}`, String(error)),
+      );
   }
 
   // lancement raté : retour au LOBBY, tout le monde « non prêt »

@@ -7,6 +7,7 @@ import { SocketRegistryService } from '../events/socket-registry.services.js';
 import type { EventsGateway } from '../events/events.gateway.js';
 import type { RoomLifecycleHooks } from '../events/room-lifecycle.js';
 import type { GameSetupService, PreparedGame } from './game-setup.service.js';
+import type { GameResultsService } from './game-results.service.js';
 import { NotEnoughQuestionsError } from '../questions/questions.service.js';
 import {
   COUNTDOWN_MS,
@@ -48,9 +49,19 @@ describe('GameGateway', () => {
   let prepare: ReturnType<typeof vi.fn>;
   let code: string;
   let hooks: RoomLifecycleHooks;
+  let results: {
+    save: ReturnType<typeof vi.fn>;
+    cancel: ReturnType<typeof vi.fn>;
+    cancelStaleGames: ReturnType<typeof vi.fn>;
+  };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.useFakeTimers();
+    results = {
+      save: vi.fn().mockResolvedValue(undefined),
+      cancel: vi.fn().mockResolvedValue(undefined),
+      cancelStaleGames: vi.fn().mockResolvedValue(0),
+    };
     sent = [];
     roomStates = [];
     rooms = new RoomsService();
@@ -64,16 +75,20 @@ describe('GameGateway', () => {
     const registry = new SocketRegistryService();
     registry.add(1, socketOf(1));
     registry.add(2, socketOf(2));
-    gateway = new GameGateway(rooms, registry, events, {
-      prepare,
-    } as unknown as GameSetupService);
+    gateway = new GameGateway(
+      rooms,
+      registry,
+      events,
+      { prepare } as unknown as GameSetupService,
+      results as unknown as GameResultsService,
+    );
     gateway.server = {
       to: (to: string) => ({
         emit: (event: string, data: unknown) => sent.push({ to, event, data }),
       }),
     } as unknown as Server;
 
-    gateway.onModuleInit(); // enregistre les hooks auprès d'EventsGateway
+    await gateway.onModuleInit(); // hooks auprès d'EventsGateway + parties orphelines
     code = rooms.create(alice, {
       name: 'Quiz',
       maxPlayers: 4,
@@ -84,8 +99,8 @@ describe('GameGateway', () => {
     rooms.setReady(2, true);
   });
 
-  afterEach(() => {
-    gateway.onModuleDestroy();
+  afterEach(async () => {
+    await gateway.onModuleDestroy();
     vi.useRealTimers();
   });
 
@@ -225,6 +240,35 @@ describe('GameGateway', () => {
       vi.advanceTimersByTime(60_000);
       expect(sent).toHaveLength(before);
       expect(rooms.getRoom(code)).toBeNull();
+    });
+  });
+
+  describe('enregistrement en base', () => {
+    it('au démarrage, clôt les parties restées IN_PROGRESS', () => {
+      expect(results.cancelStaleGames).toHaveBeenCalledTimes(1);
+    });
+
+    it('enregistre le résultat à la fin de la partie', async () => {
+      await gateway.handleStart(socketOf(1));
+      vi.advanceTimersByTime(COUNTDOWN_MS);
+      gateway.handleAnswer({ questionIndex: 0, choiceId: 'b' }, socketOf(1));
+      gateway.handleAnswer({ questionIndex: 0, choiceId: 'a' }, socketOf(2));
+      vi.advanceTimersByTime(REVEAL_DURATION_MS);
+      expect(results.save).toHaveBeenCalledWith(
+        expect.objectContaining({ gameId: 7, winnerId: 1, endedEarly: false }),
+      );
+      expect(results.cancel).not.toHaveBeenCalled();
+    });
+
+    it('annule la partie si le salon se vide en cours de route', async () => {
+      await gateway.handleStart(socketOf(1));
+      // le salon se vide d'un coup (les deux partent pendant le compte à rebours)
+      const first = rooms.leave(1)!;
+      const last = rooms.leave(2)!;
+      expect(last.deleted).toBe(true);
+      hooks.playerLeft(2, last.room, true);
+      expect(results.cancel).toHaveBeenCalledWith(7);
+      expect(first.deleted).toBe(false);
     });
   });
 });
