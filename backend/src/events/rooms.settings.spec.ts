@@ -69,7 +69,9 @@ describe('RoomsService — réglages et lancement', () => {
 
     it('assertCanEditSettings refuse comme updateSettings, sans rien changer', () => {
       expect(() => rooms.assertCanEditSettings(bob.userId)).toThrow('NOT_HOST');
-      expect(() => rooms.assertCanEditSettings(carol.userId)).toThrow('INVALID_STATE');
+      expect(() => rooms.assertCanEditSettings(carol.userId)).toThrow(
+        'INVALID_STATE',
+      );
       rooms.setReady(bob.userId, true);
       expect(() => rooms.assertCanEditSettings(alice.userId)).not.toThrow();
       expect(rooms.getRoomOf(bob.userId)?.players[1].ready).toBe(true);
@@ -141,5 +143,54 @@ describe('RoomsService — réglages et lancement', () => {
       expect(rooms.finish('NOPE00')).toBeNull();
       expect(rooms.reopen('NOPE00')).toBeNull();
     });
+  });
+});
+
+describe('RoomsService — présence et rematch', () => {
+  let rooms: RoomsService;
+  let code: string;
+
+  beforeEach(() => {
+    rooms = new RoomsService();
+    code = rooms.create(alice, {
+      name: 'Quiz',
+      maxPlayers: 4,
+      isPublic: true,
+    }).code;
+    rooms.join(bob, code);
+  });
+
+  it('un joueur qui crée ou rejoint est connecté', () => {
+    expect(rooms.getRoom(code)?.players.map((p) => p.connected)).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it("setConnected ne renvoie le salon que si l'état change", () => {
+    expect(rooms.setConnected(bob.userId, false)?.players[1].connected).toBe(
+      false,
+    );
+    expect(rooms.setConnected(bob.userId, false)).toBeNull();
+    expect(rooms.setConnected(carol.userId, false)).toBeNull(); // dans aucun salon
+    expect(rooms.setConnected(bob.userId, true)?.players[1].connected).toBe(
+      true,
+    );
+  });
+
+  it('rematch : hôte seulement, après une partie ; retour au LOBBY, tous « non prêt »', () => {
+    rooms.setReady(alice.userId, true);
+    rooms.setReady(bob.userId, true);
+    expect(() => rooms.rematch(alice.userId)).toThrow('INVALID_STATE'); // pas de partie finie
+    rooms.start(alice.userId);
+    rooms.finish(code);
+    expect(() => rooms.rematch(bob.userId)).toThrow('NOT_HOST');
+    const room = rooms.rematch(alice.userId);
+    expect(room.state).toBe('LOBBY');
+    expect(room.players.map((p) => p.ready)).toEqual([false, false]);
+    expect(room.players.map((p) => p.userId)).toEqual([
+      alice.userId,
+      bob.userId,
+    ]);
   });
 });

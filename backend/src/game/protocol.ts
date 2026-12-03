@@ -106,6 +106,8 @@ export interface PlayerProfile {
 
 export interface RoomPlayer extends PlayerProfile {
   ready: boolean;
+  /** Au moins un onglet connecté (false pendant le délai de grâce). */
+  connected: boolean;
 }
 
 export interface RoomState {
@@ -147,6 +149,8 @@ export type SettingsPayload = RoomSettings;
 export interface SessionSyncResult {
   rooms: RoomSummary[];
   currentRoom: RoomState | null;
+  /** Partie en cours (ou terminée) du salon, pour se réafficher après un F5. */
+  currentGame: GameSnapshot | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -237,6 +241,26 @@ export interface PlayerEventPayload extends ServerStamp {
 
 export interface PlayerDisconnectedPayload extends PlayerEventPayload {
   graceUntil: number;
+}
+
+/**
+ * État complet d'une partie pour un joueur, envoyé dans session:sync :
+ * de quoi réafficher l'écran sans rien avoir gardé côté client.
+ */
+export interface GameSnapshot extends ServerStamp {
+  gameId: number;
+  phase: GamePhase;
+  countdown: CountdownPayload | null;
+  /** Question en cours (ou dernière question révélée). */
+  question: QuestionPayload | null;
+  /** Ma réponse à la question en cours. */
+  myAnswer: ChoiceId | null;
+  answered: number[];
+  /** Révélation de la question en cours (phase REVEAL). */
+  reveal: RevealPayload | null;
+  scores: ScoreLine[];
+  forfeits: number[];
+  over: GameOverPayload | null;
 }
 
 // ---------------------------------------------------------------------------

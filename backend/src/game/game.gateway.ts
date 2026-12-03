@@ -4,7 +4,13 @@
 // Elle partage le serveur socket.io (et donc l'authentification au
 // handshake) avec EventsGateway : un socket est déjà authentifié ici.
 
-import { Logger, OnModuleDestroy, UseFilters, UsePipes } from '@nestjs/common';
+import {
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+  UseFilters,
+  UsePipes,
+} from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -31,15 +37,22 @@ import {
   type SessionEmit,
   type SessionResult,
 } from './game-session.js';
-import type { Ack } from './protocol.js';
+import {
+  GAME_GRACE_MS,
+  LOBBY_GRACE_MS,
+  type Ack,
+  type GameSnapshot,
+  type RoomState,
+} from './protocol.js';
 
 @WebSocketGateway(GATEWAY_OPTIONS)
 @UsePipes(createWsValidationPipe())
 @UseFilters(new WsAckExceptionFilter())
-export class GameGateway implements OnModuleDestroy {
+export class GameGateway implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(GameGateway.name);
 
-  // code du salon -> partie en cours
+  // code du salon -> partie en cours, ou terminée (gardée pour l'écran de
+  // fin après un F5) jusqu'au rematch ou à la suppression du salon
   private readonly sessions = new Map<string, GameSession>();
 
   @WebSocketServer()
@@ -51,6 +64,19 @@ export class GameGateway implements OnModuleDestroy {
     private readonly events: EventsGateway,
     private readonly setup: GameSetupService,
   ) {}
+
+  // Branche le jeu sur les événements des salons (voir room-lifecycle.ts).
+  onModuleInit(): void {
+    this.events.setLifecycleHooks({
+      graceMs: (room) =>
+        room.state === 'PLAYING' ? GAME_GRACE_MS : LOBBY_GRACE_MS,
+      presenceChanged: (userId, room, connected) =>
+        this.handlePresence(userId, room, connected),
+      playerLeft: (userId, room, roomDeleted) =>
+        this.handlePlayerLeft(userId, room, roomDeleted),
+      gameSnapshot: (userId, room) => this.snapshotFor(userId, room),
+    });
+  }
 
   /**
    * room:start — hôte, au moins 2 joueurs, tous prêts.
@@ -119,6 +145,18 @@ export class GameGateway implements OnModuleDestroy {
     return session.submitAnswer(userId, dto.questionIndex, dto.choiceId);
   }
 
+  /** room:rematch — hôte, après une partie : retour au LOBBY, mêmes joueurs. */
+  @SubscribeMessage('room:rematch')
+  handleRematch(@ConnectedSocket() client: Socket): Ack {
+    const userId = userIdOf(client);
+    const room = this.rooms.rematch(userId); // NOT_HOST / INVALID_STATE
+    this.sessions.get(room.code)?.dispose();
+    this.sessions.delete(room.code);
+    this.events.emitRoomState(room);
+    if (room.isPublic) this.events.emitLobbyRooms(); // de nouveau joignable
+    return { ok: true };
+  }
+
   onModuleDestroy(): void {
     for (const session of this.sessions.values()) session.dispose();
     this.sessions.clear();
@@ -131,10 +169,61 @@ export class GameGateway implements OnModuleDestroy {
     return room ? this.sessions.get(room.code) : undefined;
   }
 
+  private emitToRoom(code: string, event: string, payload: object): void {
+    this.server.to(roomChannel(code)).emit(event, payload);
+  }
+
+  // un joueur perd (ou retrouve) son dernier onglet pendant la partie : le
+  // moteur ne l'attend plus, les autres voient son état et le délai de 15 s
+  private handlePresence(
+    userId: number,
+    room: RoomState,
+    connected: boolean,
+  ): void {
+    const session = this.sessions.get(room.code);
+    if (!session || session.isFinished) return;
+    session.presenceChanged();
+    const ts = Date.now();
+    if (connected) {
+      this.emitToRoom(room.code, 'player:reconnected', { ts, userId });
+    } else {
+      this.emitToRoom(room.code, 'player:disconnected', {
+        ts,
+        userId,
+        graceUntil: ts + GAME_GRACE_MS,
+      });
+    }
+  }
+
+  // départ du salon (room:leave, ou 15 s sans revenir) : forfait pendant une
+  // partie ; salon supprimé : la partie s'arrête
+  private handlePlayerLeft(
+    userId: number,
+    room: RoomState,
+    roomDeleted: boolean,
+  ): void {
+    const session = this.sessions.get(room.code);
+    if (!session) return;
+    if (roomDeleted) {
+      session.dispose();
+      this.sessions.delete(room.code);
+      this.logger.log(
+        `Room ${room.code}: deleted, game ${session.gameId} stopped`,
+      );
+      return;
+    }
+    if (session.isFinished) return;
+    this.emitToRoom(room.code, 'player:forfeit', { ts: Date.now(), userId });
+    session.forfeit(userId); // peut terminer la partie (dernier joueur)
+  }
+
+  private snapshotFor(userId: number, room: RoomState): GameSnapshot | null {
+    return this.sessions.get(room.code)?.snapshot(userId) ?? null;
+  }
+
   // fin de partie : le salon passe en FINISHED, les joueurs y restent
-  // (l'enregistrement en base arrive au commit 14)
+  // (l'enregistrement en base arrive au commit 11)
   private handleFinished(code: string, result: SessionResult): void {
-    this.sessions.delete(code);
     this.logger.log(
       `Room ${code}: game ${result.gameId} over (winner: ${result.winnerId ?? 'draw'})`,
     );

@@ -447,6 +447,65 @@ describe('GameSession', () => {
     });
   });
 
+  describe('snapshot (reconnexion)', () => {
+    it('pendant une question : question, ma réponse, qui a répondu, scores', () => {
+      const game = setup();
+      game.session.start();
+      expect(game.session.snapshot(ALICE)).toMatchObject({
+        phase: 'COUNTDOWN',
+        countdown: { startsAt: T0 + COUNTDOWN_MS },
+      });
+      vi.advanceTimersByTime(COUNTDOWN_MS);
+      game.session.submitAnswer(BOB, 0, 'c');
+
+      const forBob = game.session.snapshot(BOB);
+      expect(forBob).toMatchObject({
+        gameId: 42,
+        phase: 'QUESTION',
+        myAnswer: 'c',
+        answered: [BOB],
+        reveal: null,
+        over: null,
+      });
+      expect(forBob.question).toEqual(
+        game.last<QuestionPayload>('question:new'),
+      );
+      expect(game.session.snapshot(ALICE).myAnswer).toBeNull();
+      expect(JSON.stringify(forBob.question)).not.toContain('correct');
+    });
+
+    it('pendant la révélation puis après la fin', () => {
+      const game = setup({ questions: [capitals] });
+      startToFirstQuestion(game);
+      game.session.submitAnswer(ALICE, 0, 'b');
+      game.session.submitAnswer(BOB, 0, 'a');
+      expect(game.session.snapshot(ALICE)).toMatchObject({
+        phase: 'REVEAL',
+        reveal: game.last<RevealPayload>('question:reveal'),
+        scores: [
+          { userId: ALICE, score: 100 },
+          { userId: BOB, score: 0 },
+        ],
+      });
+      vi.advanceTimersByTime(REVEAL_DURATION_MS);
+      const end = game.session.snapshot(BOB);
+      expect(end).toMatchObject({
+        phase: 'FINISHED',
+        reveal: null,
+        myAnswer: null,
+      });
+      expect(end.over).toEqual(game.last<GameOverPayload>('game:over'));
+      expect(game.session.isFinished).toBe(true);
+    });
+
+    it('liste les forfaits', () => {
+      const game = setup({ players: [ALICE, BOB, CAROL] });
+      startToFirstQuestion(game);
+      game.session.forfeit(CAROL);
+      expect(game.session.snapshot(ALICE).forfeits).toEqual([CAROL]);
+    });
+  });
+
   it('dispose() arrête tout sans rien émettre', () => {
     const game = setup();
     startToFirstQuestion(game);

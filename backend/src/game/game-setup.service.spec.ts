@@ -39,6 +39,7 @@ function room(settings: RoomSettings, playerCount = 2): RoomState {
       displayName: `p${i + 1}`,
       avatarUrl: null,
       ready: true,
+      connected: true,
     })),
   };
 }

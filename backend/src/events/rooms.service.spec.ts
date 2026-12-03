@@ -245,7 +245,7 @@ describe('RoomsService', () => {
   it('cannot be changed from outside', () => {
     const room = newRoom();
 
-    room.players.push({ ...bob, ready: true });
+    room.players.push({ ...bob, ready: true, connected: true });
     room.hostId = bob.userId;
 
     const real = rooms.getRoomOf(alice.userId)!;

@@ -5,10 +5,13 @@ import { GameGateway } from './game.gateway.js';
 import { RoomsService } from '../events/rooms.service.js';
 import { SocketRegistryService } from '../events/socket-registry.services.js';
 import type { EventsGateway } from '../events/events.gateway.js';
+import type { RoomLifecycleHooks } from '../events/room-lifecycle.js';
 import type { GameSetupService, PreparedGame } from './game-setup.service.js';
 import { NotEnoughQuestionsError } from '../questions/questions.service.js';
 import {
   COUNTDOWN_MS,
+  GAME_GRACE_MS,
+  LOBBY_GRACE_MS,
   REVEAL_DURATION_MS,
   type RoomState,
 } from './protocol.js';
@@ -44,6 +47,7 @@ describe('GameGateway', () => {
   let roomStates: RoomState[];
   let prepare: ReturnType<typeof vi.fn>;
   let code: string;
+  let hooks: RoomLifecycleHooks;
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -54,6 +58,7 @@ describe('GameGateway', () => {
     const events = {
       emitRoomState: (room: RoomState) => roomStates.push(room),
       emitLobbyRooms: vi.fn(),
+      setLifecycleHooks: (h: RoomLifecycleHooks) => (hooks = h),
     } as unknown as EventsGateway;
     // les deux joueurs ont un onglet connecté (sinon le moteur ne les attend pas)
     const registry = new SocketRegistryService();
@@ -68,6 +73,7 @@ describe('GameGateway', () => {
       }),
     } as unknown as Server;
 
+    gateway.onModuleInit(); // enregistre les hooks auprès d'EventsGateway
     code = rooms.create(alice, {
       name: 'Quiz',
       maxPlayers: 4,
@@ -153,6 +159,72 @@ describe('GameGateway', () => {
     ).toEqual({
       ok: false,
       code: 'INVALID_STATE',
+    });
+  });
+
+  describe('déconnexions, forfaits, rematch (hooks des salons)', () => {
+    // simule ce que fait EventsGateway quand un joueur quitte le salon
+    function leave(userId: number) {
+      const result = rooms.leave(userId)!;
+      hooks.playerLeft(userId, result.room, result.deleted);
+    }
+
+    it('délai de grâce : 15 s en partie, 5 s sinon', async () => {
+      expect(hooks.graceMs(rooms.getRoom(code)!)).toBe(LOBBY_GRACE_MS);
+      await gateway.handleStart(socketOf(1));
+      expect(hooks.graceMs(rooms.getRoom(code)!)).toBe(GAME_GRACE_MS);
+    });
+
+    it('un départ en pleine partie = forfait ; seul restant, alice gagne', async () => {
+      await gateway.handleStart(socketOf(1));
+      vi.advanceTimersByTime(COUNTDOWN_MS);
+      leave(2);
+      expect(events('player:forfeit')[0].data).toMatchObject({ userId: 2 });
+      expect(events('game:over')[0].data).toMatchObject({ winnerId: 1 });
+      expect(rooms.getRoom(code)?.state).toBe('FINISHED');
+    });
+
+    it('déconnexion / retour pendant la partie : les autres sont prévenus', async () => {
+      await gateway.handleStart(socketOf(1));
+      hooks.presenceChanged(2, rooms.getRoom(code)!, false);
+      expect(events('player:disconnected')[0].data).toMatchObject({
+        userId: 2,
+        graceUntil: Date.now() + GAME_GRACE_MS,
+      });
+      hooks.presenceChanged(2, rooms.getRoom(code)!, true);
+      expect(events('player:reconnected')[0].data).toMatchObject({ userId: 2 });
+    });
+
+    it('snapshot pour session:sync, gardé après la fin jusqu’au rematch', async () => {
+      expect(hooks.gameSnapshot(1, rooms.getRoom(code)!)).toBeNull();
+      await gateway.handleStart(socketOf(1));
+      vi.advanceTimersByTime(COUNTDOWN_MS);
+      expect(hooks.gameSnapshot(1, rooms.getRoom(code)!)).toMatchObject({
+        phase: 'QUESTION',
+        gameId: 7,
+      });
+      gateway.handleAnswer({ questionIndex: 0, choiceId: 'b' }, socketOf(1));
+      gateway.handleAnswer({ questionIndex: 0, choiceId: 'a' }, socketOf(2));
+      vi.advanceTimersByTime(REVEAL_DURATION_MS);
+      expect(hooks.gameSnapshot(2, rooms.getRoom(code)!)?.over).toMatchObject({
+        winnerId: 1,
+      });
+
+      expect(() => gateway.handleRematch(socketOf(2))).toThrow('NOT_HOST');
+      expect(gateway.handleRematch(socketOf(1))).toEqual({ ok: true });
+      expect(rooms.getRoom(code)?.state).toBe('LOBBY');
+      expect(hooks.gameSnapshot(1, rooms.getRoom(code)!)).toBeNull();
+    });
+
+    it('salon supprimé en pleine partie : la partie s’arrête sans rien émettre', async () => {
+      await gateway.handleStart(socketOf(1));
+      vi.advanceTimersByTime(COUNTDOWN_MS);
+      leave(2); // forfait → fin
+      const before = sent.length;
+      leave(1); // salon vide → supprimé
+      vi.advanceTimersByTime(60_000);
+      expect(sent).toHaveLength(before);
+      expect(rooms.getRoom(code)).toBeNull();
     });
   });
 });

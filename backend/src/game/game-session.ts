@@ -16,6 +16,11 @@ import {
   REVEAL_DURATION_MS,
   type Ack,
   type AnswerResult,
+  type CountdownPayload,
+  type GameOverPayload,
+  type GameSnapshot,
+  type QuestionPayload,
+  type RevealPayload,
   type ChoiceId,
   type Choice,
   type Difficulty,
@@ -140,6 +145,11 @@ export class GameSession {
   private deadline = 0;
   private timer: TimerHandle | null = null;
   private submissions = new Map<number, Submission>();
+  // derniers messages envoyés : de quoi reconstruire l'écran (snapshot)
+  private lastCountdown: CountdownPayload | null = null;
+  private lastQuestion: QuestionPayload | null = null;
+  private lastReveal: RevealPayload | null = null;
+  private lastOver: GameOverPayload | null = null;
   private readonly players: PlayerState[];
   private readonly questions: SessionQuestion[];
   private readonly emit: SessionEmit;
@@ -174,12 +184,38 @@ export class GameSession {
     return this.index;
   }
 
+  get isFinished(): boolean {
+    return this.phase === 'FINISHED';
+  }
+
+  /** État complet de la partie vu par ce joueur (reconnexion, F5). */
+  snapshot(userId: number): GameSnapshot {
+    const inQuestionOrReveal =
+      this.phase === 'QUESTION' || this.phase === 'REVEAL';
+    return {
+      ts: this.clock.now(),
+      gameId: this.gameId,
+      phase: this.phase === 'WAITING' ? 'COUNTDOWN' : this.phase,
+      countdown: this.phase === 'COUNTDOWN' ? this.lastCountdown : null,
+      question: this.lastQuestion,
+      myAnswer: inQuestionOrReveal
+        ? (this.submissions.get(userId)?.choiceId ?? null)
+        : null,
+      answered: inQuestionOrReveal ? [...this.submissions.keys()] : [],
+      reveal: this.phase === 'REVEAL' ? this.lastReveal : null,
+      scores: this.players.map((p) => ({ userId: p.userId, score: p.score })),
+      forfeits: this.players.filter((p) => p.forfeit).map((p) => p.userId),
+      over: this.lastOver,
+    };
+  }
+
   /** Lance le compte à rebours ; la première question suit 3 s plus tard. */
   start(): void {
     if (this.phase !== 'WAITING') return;
     const now = this.clock.now();
     this.phase = 'COUNTDOWN';
-    this.emit('game:countdown', { ts: now, startsAt: now + COUNTDOWN_MS });
+    this.lastCountdown = { ts: now, startsAt: now + COUNTDOWN_MS };
+    this.emit('game:countdown', this.lastCountdown);
     this.schedule(COUNTDOWN_MS, () => this.nextQuestion());
   }
 
@@ -262,7 +298,8 @@ export class GameSession {
     this.deadline = now + QUESTION_DURATION_MS;
 
     // construit champ par champ : la bonne réponse ne part jamais (§1.6)
-    this.emit('question:new', {
+    this.lastReveal = null;
+    this.lastQuestion = {
       ts: now,
       index: this.index,
       total: this.questions.length,
@@ -273,7 +310,8 @@ export class GameSession {
       choices: question.choices.map((c) => ({ id: c.id, text: c.text })),
       deadline: this.deadline,
       durationMs: QUESTION_DURATION_MS,
-    });
+    };
+    this.emit('question:new', this.lastQuestion);
     // les réponses restent acceptées jusqu'à deadline + tolérance (§1.1)
     this.schedule(QUESTION_DURATION_MS + ANSWER_GRACE_MS, () => this.reveal());
   }
@@ -324,14 +362,15 @@ export class GameSession {
     });
 
     const nextAt = now + REVEAL_DURATION_MS;
-    this.emit('question:reveal', {
+    this.lastReveal = {
       ts: now,
       index: this.index,
       correctChoiceId: question.correctChoiceId,
       results,
       scores: this.players.map((p) => ({ userId: p.userId, score: p.score })),
       nextAt,
-    });
+    };
+    this.emit('question:reveal', this.lastReveal);
     this.schedule(REVEAL_DURATION_MS, () => this.nextQuestion());
   }
 
@@ -350,12 +389,13 @@ export class GameSession {
         }),
       ),
     );
-    this.emit('game:over', {
+    this.lastOver = {
       ts: this.clock.now(),
       ranking,
       winnerId,
       gameId: this.gameId,
-    });
+    };
+    this.emit('game:over', this.lastOver);
     this.onFinished?.({ gameId: this.gameId, ranking, winnerId, endedEarly });
   }
 

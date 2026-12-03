@@ -32,19 +32,20 @@ import {
   RoomSettingsDto,
 } from './rooms.dto.js';
 import { WsAckExceptionFilter } from './ws-ack-exception.filter.js';
+import {
+  DEFAULT_ROOM_HOOKS,
+  type RoomLifecycleHooks,
+} from './room-lifecycle.js';
 import { UsersService } from '../users/users.service.js';
 import { QuestionsService } from '../questions/questions.service.js';
 import { toDbDifficulty } from '../game/game-setup.service.js';
 import {
-  LOBBY_GRACE_MS,
   type Ack,
   type PlayerProfile,
   type RoomState,
 } from '../game/protocol.js';
 
 const LOBBY_CHANNEL = 'lobby';
-// closed tab grace period - if we are triying to reconnect
-const LEAVE_GRACE_MS = LOBBY_GRACE_MS;
 type Timer = ReturnType<typeof setTimeout>;
 
 @WebSocketGateway(GATEWAY_OPTIONS)
@@ -58,6 +59,9 @@ export class EventsGateway
 
   // userId >> the timer that will remove them from their room
   private readonly leaveTimers = new Map<number, Timer>();
+
+  // filled by GameGateway at startup (see room-lifecycle.ts)
+  private hooks: RoomLifecycleHooks = DEFAULT_ROOM_HOOKS;
 
   @WebSocketServer()
   server: Server;
@@ -101,6 +105,11 @@ export class EventsGateway
     });
   }
 
+  /** GameGateway s'enregistre ici au démarrage (forfaits, délai en partie…). */
+  setLifecycleHooks(hooks: RoomLifecycleHooks): void {
+    this.hooks = hooks;
+  }
+
   // Les middlewares ont validé le JWT et chargé le profil : ici le socket
   // est forcément authentifié.
   handleConnection(client: Socket): void {
@@ -113,7 +122,15 @@ export class EventsGateway
 
     // already in a room (a second tab, or a refresh) - all sockets must GET IT
     const current = this.rooms.getRoomOf(userId);
-    if (current) void client.join(roomChannel(current.code));
+    if (current) {
+      void client.join(roomChannel(current.code));
+      // first tab back: the others see them connected again
+      const room = this.rooms.setConnected(userId, true);
+      if (room) {
+        this.emitRoomState(room);
+        this.hooks.presenceChanged(userId, room, true);
+      }
+    }
 
     this.logger.log(
       `Connected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s))`,
@@ -129,8 +146,13 @@ export class EventsGateway
     this.logger.log(
       `Disconnected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s) left)`,
     );
-    if (this.registry.count(userId) === 0 && this.rooms.getRoomOf(userId)) {
-      this.startLeaveTimer(userId);
+    if (this.registry.count(userId) > 0) return; // another tab is still open
+    const room = this.rooms.setConnected(userId, false);
+    if (room) {
+      this.emitRoomState(room);
+      this.hooks.presenceChanged(userId, room, false);
+      // 5 s in the lobby, 15 s during a game (then forfeit)
+      this.startLeaveTimer(userId, this.hooks.graceMs(room));
     }
   }
 
@@ -158,10 +180,17 @@ export class EventsGateway
   handleSessionSync(@ConnectedSocket() client: Socket) {
     // handler - the function that runs
     const userId = userIdOf(client);
-    return this.answer(() => ({
-      rooms: this.rooms.listPublic(),
-      currentRoom: this.rooms.getRoomOf(userId),
-    }));
+    return this.answer(() => {
+      const currentRoom = this.rooms.getRoomOf(userId);
+      return {
+        rooms: this.rooms.listPublic(),
+        currentRoom,
+        // game in progress or just finished: lets a refreshed tab redraw it
+        currentGame: currentRoom
+          ? this.hooks.gameSnapshot(userId, currentRoom)
+          : null,
+      };
+    });
   }
 
   @SubscribeMessage('room:create')
@@ -268,13 +297,13 @@ export class EventsGateway
     }
   }
 
-  private startLeaveTimer(userId: number): void {
+  private startLeaveTimer(userId: number, delayMs: number): void {
     this.cancelLeaveTimer(userId);
     const timer = setTimeout(() => {
       this.leaveTimers.delete(userId);
       this.logger.log(`User=${userId} did not come back: leaving their room`);
       this.removeFromRoom(userId);
-    }, LEAVE_GRACE_MS);
+    }, delayMs);
     this.leaveTimers.set(userId, timer);
   }
 
@@ -292,6 +321,8 @@ export class EventsGateway
     if (!result) return; // was in no room
 
     this.leaveChannel(userId, result.room.code);
+    // during a game: forfeit (GameGateway)
+    this.hooks.playerLeft(userId, result.room, result.deleted);
     // tell all the user's tabs, so they don't keep
     this.emitToUser(userId, 'room:closed', { code: result.room.code });
     // tell players restants (new host, one player fewer)

@@ -76,14 +76,14 @@ points = round( base × (0.5 + 0.5 × temps_restant / temps_total) )
 
 ### 1.4 Déconnexion et abandon
 
-| Situation                      | Comportement                                                                                                                                           | Statut    |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
-| Déconnexion dans le `LOBBY`    | Le joueur a **5 s** pour revenir (un F5 ne le fait pas sortir). Passé ce délai, il est retiré du salon.                                                | fait      |
-| L'hôte quitte le `LOBBY`       | L'hôte passe au joueur arrivé le plus tôt ; s'il n'en reste aucun, le salon est supprimé.                                                              | fait      |
-| Déconnexion pendant la partie  | La partie continue. Le joueur a **15 s** pour revenir et reprend à la question en cours (il récupère l'état complet). Les questions manquées valent 0. | commit 13 |
-| Pas de retour en 15 s          | Le joueur est marqué forfait et classé dernier.                                                                                                        | commit 13 |
-| Un seul joueur restant         | La partie s'arrête, le joueur restant gagne par forfait.                                                                                               | commit 13 |
-| `room:leave` pendant la partie | Forfait immédiat (pas de délai).                                                                                                                       | commit 13 |
+| Situation                      | Comportement                                                                                                                                           | Statut |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Déconnexion dans le `LOBBY`    | Le joueur a **5 s** pour revenir (un F5 ne le fait pas sortir). Passé ce délai, il est retiré du salon.                                                | fait   |
+| L'hôte quitte le `LOBBY`       | L'hôte passe au joueur arrivé le plus tôt ; s'il n'en reste aucun, le salon est supprimé.                                                              | fait   |
+| Déconnexion pendant la partie  | La partie continue. Le joueur a **15 s** pour revenir et reprend à la question en cours (il récupère l'état complet). Les questions manquées valent 0. | fait   |
+| Pas de retour en 15 s          | Le joueur est marqué forfait et classé dernier.                                                                                                        | fait   |
+| Un seul joueur restant         | La partie s'arrête, le joueur restant gagne par forfait.                                                                                               | fait   |
+| `room:leave` pendant la partie | Forfait immédiat (pas de délai).                                                                                                                       | fait   |
 
 « Déconnecté » veut dire : **aucun** onglet de ce joueur n'est connecté. La condition « tous ont répondu » ne compte que les joueurs connectés.
 
@@ -183,18 +183,18 @@ if (!res.ok) showError(res.code); // ex. 'ROOM_FULL'
 
 ### 2.4 Messages client → serveur
 
-| Événement       | Payload                                   | Condition                                | Effet / réponse                                                                                                                                  | Statut     |
-| --------------- | ----------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
-| `session:sync`  | —                                         | connecté                                 | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null }` (+ `currentGame` au commit 13). Envoyé par le front en réponse à `session:ready`. | fait       |
-| `room:create`   | `{ name, maxPlayers, isPublic }`          | dans aucun salon                         | Crée le salon, l'émetteur devient hôte. `{ ok, room }`                                                                                           | fait       |
-| `room:join`     | `{ roomCode }`                            | dans aucun salon (ou déjà dans celui-ci) | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                                           | fait       |
-| `room:leave`    | —                                         | —                                        | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours, commit 13). `{ ok }`                                            | fait       |
-| `room:ready`    | `{ ready: boolean }`                      | `LOBBY`                                  | Change son statut « prêt ». `{ ok }`                                                                                                             | fait       |
-| `room:settings` | `{ questionCount, category, difficulty }` | `LOBBY`, hôte                            | Modifie les réglages, remet tout le monde « non prêt ». Vérifie les questions disponibles. `{ ok }`                                              | fait       |
-| `room:start`    | —                                         | `LOBBY`, hôte, ≥ 2 joueurs, tous prêts   | Verrouille le salon (`PLAYING`) puis lance la partie. `{ ok }`                                                                                   | fait       |
-| `answer:submit` | `{ questionIndex, choiceId }`             | phase `QUESTION`                         | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                                    | fait       |
-| `room:rematch`  | —                                         | `FINISHED`, hôte                         | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                                    | commit 13  |
-| `room:kick`     | `{ userId }`                              | `LOBBY`, hôte                            | Retire un joueur (bouton « Remove » du lobby).                                                                                                   | facultatif |
+| Événement       | Payload                                   | Condition                                | Effet / réponse                                                                                                                                      | Statut     |
+| --------------- | ----------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `session:sync`  | —                                         | connecté                                 | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null, currentGame: GameSnapshot \| null }`. Envoyé par le front en réponse à `session:ready`. | fait       |
+| `room:create`   | `{ name, maxPlayers, isPublic }`          | dans aucun salon                         | Crée le salon, l'émetteur devient hôte. `{ ok, room }`                                                                                               | fait       |
+| `room:join`     | `{ roomCode }`                            | dans aucun salon (ou déjà dans celui-ci) | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                                               | fait       |
+| `room:leave`    | —                                         | —                                        | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours). `{ ok }`                                                           | fait       |
+| `room:ready`    | `{ ready: boolean }`                      | `LOBBY`                                  | Change son statut « prêt ». `{ ok }`                                                                                                                 | fait       |
+| `room:settings` | `{ questionCount, category, difficulty }` | `LOBBY`, hôte                            | Modifie les réglages, remet tout le monde « non prêt ». Vérifie les questions disponibles. `{ ok }`                                                  | fait       |
+| `room:start`    | —                                         | `LOBBY`, hôte, ≥ 2 joueurs, tous prêts   | Verrouille le salon (`PLAYING`) puis lance la partie. `{ ok }`                                                                                       | fait       |
+| `answer:submit` | `{ questionIndex, choiceId }`             | phase `QUESTION`                         | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                                        | fait       |
+| `room:rematch`  | —                                         | `FINISHED`, hôte                         | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                                        | fait       |
+| `room:kick`     | `{ userId }`                              | `LOBBY`, hôte                            | Retire un joueur (bouton « Remove » du lobby).                                                                                                       | facultatif |
 
 Validation des payloads :
 
@@ -204,20 +204,20 @@ Validation des payloads :
 
 ### 2.5 Messages serveur → client
 
-| Événement             | Destinataires                       | Payload                                                                                                                                             | Statut    |
-| --------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `session:ready`       | le socket qui vient de se connecter | `{ userId }` — à chaque connexion ; le front répond par `session:sync`                                                                              | fait      |
-| `room:state`          | tous les sockets du salon           | `RoomState` complet, à chaque changement                                                                                                            | fait      |
-| `lobby:rooms`         | tous les sockets connectés          | `RoomSummary[]`, à chaque changement de la liste des salons publics                                                                                 | fait      |
-| `room:closed`         | tous les sockets du joueur sortant  | `{ code }` — le joueur n'est plus dans ce salon (départ ou fin du délai de grâce)                                                                   | fait      |
-| `game:countdown`      | salon                               | `{ ts, startsAt }`                                                                                                                                  | fait      |
-| `question:new`        | salon                               | `{ ts, index, total, category, difficulty, type, text, choices: [{ id, text }], deadline, durationMs }`                                             | fait      |
-| `question:progress`   | salon                               | `{ ts, index, answered: userId[] }`                                                                                                                 | fait      |
-| `question:reveal`     | salon                               | `{ ts, index, correctChoiceId, results: [{ userId, choiceId \| null, correct, points, responseMs \| null }], scores: [{ userId, score }], nextAt }` | fait      |
-| `game:over`           | salon                               | `{ ts, ranking: [{ userId, score, correctCount, totalCorrectMs, forfeit, rank }], winnerId \| null, gameId }`                                       | fait      |
-| `player:disconnected` | salon                               | `{ ts, userId, graceUntil }`                                                                                                                        | commit 13 |
-| `player:reconnected`  | salon                               | `{ ts, userId }`                                                                                                                                    | commit 13 |
-| `player:forfeit`      | salon                               | `{ ts, userId }`                                                                                                                                    | commit 13 |
+| Événement             | Destinataires                       | Payload                                                                                                                                             | Statut |
+| --------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `session:ready`       | le socket qui vient de se connecter | `{ userId }` — à chaque connexion ; le front répond par `session:sync`                                                                              | fait   |
+| `room:state`          | tous les sockets du salon           | `RoomState` complet, à chaque changement                                                                                                            | fait   |
+| `lobby:rooms`         | tous les sockets connectés          | `RoomSummary[]`, à chaque changement de la liste des salons publics                                                                                 | fait   |
+| `room:closed`         | tous les sockets du joueur sortant  | `{ code }` — le joueur n'est plus dans ce salon (départ ou fin du délai de grâce)                                                                   | fait   |
+| `game:countdown`      | salon                               | `{ ts, startsAt }`                                                                                                                                  | fait   |
+| `question:new`        | salon                               | `{ ts, index, total, category, difficulty, type, text, choices: [{ id, text }], deadline, durationMs }`                                             | fait   |
+| `question:progress`   | salon                               | `{ ts, index, answered: userId[] }`                                                                                                                 | fait   |
+| `question:reveal`     | salon                               | `{ ts, index, correctChoiceId, results: [{ userId, choiceId \| null, correct, points, responseMs \| null }], scores: [{ userId, score }], nextAt }` | fait   |
+| `game:over`           | salon                               | `{ ts, ranking: [{ userId, score, correctCount, totalCorrectMs, forfeit, rank }], winnerId \| null, gameId }`                                       | fait   |
+| `player:disconnected` | salon                               | `{ ts, userId, graceUntil }`                                                                                                                        | fait   |
+| `player:reconnected`  | salon                               | `{ ts, userId }`                                                                                                                                    | fait   |
+| `player:forfeit`      | salon                               | `{ ts, userId }`                                                                                                                                    | fait   |
 
 Dans `question:new`, `category` est le **nom** de la catégorie (pour l'affichage), `difficulty` vaut `easy` / `medium` / `hard`, `type` vaut `multiple` ou `boolean`, `text` est du **texte brut** (à afficher comme texte, jamais via `dangerouslySetInnerHTML`). `deadline` est un instant serveur (epoch ms).
 
@@ -244,7 +244,7 @@ Dans `question:new`, `category` est le **nom** de la catégorie (pour l'affichag
 }
 ```
 
-- `connected` : _commit 13_.
+- `connected` : `false` pendant le délai de grâce d'un joueur qui n'a plus d'onglet ouvert.
 - Les joueurs sont dans l'ordre d'arrivée (le premier est l'hôte d'origine).
 - Le code fait 6 caractères, tirés d'un alphabet sans `0`, `O`, `1`, `I` ni `L` (lisible à voix haute).
 
@@ -260,7 +260,7 @@ Dans `question:new`, `category` est le **nom** de la catégorie (pour l'affichag
 }
 ```
 
-**Reconnexion pendant une partie** (commit 13) : `session:sync` renvoie aussi `currentGame`, l'état de la partie en cours (phase, scores, question en cours sous la forme de `question:new` + `myAnswer: choiceId | null`), pour que le client se réaffiche sans état local.
+**Reconnexion pendant une partie** : `session:sync` renvoie aussi `currentGame` (`GameSnapshot`) : phase, compte à rebours, question en cours (forme de `question:new`), `myAnswer`, `answered`, révélation en cours, scores, forfaits et, après la fin, `game:over`. Le client se réaffiche sans rien avoir gardé en local. L'état d'une partie terminée reste disponible jusqu'au rematch.
 
 ### 2.6 Synchronisation du temps
 

@@ -356,4 +356,70 @@ describe('EventsGateway (rooms)', () => {
       expect(sent.filter((s) => s.event === 'room:state')).toHaveLength(0);
     });
   });
+
+  describe('presence and game hooks (#21)', () => {
+    it('shows a player as disconnected, then connected again', async () => {
+      const { code } = await aliceRoom();
+      const bob = await connect(2);
+      join(bob, code);
+
+      disconnect(bob);
+      expect(
+        lastSent(`room:${code}`, 'room:state')!.data.players[1].connected,
+      ).toBe(false);
+
+      await connect(2);
+      expect(
+        lastSent(`room:${code}`, 'room:state')!.data.players[1].connected,
+      ).toBe(true);
+    });
+
+    it('asks the game for the grace period and tells it who left', async () => {
+      vi.useFakeTimers();
+      const playerLeft = vi.fn();
+      const presenceChanged = vi.fn();
+      gateway.setLifecycleHooks({
+        graceMs: () => 15_000,
+        presenceChanged,
+        playerLeft,
+        gameSnapshot: () => null,
+      });
+      const { code } = await aliceRoom();
+      const bob = await connect(2);
+      join(bob, code);
+
+      disconnect(bob);
+      expect(presenceChanged).toHaveBeenCalledWith(
+        2,
+        expect.objectContaining({ code }),
+        false,
+      );
+      vi.advanceTimersByTime(14_999);
+      expect(playerLeft).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(playerLeft).toHaveBeenCalledWith(
+        2,
+        expect.objectContaining({ code }),
+        false,
+      );
+    });
+
+    it('session:sync includes the game snapshot given by the game', async () => {
+      const snapshot = { phase: 'QUESTION' };
+      gateway.setLifecycleHooks({
+        graceMs: () => 5_000,
+        presenceChanged: () => {},
+        playerLeft: () => {},
+        gameSnapshot: () => snapshot as never,
+      });
+      const { alice } = await aliceRoom();
+
+      expect(
+        gateway.handleSessionSync(alice as unknown as Socket),
+      ).toMatchObject({
+        ok: true,
+        currentGame: snapshot,
+      });
+    });
+  });
 });

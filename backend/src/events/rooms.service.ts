@@ -71,7 +71,8 @@ export class RoomsService {
       hostId: profile.userId,
       maxPlayers: input.maxPlayers,
       settings: { ...DEFAULT_SETTINGS },
-      players: [{ ...profile, ready: false }],
+      // the creator is connected (they just sent room:create)
+      players: [{ ...profile, ready: false, connected: true }],
     };
     this.rooms.set(room.code, room);
     this.roomOfUser.set(profile.userId, room.code);
@@ -98,7 +99,7 @@ export class RoomsService {
       throw new RoomError('ROOM_FULL');
     }
 
-    room.players.push({ ...profile, ready: false });
+    room.players.push({ ...profile, ready: false, connected: true });
     this.roomOfUser.set(profile.userId, code);
 
     this.logger.log(`User=${profile.userId} joined room ${code}`);
@@ -197,6 +198,28 @@ export class RoomsService {
     if (!room) return null;
     room.state = 'LOBBY';
     for (const player of room.players) player.ready = false;
+    return this.copy(room);
+  }
+
+  // presence (first tab opened / last tab closed). Returns the room only
+  // when the flag really changed, so the caller knows whether to broadcast.
+  setConnected(userId: number, connected: boolean): RoomState | null {
+    const room = this.findRoomOf(userId);
+    const player = room?.players.find((p) => p.userId === userId);
+    if (!room || !player || player.connected === connected) return null;
+    player.connected = connected;
+    return this.copy(room);
+  }
+
+  // room:rematch - host only, after a game: back to the LOBBY with the
+  // same players, everyone "not ready"
+  rematch(userId: number): RoomState {
+    const room = this.findRoomOf(userId);
+    if (!room || room.state !== 'FINISHED') throw new RoomError('INVALID_STATE');
+    if (room.hostId !== userId) throw new RoomError('NOT_HOST');
+    room.state = 'LOBBY';
+    for (const player of room.players) player.ready = false;
+    this.logger.log(`Room ${room.code}: rematch`);
     return this.copy(room);
   }
 
