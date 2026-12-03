@@ -5,6 +5,7 @@ import type { Category } from "../../data/questions";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../../lib/api";
 import { categorySchema } from "../../schemas/category";
+import type { Difficulty } from "../../types/category";
 
 // const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 // const NAME_MAX_LENGTH = 30;
@@ -20,7 +21,7 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
     const [isPublic, setIsPublic] = useState(true);
     const [error, setError] = useState("");
     const [category, setCategory] = useState("");
-    const [difficulty, setDifficulty] = useState<"EASY" | "MEDIUM" | "HARD">("EASY");
+    const [difficulty, setDifficulty] = useState<Difficulty>("EASY");
     const [nbQuestions, setNbQuestions] = useState(5);
 
     const {
@@ -34,6 +35,16 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
             return categorySchema.parse(data);
         },
     });
+
+    const selectedCategory = categories?.find(
+        (item) => item.categoryName === category
+    ) ?? categories?.[0];
+    const availableDifficulties = selectedCategory?.difficulties?? [];
+
+    const selectedDifficulty = availableDifficulties.find(
+        (item) => item.difficulty === difficulty
+    );
+    const availableQuestions = selectedDifficulty?.questionCount ?? 0;
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -82,8 +93,15 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                     ) : isError ? (
                         <p className="text-error">Unable to load categories</p>
                     ) : (
-                    <Select label='Category' value={category} className="pb-4"
-                    onChange={(event) => setCategory(event.target.value as Category)}>
+                    <Select label='Category' value={selectedCategory?.categoryName ?? ""}
+                    className="pb-4"
+                    onChange={(event) => {
+                        const nextCategory = categories?.find(
+                            (item) => item.categoryName === event.target.value
+                        );
+                        setCategory(event.target.value);
+                        setDifficulty(nextCategory?.difficulties[0]?.difficulty ?? "EASY");
+                    }}>
                         {categories.map((item) => (
                             <option key={item.categoryName} value={item.categoryName}>
                                 {item.categoryName}
@@ -94,17 +112,22 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 </div>
 
                     <Select label='Difficulty' value={difficulty} className='pb-4'
-                    onChange={(event) => setDifficulty(event.target.value as "EASY" | "MEDIUM" | "HARD")}>
-                        <option value="EASY">Easy</option>
-                        <option value="MEDIUM">Medium</option>
-                        <option value="HARD">Hard</option>
+                    onChange={(event) => setDifficulty(event.target.value as Difficulty)}>
+                        {availableDifficulties.map((item) => (
+                            <option key={item.difficulty} value={item.difficulty}>
+                                {item.difficulty}
+                            </option>
+                        ))}
                     </Select>
 
                     <Select label='Number of questions' value={nbQuestions}
                     onChange={(event) => setNbQuestions(Number(event.target.value))}>
-                        <option value={5}>5</option>
-                        <option value={10}>10</option>
-                        <option value={15}>15</option>
+                        {[5, 10, 15].filter((count) => count <= availableQuestions)
+                        .map((count) => (
+                            <option key={count} value={count}>
+                                {count} questions
+                            </option>
+                        ))}
                     </Select>
                 </div>
 
@@ -116,6 +139,10 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 </label>
 
                 <Button type="submit" loading={submitting}>Create room</Button>
+
+                <p className="text-sm text-slate-500">
+                        {availableQuestions} questions available
+                </p>
             </form>
         </section>
     );
