@@ -1,7 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { Button, Input, Select } from "../ui";
 import type { CreateRoomInput } from "../../contexts/RoomContext";
-import type { Category } from "../../data/questions";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../../lib/api";
 import { categorySchema } from "../../schemas/category";
@@ -93,14 +92,9 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                     ) : isError ? (
                         <p className="text-error">Unable to load categories</p>
                     ) : (
-                    <Select label='Category' value={selectedCategory?.categoryName ?? ""}
+                    <Select label='Category' value={category}
                     className="pb-4"
-                    onChange={(event) => {
-                        const nextCategory = categories?.find(
-                            (item) => item.categoryName === event.target.value
-                        );
-                        setCategory(event.target.value);
-                        setDifficulty(nextCategory?.difficulties[0]?.difficulty ?? "EASY");
+                    onChange={(event) => {setCategory(event.target.value);
                     }}>
                         {categories.map((item) => (
                             <option key={item.categoryName} value={item.categoryName}>
