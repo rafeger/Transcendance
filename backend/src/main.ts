@@ -60,6 +60,10 @@ async function bootstrap() {
       transform: true,
     }),
   );
+  // Sur SIGTERM (docker stop, redémarrage du mode watch), Nest appelle les
+  // onModuleDestroy : la gateway du jeu passe alors les parties en cours en
+  // CANCELLED au lieu de les laisser IN_PROGRESS jusqu'au prochain démarrage.
+  app.enableShutdownHooks();
   await app.listen(config.getOrThrow('PORT'));
 }
 await bootstrap();

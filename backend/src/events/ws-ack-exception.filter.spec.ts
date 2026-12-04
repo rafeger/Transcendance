@@ -1,4 +1,4 @@
-import type { ArgumentsHost } from '@nestjs/common';
+import { BadRequestException, type ArgumentsHost } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
 import type { ValidationError } from 'class-validator';
 import { toAckError, WsAckExceptionFilter } from './ws-ack-exception.filter.js';
@@ -45,6 +45,28 @@ describe('toAckError', () => {
         'maxPlayers must not be greater than 6',
         'property hack should not exist',
       ],
+    });
+  });
+
+  it('BadRequestException de la ValidationPipe globale → BAD_MESSAGE avec le détail', () => {
+    // C'est ce que lève la ValidationPipe de main.ts, qui passe avant celle
+    // de la gateway.
+    const exception = new BadRequestException([
+      'questionCount must be one of the following values: 5, 10, 15',
+      'property hack should not exist',
+    ]);
+    expect(toAckError(exception)).toEqual({
+      ok: false,
+      code: 'BAD_MESSAGE',
+      details: [
+        'questionCount must be one of the following values: 5, 10, 15',
+        'property hack should not exist',
+      ],
+    });
+    expect(toAckError(new BadRequestException('payload vide'))).toEqual({
+      ok: false,
+      code: 'BAD_MESSAGE',
+      details: ['payload vide'],
     });
   });
 
