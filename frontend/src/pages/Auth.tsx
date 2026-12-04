@@ -127,7 +127,10 @@ function Auth() {
         onClick={() => toggleMode(false)}
         className={`rounded-md px-4 py-2 font-medium transition ${
           !isRegister
-            ? 'bg-purple-400 text-white hover:bg-purple-400'
+            ? `${theme === 'dark' ? "bg-purple-400 text-white hover:bg-purple-400" :
+            theme === 'light' ? "bg-green-300 text-white hover:bg-green-300" :
+            "bg-yellow-950 text-white hover:bg-yellow-950"
+            }`
             : 'text-white hover:text-white'
         }`}
       >
@@ -139,7 +142,10 @@ function Auth() {
         onClick={() => toggleMode(true)}
         className={`rounded-md px-4 py-2 font-medium transition ${
           isRegister
-            ? 'bg-purple-400 text-white hover:bg-purple-400'
+            ? `${theme === 'dark' ? "bg-purple-400 text-white hover:bg-purple-400" :
+            theme === 'light' ? "bg-green-300 text-white hover:bg-green-300" :
+            "bg-yellow-950 text-white hover:bg-yellow-950"
+            }`
             : 'text-white hover:text-white'
         }`}
       >

@@ -53,7 +53,8 @@ function Ranking() {
     "bg-[#d9d3c4]"}`}>
             <div className="mx-auto max-w-5xl">
                 <h1 className="mb-8 text-3xl font-bold">LeaderBoard</h1>
-                <Card padding="md" className="mb-8 bg-surface">
+                <Card padding="md" className={`mb-8 ${theme === 'dark' ? "bg-surface" :
+                theme === 'light' ? "bg-pink-200" : "bg-yellow-50"}`}>
                     <h2 className="mb-3 text-xl font-semibold">Your ranking</h2>
 
                     {currentPlayer ? (
@@ -76,7 +77,8 @@ function Ranking() {
                     )}
                 </Card>
 
-                <Card padding="md" className='bg-surface'>
+                <Card padding="md" className={`${theme === 'dark' ? "bg-surface" :
+                theme === 'light' ? "bg-pink-200" : "bg-yellow-50"}`}>
                     <h2 className="mb-6 text-xl font-semibold">Global ranking</h2>
                     <div className="space-y-3">
                         {currentPlayers.map((player) => (

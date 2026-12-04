@@ -1,4 +1,5 @@
 import { ResponsiveContainer, PieChart, Pie, Sector, Tooltip } from "recharts";
+import { useTheme } from "../../contexts/ThemeContext";
 
 export type CategoryStat = { category: string; games: number; };
 
@@ -9,12 +10,16 @@ type Props = {
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
 
 function CategoryChart({ categories }: Props) {
+    const { theme } = useTheme();
+
     if (categories.length === 0) {
         return <p>No category data available</p>
     }
 
     return (
-        <section className="mt-6 rounded-xl border border-muted bg-surface p-4">
+        <section className={`mt-6 rounded-xl border border-muted p-4
+            ${theme === 'dark' ? "bg-surface" :
+            theme === 'light' ? "bg-pink-200" : "bg-yellow-50"}`}>
             <h2 className="mb-4 text-xl font-bold">
                 Games by category
             </h2>

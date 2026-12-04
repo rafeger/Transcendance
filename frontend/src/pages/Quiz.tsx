@@ -58,8 +58,7 @@ function Quiz() {
     "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" : theme === 'light' ?
     "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200" :
     "bg-[#d9d3c4]"}`}>
-                <div className="mx-auto max-w-2xl rounded-2xl bg-indigo-900
-                p-8 text-center">
+                <div className={`mx-auto max-w-2xl rounded-2xl p-8 text-center`}>
                     <h1 className="text-4xl font-bold">Quiz finished!</h1>
                     <p className="mt-6 text-2xl">Your score: {score}/{questions.length}</p>
 

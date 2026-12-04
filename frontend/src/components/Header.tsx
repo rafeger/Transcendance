@@ -44,18 +44,20 @@ function Header() {
               <div className='flex flex-col'>
                 <Button type="button" onClick={() => setTheme('dark')}
                 variant={theme === 'dark' ? 'primary' : 'secondary'}
-                >
+                className='hover:bg-sky-700'>
                   Dark
                 </Button>
 
                 <Button type="button" onClick={() => setTheme('light')}
                 variant={theme === 'light' ? 'primary' : 'secondary'}
+                className='hover:bg-rose-300'
                 >
                   Light
                 </Button>
 
                 <Button type="button" onClick={() => setTheme('papyrus')}
                 variant={theme === 'papyrus' ? 'primary' : 'secondary'}
+                className='hover:bg-yellow-900'
                 >
                   Papyrus
                 </Button>
@@ -66,8 +68,12 @@ function Header() {
       </div>
 
         <Link to="/" className="text-5xl font-extrabold tracking-wide">
-          <span className='text-pink-400'>Quiz</span>
-          <span className="text-blue-500">Arena</span>
+          <span className={`${theme === 'dark' ? "text-pink-400" :
+            theme === 'light' ? "text-green-400" : "text-[#AD8928]"
+           }`}>Quiz</span>
+          <span className={`${theme === 'dark' ? "text-blue-500" :
+            theme === 'light' ? "text-sky-400" : "text-[#654321]"
+           }`}>Arena</span>
         </Link>
         <nav
           aria-label="Navigation principale"

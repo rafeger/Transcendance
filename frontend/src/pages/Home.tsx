@@ -33,8 +33,10 @@ function Home() {
 
         <Link to="/quiz">
           <Button type="button" variant="primary" size="lg"
-          className="transition duration-300 hover:-translate-y-1
-          hover:scale-110 hover:bg-purple-500">Begin to play</Button>
+          className={`transition duration-300 hover:-translate-y-1
+          hover:scale-110 ${ theme === 'dark' ? "hover:bg-purple-500" :
+            theme === 'light' ? "hover:bg-rose-200" : "hover:bg-yellow-950"
+          }`}>Begin to play</Button>
         </Link>
       </section>
 

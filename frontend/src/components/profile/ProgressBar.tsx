@@ -1,3 +1,5 @@
+import { useTheme } from "../../contexts/ThemeContext";
+
 type ProgressBarProps = {
     level: number;
     currentXP: number;
@@ -5,10 +7,13 @@ type ProgressBarProps = {
 };
 
 function ProgressBar({ level, currentXP, requiredXP }: ProgressBarProps) {
+    const { theme } = useTheme();
     const progress = requiredXP > 0 ? Math.min(100, (currentXP / requiredXP) * 100) : 0;
 
     return (
-        <div className="w-full rounded-xl border border-muted bg-surface p-5 mb-6">
+        <div className={`w-full rounded-xl border border-muted
+        ${theme === 'dark' ? "bg-surface" :
+            theme === 'light' ? "bg-pink-200" : "bg-yellow-50"} p-5 mb-6`}>
             <div className="mb-4 flex items-center justify-between">
                 <div>
                     <h2 className="text-2xl font-bold">Level {level}</h2>

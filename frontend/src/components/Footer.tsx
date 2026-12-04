@@ -16,8 +16,12 @@ function Footer() {
           to="/"
           className="text-lg font-bold text-white transition hover:text-blue-400"
         >
-          <span className="text-pink-400">Quiz</span>
-          <span className="text-blue-500">Arena</span>
+          <span className={`${theme === 'dark' ? "text-pink-400" :
+            theme === 'light' ? "text-green-400" : "text-[#AD8928]"
+           }`}>Quiz</span>
+          <span className={`${theme === 'dark' ? "text-blue-500" :
+            theme === 'light' ? "text-sky-400" : "text-[#654321]"
+           }`}>Arena</span>
         </Link>
 
         <p className="text-center text-sm">
