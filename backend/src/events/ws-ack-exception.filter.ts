@@ -1,4 +1,9 @@
-import { ArgumentsHost, Catch, Logger } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  BadRequestException,
+  Catch,
+  Logger,
+} from '@nestjs/common';
 import { BaseWsExceptionFilter, WsException } from '@nestjs/websockets';
 import type { ValidationError } from 'class-validator';
 import {
@@ -54,7 +59,27 @@ export function toAckError(exception: unknown): AckError {
       return { ok: false, code: error };
     }
   }
+  // La ValidationPipe globale de main.ts (app.useGlobalPipes) s'applique aussi
+  // aux gateways, et AVANT celle de la gateway : un payload invalide arrive
+  // donc ici en BadRequestException, dont le message est déjà la liste des
+  // contraintes non respectées.
+  if (exception instanceof BadRequestException) {
+    return {
+      ok: false,
+      code: 'BAD_MESSAGE',
+      details: badRequestMessages(exception),
+    };
+  }
   return { ok: false, code: 'INTERNAL_ERROR' };
+}
+
+function badRequestMessages(exception: BadRequestException): string[] {
+  const body = exception.getResponse();
+  const message =
+    typeof body === 'object' && body !== null && 'message' in body
+      ? (body as { message: unknown }).message
+      : body;
+  return Array.isArray(message) ? message.map(String) : [String(message)];
 }
 
 function isErrorCode(value: string): value is ErrorCode {
