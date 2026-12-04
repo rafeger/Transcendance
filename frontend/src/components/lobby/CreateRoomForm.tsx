@@ -134,7 +134,7 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
 
                 <Button type="submit" loading={submitting}>Create room</Button>
 
-                <p className="text-sm text-slate-500">
+                <p className="text-sm">
                         {availableQuestions} questions available
                 </p>
             </form>
