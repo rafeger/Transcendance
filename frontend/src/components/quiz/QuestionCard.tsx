@@ -5,9 +5,10 @@ type QuestionCardProps = {
     question: Question;
     selectedAnswer: number | null;
     onSelectAnswer: (index: number) => void;
+    hiddenAnswers: number[];
 };
 
-function QuestionCard({ question, selectedAnswer, onSelectAnswer }: QuestionCardProps) {
+function QuestionCard({ question, selectedAnswer, onSelectAnswer, hiddenAnswers }: QuestionCardProps) {
     return (
         <section className="rounded-2xl bg-indigo-900 p-6">
             <div className="flex items-center justify-between">
@@ -18,11 +19,14 @@ function QuestionCard({ question, selectedAnswer, onSelectAnswer }: QuestionCard
             <h2 className="mt-6 text-2xl font-bold">{question.question}</h2>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                {question.answers.map((answer, index) => (
-                    <AnswerButton key={index} answer={answer}
-                    index={index} selectedAnswer={selectedAnswer}
-                    onSelect={onSelectAnswer} />
-                ))}
+                {question.answers.map((answer, index) => {
+                    if (hiddenAnswers.includes(index)) return null;
+
+                    return (
+                        <AnswerButton key={index} answer={answer} index={index}
+                        selectedAnswer={selectedAnswer} onSelect={onSelectAnswer} />
+                    );
+                })}
             </div>
         </section>
     );

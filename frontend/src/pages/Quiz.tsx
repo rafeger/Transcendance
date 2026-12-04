@@ -12,6 +12,7 @@ function Quiz() {
     const [isFinished, setFinished] = useState(false);
     const currentQuestion = questions[currentQuestionIndex];
     const [jokers, setJokers] = useState<string[]>([]);
+    const [hiddenAnswers, setHiddenAnswers] = useState<number[]>([]);
 
     function handleSelectAnswer(index: number) {
         if (selectedAnswer !== null) return ;
@@ -25,6 +26,7 @@ function Quiz() {
         if (currentQuestionIndex < questions.length - 1) {
             setCurrentQuestionIndex((previousIndex) => previousIndex + 1);
             setSelectedAnswer(null);
+            setHiddenAnswers([]);
         } else {
             setFinished(true);
         }
@@ -35,6 +37,19 @@ function Quiz() {
         setSelectedAnswer(null);
         setScore(0);
         setFinished(false);
+        setHiddenAnswers([]);
+        setJokers([]);
+    }
+
+    function handleFiftyFifty() {
+        if (jokers.includes("fifty") || selectedAnswer !== null) return ;
+
+        const wrongAnswers = currentQuestion.answers
+        .map((_, index) => index)
+        .filter((index) => index !== currentQuestion.correctAnswer);
+
+        setHiddenAnswers(wrongAnswers.slice(0, 2));
+        setJokers((previous) => [...previous, "fifty"]);
     }
 
     if (isFinished) {
@@ -69,7 +84,7 @@ function Quiz() {
                 </p>
                 <div className="mt-8 text-white">
                     <QuestionCard question={currentQuestion} selectedAnswer={selectedAnswer}
-                    onSelectAnswer={handleSelectAnswer} />
+                    onSelectAnswer={handleSelectAnswer} hiddenAnswers={hiddenAnswers}/>
                 </div>
 
                 <button onClick={handleNextQuestion} disabled={selectedAnswer === null}
@@ -79,12 +94,8 @@ function Quiz() {
                 </button>
             </div>
 
-            <Joker usedJokers={jokers} onFiftyFifty={() => {
-
-            }}
-            onHint={() => {
-
-            }}/>
+            <Joker usedJokers={jokers} onFiftyFifty={handleFiftyFifty} />
+            
         </main>
     );
 }
