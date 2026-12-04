@@ -18,6 +18,7 @@ services:
     volumes:
       - ../backend/src:/app/src:Z
       - ../backend/prisma:/app/prisma:Z
+      - ../backend/scripts:/app/scripts:Z
       - avatars:/app/uploads
     env_file:
       - ../.env
