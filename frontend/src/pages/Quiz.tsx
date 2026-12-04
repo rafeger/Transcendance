@@ -2,7 +2,7 @@ import { useState } from "react";
 import { questions } from "../data/questions";
 import QuestionCard from "../components/quiz/QuestionCard";
 import { useTheme } from "../contexts/ThemeContext";
-import QuizTimer from "../components/quiz/Timer";
+import Joker from "../components/quiz/Joker";
 
 function Quiz() {
     const { theme } = useTheme();
@@ -11,7 +11,7 @@ function Quiz() {
     const [score,setScore] = useState(0);
     const [isFinished, setFinished] = useState(false);
     const currentQuestion = questions[currentQuestionIndex];
-    const [timer, setTimer] = useState(0);
+    const [jokers, setJokers] = useState<string[]>([]);
 
     function handleSelectAnswer(index: number) {
         if (selectedAnswer !== null) return ;
@@ -25,7 +25,6 @@ function Quiz() {
         if (currentQuestionIndex < questions.length - 1) {
             setCurrentQuestionIndex((previousIndex) => previousIndex + 1);
             setSelectedAnswer(null);
-            setTimer((previous) => previous + 1);
         } else {
             setFinished(true);
         }
@@ -36,11 +35,6 @@ function Quiz() {
         setSelectedAnswer(null);
         setScore(0);
         setFinished(false);
-    }
-
-    function handleTimer() {
-        if (selectedAnswer !== null || isFinished) return ;
-        handleNextQuestion();
     }
 
     if (isFinished) {
@@ -74,19 +68,23 @@ function Quiz() {
                     Question: {currentQuestionIndex + 1} / {questions.length}
                 </p>
                 <div className="mt-8 text-white">
-                    {selectedAnswer === null && (
-                        <QuizTimer key={timer} timeLimit={15} onTimeUp={handleTimer}/>
-                    )}
                     <QuestionCard question={currentQuestion} selectedAnswer={selectedAnswer}
                     onSelectAnswer={handleSelectAnswer} />
                 </div>
 
                 <button onClick={handleNextQuestion} disabled={selectedAnswer === null}
-                className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-semibold
+                className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-semibold 
                 hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40">
                     {currentQuestionIndex === questions.length - 1 ? "Finish Quiz" : "Next Question"}
                 </button>
             </div>
+
+            <Joker usedJokers={jokers} onFiftyFifty={() => {
+
+            }}
+            onHint={() => {
+
+            }}/>
         </main>
     );
 }
