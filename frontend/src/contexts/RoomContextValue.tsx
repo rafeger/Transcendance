@@ -6,7 +6,13 @@ import {
   type CreateRoomInput,
   type RoomResult,
 } from './RoomContext';
-import type { RoomState, RoomSummary, SessionSync } from '../types/room';
+import type {
+  GameSnapshot,
+  RoomSettings,
+  RoomState,
+  RoomSummary,
+  SessionSyncResult,
+} from '../types/game';
 
 const ANSWER_TIMEOUT_MS = 5_000;
 
@@ -25,15 +31,17 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [rooms, setRooms] = useState<RoomSummary[]>([]);
   const [currentRoom, setCurrentRoom] = useState<RoomState | null>(null);
+  const [syncedGame, setSyncedGame] = useState<GameSnapshot | null>(null);
   const [isSynced, setIsSynced] = useState(false);
 
   // listen tosserver as longas open 
   useEffect(() => {
     async function sync() {
-      const answer = await request<SessionSync>('session:sync');
+      const answer = await request<SessionSyncResult>('session:sync');
       if (answer.ok) {
         setRooms(answer.rooms);
         setCurrentRoom(answer.currentRoom);
+        setSyncedGame(answer.currentGame);
         setIsSynced(true);
       }
     }
@@ -92,16 +100,32 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     return request('room:ready', { ready });
   }
 
+  function updateSettings(settings: RoomSettings) {
+    return request('room:settings', settings);
+  }
+
+  function startGame() {
+    return request('room:start');
+  }
+
+  function rematch() {
+    return request('room:rematch');
+  }
+
   return (
     <RoomContext.Provider
       value={{
         rooms: user ? rooms : [],
         currentRoom: user ? currentRoom : null,
+        syncedGame: user ? syncedGame : null,
         isSynced: user ? isSynced : false,
         createRoom,
         joinRoom,
         leaveRoom,
         setReady,
+        updateSettings,
+        startGame,
+        rematch,
       }}
     >
       {children}
