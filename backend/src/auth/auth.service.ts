@@ -70,4 +70,30 @@ export class AuthService {
     }
     return withAvatarUrl(user);
   }
+  async 42(code: string, redirectUri: string, clientId: string, clientSecret: string) {
+    const tokenResponse = await fetch('https://api.intra.42.fr/oauth/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        grant_type: 'authorization_code',
+        client_id: clientId,
+        client_secret: clientSecret,
+        code,
+        redirect_uri: redirectUri,
+      }),
+    });
+    if (!tokenResponse.ok) {
+      throw new UnauthorizedException('Failed to obtain access token');
+    }
+    const tokenData = await tokenResponse.json();
+    const accessToken = tokenData.access_token;
+    const userResponse = await fetch('https://api.intra.42.fr/v2/me', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!userResponse.ok) {
+      throw new UnauthorizedException('Failed to obtain user info');
+    }
+    const userData = await userResponse.json();
+    return userData;
+  }
 }
