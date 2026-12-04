@@ -145,7 +145,14 @@ function Auth() {
         Register
       </Button>
     </div>
-
+   <Button
+      type="button"
+      variant="ghost"
+      onClick={() => { window.location.href = '/api/auth/42'; }}
+      className="mx-auto mt-4"
+    >
+      Se connecter avec 42
+    </Button>
     {/* Affichage erreur serveur */}
     {serverError && (
       <div className="mx-auto mt-4 max-w-md rounded-lg border border-red-500/50 bg-red-500/10 p-3 text-center text-sm text-red-400">
