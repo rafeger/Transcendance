@@ -10,7 +10,7 @@ import { HealthModule } from './health/health.module.js';
 import { EventsModule } from './events/events.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
-import { QuestionsModule } from './questions/questions.module.js';//temporaire le temps de créer le moteur de partie
+import { GameModule } from './game/game.module.js';
 
 @Module({
   imports: [
@@ -24,7 +24,7 @@ import { QuestionsModule } from './questions/questions.module.js';//temporaire l
     EventsModule,
     AuthModule,
     UsersModule,
-    QuestionsModule,
+    GameModule,
   ], // loads .env file and we cna use config mod in other places
   controllers: [AppController],
   providers: [AppService],
