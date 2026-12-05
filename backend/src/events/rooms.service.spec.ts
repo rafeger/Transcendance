@@ -113,7 +113,6 @@ describe('RoomsService', () => {
 
       expect(() => rooms.join(dave, room.code)).toThrow('ROOM_FULL');
       expect(rooms.getRoomOf(alice.userId)!.players).toHaveLength(3);
-      // The refused player is in no room, so they can still create their own.
       expect(rooms.getRoomOf(dave.userId)).toBeNull();
     });
   });
@@ -245,7 +244,7 @@ describe('RoomsService', () => {
   it('cannot be changed from outside', () => {
     const room = newRoom();
 
-    room.players.push({ ...bob, ready: true, connected: true });
+    room.players.push({ ...bob, ready: true });
     room.hostId = bob.userId;
 
     const real = rooms.getRoomOf(alice.userId)!;

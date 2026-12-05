@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Socket } from 'socket.io';
 
 // link Socket to user, specially useful to identify same user opening multiple windows
-// userId = `sub` du JWT, un nombre (id de la table User).
 
 @Injectable()
 export class SocketRegistryService {
@@ -17,9 +16,8 @@ export class SocketRegistryService {
       this.users.set(userId, sockets);
     }
     sockets.add(client);
-    this.logger.debug(
-      `Registry: +1 socket for user=${userId} (total:${this.count(userId)})`,
-    );
+    this.logger.debug(`Registry: +1 socket for user=${userId}
+             (total:${this.count(userId)})`);
   }
 
   //delete socket
@@ -39,9 +37,5 @@ export class SocketRegistryService {
 
   count(userId: number): number {
     return this.users.get(userId)?.size ?? 0;
-  }
-
-  isConnected(userId: number): boolean {
-    return this.count(userId) > 0;
   }
 }

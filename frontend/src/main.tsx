@@ -6,7 +6,6 @@ import { AuthProvider } from './contexts/AuthContextValue.tsx';
 import App from './App.tsx'
 import "./index.css";
 import { RoomProvider } from './contexts/RoomContextValue.tsx';
-import { GameProvider } from './contexts/GameContextValue.tsx';
 import { ToastProvider } from './components/ui/ToastProvider.tsx';
 
 const queryClient = new QueryClient();
@@ -18,9 +17,7 @@ createRoot(document.getElementById('root')!).render(
         <ToastProvider>
           <AuthProvider>
             <RoomProvider>
-              <GameProvider>
-                <App />
-              </GameProvider>
+              <App />
             </RoomProvider>
           </AuthProvider>
         </ToastProvider>

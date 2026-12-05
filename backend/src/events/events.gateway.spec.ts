@@ -4,12 +4,6 @@ import { EventsGateway } from './events.gateway.js';
 import { SocketRegistryService } from './socket-registry.services.js';
 import { RoomsService } from './rooms.service.js';
 import type { UsersService } from '../users/users.service.js';
-import type { QuestionsService } from '../questions/questions.service.js';
-
-// Middlewares socket.io enregistrés par la gateway dans afterInit (JWT puis
-// profil). connect() les exécute comme socket.io au handshake, puis appelle
-// handleConnection si aucun n'a refusé.
-type Middleware = (socket: Socket, next: (err?: Error) => void) => void;
 
 const NAMES: Record<number, string> = { 1: 'alice', 2: 'bob', 3: 'carol' };
 
@@ -43,11 +37,9 @@ describe('EventsGateway (rooms)', () => {
   let gateway: EventsGateway;
   let rooms: RoomsService;
   let sent: Sent[];
-  let middlewares: Middleware[];
 
   beforeEach(() => {
     sent = [];
-    middlewares = [];
     rooms = new RoomsService();
     const jwt = {
       verifyAsync: async (token: string) => ({ sub: Number(token) }),
@@ -55,8 +47,7 @@ describe('EventsGateway (rooms)', () => {
     const users = {
       getMe: async (id: number) => {
         if (!NAMES[id]) throw new Error('User not found');
-        // le vrai getMe applique déjà withAvatarUrl (avatar par défaut)
-        return { userName: NAMES[id], avatarUrl: '/api/avatars/default.svg' };
+        return { userName: NAMES[id], avatarUrl: null };
       },
     };
     gateway = new EventsGateway(
@@ -64,7 +55,6 @@ describe('EventsGateway (rooms)', () => {
       new SocketRegistryService(),
       rooms,
       users as unknown as UsersService,
-      { countAvailable: async () => 9999 } as unknown as QuestionsService,
     );
     gateway.server = {
       to: (channel: string) => ({
@@ -73,31 +63,16 @@ describe('EventsGateway (rooms)', () => {
       }),
       emit: (event: string, data: any) =>
         sent.push({ to: 'everyone', event, data }),
-      use: (fn: Middleware) => middlewares.push(fn),
     } as unknown as Server;
-    gateway.afterInit(gateway.server);
   });
 
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  // handshake : chaque middleware doit appeler next() pour passer au suivant
-  async function handshake(socket: FakeSocket): Promise<Error | undefined> {
-    for (const middleware of middlewares) {
-      const error = await new Promise<Error | undefined>((resolve) =>
-        middleware(socket as unknown as Socket, resolve),
-      );
-      if (error) return error;
-    }
-    return undefined;
-  }
-
   async function connect(userId: number): Promise<FakeSocket> {
     const socket = fakeSocket(userId);
-    const error = await handshake(socket);
-    if (error) throw error;
-    gateway.handleConnection(socket as unknown as Socket);
+    await gateway.handleConnection(socket as unknown as Socket);
     return socket;
   }
 
@@ -148,21 +123,11 @@ describe('EventsGateway (rooms)', () => {
       });
     });
 
-    it('refuses a user that is not in the database (connect_error)', async () => {
-      const socket = fakeSocket(99);
+    it('refuses a user that is not in the database', async () => {
+      const socket = await connect(99);
 
-      const error = await handshake(socket);
-
-      expect(error?.message).toBe('UNAUTHORIZED');
-      expect(socket.data.profile).toBeUndefined();
-      expect(socket.channels.size).toBe(0); // handleConnection n'a pas tourné
-    });
-
-    it('refuses a socket without the JWT cookie', async () => {
-      const socket = fakeSocket(1);
-      socket.handshake.headers.cookie = '';
-
-      expect((await handshake(socket))?.message).toBe('UNAUTHORIZED');
+      expect(socket.disconnect).toHaveBeenCalled();
+      expect(socket.data.userId).toBeUndefined();
     });
   });
 
@@ -354,72 +319,6 @@ describe('EventsGateway (rooms)', () => {
       vi.advanceTimersByTime(10_000);
 
       expect(sent.filter((s) => s.event === 'room:state')).toHaveLength(0);
-    });
-  });
-
-  describe('presence and game hooks (#21)', () => {
-    it('shows a player as disconnected, then connected again', async () => {
-      const { code } = await aliceRoom();
-      const bob = await connect(2);
-      join(bob, code);
-
-      disconnect(bob);
-      expect(
-        lastSent(`room:${code}`, 'room:state')!.data.players[1].connected,
-      ).toBe(false);
-
-      await connect(2);
-      expect(
-        lastSent(`room:${code}`, 'room:state')!.data.players[1].connected,
-      ).toBe(true);
-    });
-
-    it('asks the game for the grace period and tells it who left', async () => {
-      vi.useFakeTimers();
-      const playerLeft = vi.fn();
-      const presenceChanged = vi.fn();
-      gateway.setLifecycleHooks({
-        graceMs: () => 15_000,
-        presenceChanged,
-        playerLeft,
-        gameSnapshot: () => null,
-      });
-      const { code } = await aliceRoom();
-      const bob = await connect(2);
-      join(bob, code);
-
-      disconnect(bob);
-      expect(presenceChanged).toHaveBeenCalledWith(
-        2,
-        expect.objectContaining({ code }),
-        false,
-      );
-      vi.advanceTimersByTime(14_999);
-      expect(playerLeft).not.toHaveBeenCalled();
-      vi.advanceTimersByTime(1);
-      expect(playerLeft).toHaveBeenCalledWith(
-        2,
-        expect.objectContaining({ code }),
-        false,
-      );
-    });
-
-    it('session:sync includes the game snapshot given by the game', async () => {
-      const snapshot = { phase: 'QUESTION' };
-      gateway.setLifecycleHooks({
-        graceMs: () => 5_000,
-        presenceChanged: () => {},
-        playerLeft: () => {},
-        gameSnapshot: () => snapshot as never,
-      });
-      const { alice } = await aliceRoom();
-
-      expect(
-        gateway.handleSessionSync(alice as unknown as Socket),
-      ).toMatchObject({
-        ok: true,
-        currentGame: snapshot,
-      });
     });
   });
 });

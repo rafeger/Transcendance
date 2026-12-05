@@ -1,13 +1,40 @@
-// Types des salons : ils viennent maintenant du protocole du jeu (game.ts,
-// copie de backend/src/game/protocol.ts). Ré-exportés ici pour que les
-// imports existants (`../types/room`) continuent de marcher.
-export type {
-  Ack,
-  AckError,
-  ErrorCode as RoomErrorCode,
-  RoomPlayer,
-  RoomSettings,
-  RoomState,
-  RoomSummary,
-  SessionSyncResult as SessionSync,
-} from './game';
+// i want this to match my backend
+export type RoomPlayer = {
+    userId: number; 
+    displayName: string;
+    avatarUrl: string | null;
+    ready: boolean;
+};
+
+export type RoomState = {
+    code: string;
+    name: string;
+    isPublic: boolean;
+    state: "LOBBY" | "PLAYING";
+    hostId: number;
+    maxPlayers: number;
+    players: RoomPlayer[];
+};
+
+export type RoomSummary = {
+    code: string;
+    name: string;
+    hostName: string;
+    playerCount: number;
+    maxPlayers: number;
+};
+
+export type RoomErrorCode =
+    | "ROOM_NOT_FOUND"
+    | "ROOM_FULL"
+    | "ALREADY_IN_ROOM"
+    | "INVALID_STATE";
+
+export type Ack<T extends object = object> =
+    | ({ ok: true } & T)
+    | { ok: false; code: RoomErrorCode };
+
+export type SessionSync = {
+    rooms: RoomSummary[];
+    currentRoom: RoomState | null;
+};

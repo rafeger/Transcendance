@@ -1,11 +1,4 @@
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { Difficulty as DbDifficulty } from '../generated/prisma/client.js';
-import type {
-  Choice,
-  ChoiceId,
-  Difficulty,
-  QuestionType,
-} from '../game/protocol.js';
 import {
   BadRequestException,
   ConflictException,
@@ -30,44 +23,21 @@ export type GameQuestion = {
   category: string;
   qId: number;
   text: string;
-  difficulty: Difficulty;
-  type: QuestionType;
+  difficulty: string;
+  type: string;
   choices: Choice[];
-  correctChoiceId: ChoiceId | null;
+  correctChoiceId: string | null;
 };
-// le type Choice vient du protocole du jeu (id = 'a' | 'b' | 'c' | 'd')
-export type { Choice } from '../game/protocol.js';
+export type Choice = {
+  id: string;
+  text: string;
+};
 
 export type CategoryRow = {
-  opentdbId: number;
   categoryName: string;
   questionCount: number;
   difficulty: string;
 };
-
-/** Une entrée de GET /api/categories. */
-export type CategoryAvailability = {
-  /** Valeur à envoyer dans room:settings (`category`). */
-  opentdbId: number;
-  categoryName: string;
-  difficulties: { difficulty: Difficulty; questionCount: number }[];
-};
-
-/**
- * Pas assez de questions pour les réglages du Game. Reste une
- * UnprocessableEntityException (422) côté HTTP, mais porte le nombre de
- * questions disponibles pour le jeu (→ QUESTIONS_UNAVAILABLE + available).
- */
-export class NotEnoughQuestionsError extends UnprocessableEntityException {
-  constructor(
-    readonly available: number,
-    readonly requested: number,
-  ) {
-    super(`Not enough questions (${available}/${requested})`);
-  }
-}
-
-const LETTERS: readonly ChoiceId[] = ['a', 'b', 'c', 'd'];
 @Injectable()
 export class QuestionsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -99,30 +69,13 @@ export class QuestionsService {
         ORDER BY position
         LIMIT ${count};`;
       if (n < count) {
-        throw new NotEnoughQuestionsError(n, count);
+        throw new UnprocessableEntityException(
+          `Not enough questions (${n}/${count})`,
+        );
       }
     });
   }
 
-  // Nombre de questions disponibles pour ces réglages, sans créer de Game :
-  // mêmes filtres que drawQuestion (null = Mix). Une catégorie inconnue
-  // donne 0.
-  countAvailable(
-    categoryOpentdbId: number | null,
-    difficulty: DbDifficulty | null,
-  ): Promise<number> {
-    return this.prisma.question.count({
-      where: {
-        ...(difficulty !== null && { difficulty }),
-        ...(categoryOpentdbId !== null && {
-          category: { opentdbId: categoryOpentdbId },
-        }),
-      },
-    });
-  }
-
-  // Ordre des choix : mélange stable pour une partie (md5), sauf Vrai / Faux
-  // toujours dans l'ordre True puis False (touches 1 et 2).
   async load(gameId: number) {
     const questionRows = await this.prisma.$queryRaw<
       QuestionRow[]
@@ -132,10 +85,9 @@ export class QuestionsService {
     INNER JOIN "Category" ON "Question"."categoryId" = "Category"."id" 
     INNER JOIN "Answer" ON "Answer"."questionId" = "Question"."id" 
     WHERE "gameId" = ${gameId} 
-    ORDER BY position,
-      CASE WHEN "Question"."type" = 'BOOLEAN' AND "Answer"."text" = 'False' THEN 1 ELSE 0 END,
-      md5("GameQuestion"."gameId"::text || '-' || "Answer"."id"::text);`;
+    ORDER BY position, md5("GameQuestion"."gameId"::text || '-' || "Answer"."id"::text);`;
     const gameQuestions: GameQuestion[] = [];
+    const letters = ['a', 'b', 'c', 'd'];
     for (const questionRow of questionRows) {
       let gameQuestion = gameQuestions.find((i) => i.qId === questionRow.qId);
       if (!gameQuestion) {
@@ -144,14 +96,14 @@ export class QuestionsService {
           category: questionRow.categoryName,
           qId: questionRow.qId,
           text: questionRow.question,
-          difficulty: questionRow.difficulty.toLowerCase() as Difficulty,
-          type: questionRow.type.toLowerCase() as QuestionType,
+          difficulty: questionRow.difficulty.toLowerCase(),
+          type: questionRow.type.toLowerCase(),
           choices: [],
           correctChoiceId: null,
         };
         gameQuestions.push(gameQuestion);
       }
-      const letter = LETTERS[gameQuestion.choices.length];
+      const letter = letters[gameQuestion.choices.length];
       gameQuestion.choices.push({
         id: letter,
         text: questionRow.answer,
@@ -167,37 +119,34 @@ export class QuestionsService {
     return await this.load(gameId);
   }
 
-  // opentdbId ajouté : c'est l'identifiant que le front renvoie dans
-  // room:settings (`category`). Le nom seul ne suffit pas.
   async loadCategories() {
     return this.prisma.$queryRaw<CategoryRow[]>`
-      SELECT "Category"."opentdbId" AS "opentdbId", "Category"."name" AS "categoryName", CAST(COUNT("Question"."id") as INTEGER) AS "questionCount", "Question"."difficulty" AS "difficulty"
+      SELECT "Category"."name" AS "categoryName", CAST(COUNT("Question"."id") as INTEGER) AS "questionCount", "Question"."difficulty" AS "difficulty"
       FROM "Category"
       INNER JOIN "Question" ON "Category"."id" = "Question"."categoryId"
       GROUP BY "Category"."id", "Question"."difficulty"
       ORDER BY "Category"."id", "Question"."difficulty"
     `;
   }
-  // GET /api/categories : catégories avec le nombre de questions par
-  // difficulté (en minuscules, comme dans le protocole du jeu)
-  async getCategories(): Promise<CategoryAvailability[]> {
+  async getCategories() {
     const categoryRows = await this.loadCategories();
-    const map = new Map<number, CategoryAvailability>();
+    const map = new Map<string, CategoryRow[]>();
     for (const row of categoryRows) {
-      let category = map.get(row.opentdbId);
-      if (!category) {
-        category = {
-          opentdbId: row.opentdbId,
-          categoryName: row.categoryName,
-          difficulties: [],
-        };
-        map.set(row.opentdbId, category);
+      if (!map.has(row.categoryName)) {
+        map.set(row.categoryName, []);
       }
-      category.difficulties.push({
-        difficulty: row.difficulty.toLowerCase() as Difficulty,
-        questionCount: row.questionCount,
-      });
+      map.get(row.categoryName)?.push(row);
     }
-    return Array.from(map.values());
+    const result = Array.from(map.entries()).map(([categoryName, rows]) => {
+      const difficulties = rows.map((row) => ({
+        difficulty: row.difficulty,
+        questionCount: row.questionCount,
+      }));
+      return {
+        categoryName,
+        difficulties,
+      };
+    });
+    return result;
   }
 }

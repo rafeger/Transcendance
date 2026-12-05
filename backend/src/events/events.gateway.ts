@@ -3,65 +3,58 @@ import {
   MessageBody,
   OnGatewayConnection,
   OnGatewayDisconnect,
-  OnGatewayInit,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
+  WsResponse,
+  WsException,
 } from '@nestjs/websockets';
-import type { Server, Socket } from 'socket.io';
-import { UsePipes, UseFilters, Logger } from '@nestjs/common';
+import { Server, Socket } from 'socket.io';
+import { ValidationPipe, UsePipes, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { SocketRegistryService } from './socket-registry.services.js';
 import { ChatMessageDto } from './chat-message.dto.js';
+import type { JwtPayload } from '../auth/jwt-auth.guard.js';
 import {
-  GATEWAY_OPTIONS,
-  createWsValidationPipe,
-  roomChannel,
-} from './gateway-options.js';
-import {
-  WS_UNAUTHORIZED,
-  profileOf,
-  socketAuthMiddleware,
-  userIdOf,
-} from './socket-auth.js';
-import { RoomsService, RoomError } from './rooms.service.js';
-import {
-  CreateRoomDto,
-  JoinRoomDto,
-  ReadyDto,
-  RoomSettingsDto,
-} from './rooms.dto.js';
-import { WsAckExceptionFilter } from './ws-ack-exception.filter.js';
-import {
-  DEFAULT_ROOM_HOOKS,
-  type RoomLifecycleHooks,
-} from './room-lifecycle.js';
-import { UsersService } from '../users/users.service.js';
-import { QuestionsService } from '../questions/questions.service.js';
-import { toDbDifficulty } from '../game/game-setup.service.js';
-import {
-  type Ack,
+  RoomsService,
+  RoomError,
   type PlayerProfile,
+  type RoomErrorCode,
   type RoomState,
-} from '../game/protocol.js';
+} from './rooms.service.js';
+import { CreateRoomDto, JoinRoomDto, ReadyDto } from './rooms.dto.js';
+import { UsersService } from '../users/users.service.js';
+import { withAvatarUrl } from '../users/avatar.utils.js';
 
+type Ack<T extends object = object> =
+  ({ ok: true } & T) | { ok: false; code: RoomErrorCode };
+
+// socket.io room name that groups every socket of a room's players 
+const roomChannel = (code: string) => `room:${code}`;
 const LOBBY_CHANNEL = 'lobby';
+// closed tab grace period - if we are triying to reconnect 
+const LEAVE_GRACE_MS = 5_000;
 type Timer = ReturnType<typeof setTimeout>;
 
-@WebSocketGateway(GATEWAY_OPTIONS)
-@UsePipes(createWsValidationPipe())
-// errors (invalid payload, RoomError...) come back in the ack: { ok: false, code }
-@UseFilters(new WsAckExceptionFilter())
-export class EventsGateway
-  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
-{
+@WebSocketGateway({
+  cors: {
+    origin: ['https://localhost:8443', 'http://localhost:5173'], // ajouter 'https://adress_du_site.com',
+    credentials: true,
+  },
+})
+@UsePipes(
+  new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+    exceptionFactory: (errors) => new WsException(errors),
+  }),
+)
+export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private readonly logger = new Logger(EventsGateway.name);
 
   // userId >> the timer that will remove them from their room
   private readonly leaveTimers = new Map<number, Timer>();
-
-  // filled by GameGateway at startup (see room-lifecycle.ts)
-  private hooks: RoomLifecycleHooks = DEFAULT_ROOM_HOOKS;
 
   @WebSocketServer()
   server: Server;
@@ -71,141 +64,147 @@ export class EventsGateway
     private readonly registry: SocketRegistryService,
     private readonly rooms: RoomsService,
     private readonly users: UsersService,
-    private readonly questions: QuestionsService,
   ) {}
 
-  // Appelé une fois au démarrage. Deux middlewares, exécutés dans l'ordre
-  // pendant le handshake, AVANT handleConnection :
-  //   1. le JWT du cookie est vérifié  -> socket.data.userId
-  //   2. le profil est chargé en base  -> socket.data.profile
-  // Un refus envoie `connect_error` (message UNAUTHORIZED) au front.
-  // Ils valent pour tout le namespace par défaut, donc aussi pour les futures
-  // gateways qui l'utilisent : elles ne doivent pas en ajouter d'autres.
-  afterInit(server: Server): void {
-    server.use(
-      socketAuthMiddleware(this.jwtService, (socketId, reason) =>
-        this.logger.warn(`Connection refused (${reason}) : ${socketId}`),
-      ),
-    );
-    server.use((socket, next) => {
-      const userId = userIdOf(socket);
-      // the profile is loaded here and not in room:join because reading the
-      // database requires an await: inside join, it would break the last
-      // seat rule. RoomsService gets it ready-made.
-      this.loadProfile(userId).then(
-        (profile) => {
-          socket.data.profile = profile;
-          next();
-        },
-        () => {
-          this.logger.warn(`Connection refused (user ${userId} not found)`);
-          next(new Error(WS_UNAUTHORIZED));
-        },
+  async handleConnection(client: Socket): Promise<void> {
+    const token = this.extractJwtFromCookie(client);
+    if (!token) {
+      this.logger.warn(`Connection refused (no JWT cookie) : ${client.id}`);
+      client.disconnect(true);
+      return;
+    }
+// payload is part of the login token that carries information; it carries user's id for us
+// created in auth.service.ts -- > signAsync
+// token is put in access_cookie 
+
+    let payload: JwtPayload;
+    try {
+      payload = await this.jwtService.verifyAsync<JwtPayload>(token);
+    } catch {
+      this.logger.warn(
+        `Connection refused (invalid/expired JWT) : ${client.id}`,
       );
-    });
-  }
+      client.disconnect(true);
+      return;
+    }
 
-  /** GameGateway s'enregistre ici au démarrage (forfaits, délai en partie…). */
-  setLifecycleHooks(hooks: RoomLifecycleHooks): void {
-    this.hooks = hooks;
-  }
+    const userId = payload.sub;
+    let profile: PlayerProfile;
+    try {
+      // we load here and not when we join because reading database
+      // requires an await 
+      // here, hamless bc nobody is taking sear;
+      // inside join, would break the last seat rule
+      // gateway gives to RoomsService ready-made
+      const user = withAvatarUrl(await this.users.getMe(userId));
+      profile = {
+        userId,
+        displayName: user.userName,
+        avatarUrl: user.avatarUrl,
+      };
+    } catch {
+      this.logger.warn(`Connection refused (user ${userId} not found)`);
+      client.disconnect(true);
+      return;
+    }
 
-  // Les middlewares ont validé le JWT et chargé le profil : ici le socket
-  // est forcément authentifié.
-  handleConnection(client: Socket): void {
-    const userId = userIdOf(client);
+    client.data.userId = userId;
+    client.data.profile = profile;
 
     this.registry.add(userId, client);
     void client.join(LOBBY_CHANNEL);
-    // came back in time
+    // cameback in time 
     this.cancelLeaveTimer(userId);
 
     // already in a room (a second tab, or a refresh) - all sockets must GET IT
     const current = this.rooms.getRoomOf(userId);
-    if (current) {
-      void client.join(roomChannel(current.code));
-      // first tab back: the others see them connected again
-      const room = this.rooms.setConnected(userId, true);
-      if (room) {
-        this.emitRoomState(room);
-        this.hooks.presenceChanged(userId, room, true);
-      }
-    }
+    if (current) void client.join(roomChannel(current.code));
 
-    this.logger.log(
-      `Connected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s))`,
-    );
-    // the front waits for this to ask session:sync (lobby list + my room)
+    this.logger.log(`Connected : user=${userId} socket=${client.id}
+                (${this.registry.count(userId)} socket(s))`);
+    // need to take out afterwards
+    this.server.emit('room', client.id + ' joined');
+
     client.emit('session:ready', { userId });
   }
 
-  handleDisconnect(client: Socket): void {
-    const userId: unknown = client.data?.userId;
-    if (typeof userId !== 'number') return; // refusé par un middleware
-    this.registry.remove(userId, client);
-    this.logger.log(
-      `Disconnected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s) left)`,
-    );
-    if (this.registry.count(userId) > 0) return; // another tab is still open
-    const room = this.rooms.setConnected(userId, false);
-    if (room) {
-      this.emitRoomState(room);
-      this.hooks.presenceChanged(userId, room, false);
-      // 5 s in the lobby, 15 s during a game (then forfeit)
-      this.startLeaveTimer(userId, this.hooks.graceMs(room));
+  private extractJwtFromCookie(client: Socket): string | null {
+    const cookieHeader: string | undefined = client.handshake.headers?.cookie;
+    // need to take out afterwards
+    this.logger.debug(`Cookie header reçu : ${cookieHeader}`); //debug
+    if (!cookieHeader) {
+      return null;
     }
+
+    const cookies = Object.fromEntries(
+      cookieHeader.split(';').map((part) => {
+        const idx = part.indexOf('=');
+        return [part.slice(0, idx).trim(), part.slice(idx + 1)];
+      }),
+    );
+    return cookies['access_token'] ?? null;
+  }
+
+  handleDisconnect(client: Socket): void {
+    const userId: number | undefined = client.data?.userId;
+    if (userId) {
+      this.registry.remove(userId, client);
+      this.logger.log(`Disconnected : user =${userId} socket=${client.id}
+                (${this.registry.count(userId)} socket(s) left))`);
+      if (this.registry.count(userId) === 0 && this.rooms.getRoomOf(userId)) {
+        this.startLeaveTimer(userId);
+      }
+    } else {
+      this.logger.log(`Socket not Authentified closed : ${client.id}`);
+    }
+    // need to take out afterwards
+    this.server.emit('room', client.id + ' left');
   }
 
   @SubscribeMessage('chatMessage')
-  handleChatMessage(
+  async handleChatMessage(
     @MessageBody() dto: ChatMessageDto,
     @ConnectedSocket() client: Socket,
-  ): void {
-    const userId = userIdOf(client);
-    this.logger.log(`Message from user=${userId} : "${dto.content}"`);
+  ): Promise<void> {
+    this.logger.log(
+      `Message from user=${client.data.userId} : "${dto.content}"`,
+    );
     this.server.emit('chatMessage', {
-      from: userId,
+      from: client.data.userId,
       content: dto.content,
       at: new Date().toISOString(),
     });
   }
 
-  //     ROOMS:
-  // each handler -- function but called for you when something happens
-  // RoomsService (the rules) --> tell the room's players changes (room:state)
-  // -> answer the browser that asked (the ack).
+//     ROOMS:
+// each handler -- function but called for you when something happens
+// RoomsService (the rules) --> tell the room's players changes (room:state)
+// -> answer the browser that asked (the ack).
 
-  // read all pub rooms + user current one
+// read all pub rooms + user current one 
   @SubscribeMessage('session:sync') // label
   handleSessionSync(@ConnectedSocket() client: Socket) {
-    // handler - the function that runs
-    const userId = userIdOf(client);
-    return this.answer(() => {
-      const currentRoom = this.rooms.getRoomOf(userId);
-      return {
-        rooms: this.rooms.listPublic(),
-        currentRoom,
-        // game in progress or just finished: lets a refreshed tab redraw it
-        currentGame: currentRoom
-          ? this.hooks.gameSnapshot(userId, currentRoom)
-          : null,
-      };
-    });
+    // handler - the function that runs 
+    const userId: number = client.data.userId;
+    return this.answer(() => ({
+      rooms: this.rooms.listPublic(),
+      currentRoom: this.rooms.getRoomOf(userId),
+    }));
   }
 
   @SubscribeMessage('room:create')
   handleCreateRoom(
     @MessageBody() dto: CreateRoomDto,
-    // puts the message's content here
+    // puts the message's content here 
     @ConnectedSocket() client: Socket,
-    // put the socket that sent it
+    // put the socket that sent it 
   ): Ack<{ room: RoomState }> {
-    const profile = profileOf(client);
+    const profile: PlayerProfile = client.data.profile;
     return this.answer(() => {
       const room = this.rooms.create(profile, dto);
       this.joinChannel(profile.userId, room.code);
       this.emitRoomState(room);
-      if (room.isPublic) this.emitLobbyRooms(); // a new room in the list
+      if (room.isPublic) this.emitLobbyRooms();
       return { room };
     });
   }
@@ -215,19 +214,19 @@ export class EventsGateway
     @MessageBody() dto: JoinRoomDto,
     @ConnectedSocket() client: Socket,
   ): Ack<{ room: RoomState }> {
-    const profile = profileOf(client);
+    const profile: PlayerProfile = client.data.profile;
     return this.answer(() => {
       const room = this.rooms.join(profile, dto.roomCode);
       this.joinChannel(profile.userId, room.code);
       this.emitRoomState(room);
-      if (room.isPublic) this.emitLobbyRooms(); // player count changed
+      if (room.isPublic) this.emitLobbyRooms();
       return { room };
     });
   }
 
   @SubscribeMessage('room:leave')
   handleLeaveRoom(@ConnectedSocket() client: Socket): Ack {
-    const userId = userIdOf(client);
+    const userId: number = client.data.userId;
     return this.answer(() => {
       this.removeFromRoom(userId);
       return {};
@@ -239,52 +238,12 @@ export class EventsGateway
     @MessageBody() dto: ReadyDto,
     @ConnectedSocket() client: Socket,
   ): Ack {
-    const userId = userIdOf(client);
+    const userId: number = client.data.userId;
     return this.answer(() => {
       const room = this.rooms.setReady(userId, dto.ready);
       this.emitRoomState(room);
       return {};
     });
-  }
-
-  // host only, in the LOBBY; everyone goes back to "not ready".
-  // Refused right away if there are not enough questions for these settings
-  // (6 category / difficulty pairs out of 72 have fewer than 15).
-  @SubscribeMessage('room:settings')
-  async handleSettings(
-    @MessageBody() dto: RoomSettingsDto,
-    @ConnectedSocket() client: Socket,
-  ): Promise<Ack> {
-    const userId = userIdOf(client);
-    // NOT_HOST / INVALID_STATE before any database query
-    // (a RoomError thrown here comes back in the ack, see WsAckExceptionFilter)
-    this.rooms.assertCanEditSettings(userId);
-
-    const available = await this.questions.countAvailable(
-      dto.category,
-      toDbDifficulty(dto.difficulty),
-    );
-    if (available < dto.questionCount) {
-      return { ok: false, code: 'QUESTIONS_UNAVAILABLE', available };
-    }
-    // checked again: the room may have changed during the await
-    const room = this.rooms.updateSettings(userId, {
-      questionCount: dto.questionCount,
-      category: dto.category,
-      difficulty: dto.difficulty,
-    });
-    this.emitRoomState(room);
-    return { ok: true };
-  }
-
-  // name + avatar shown in the room (withAvatarUrl is already applied by getMe)
-  private async loadProfile(userId: number): Promise<PlayerProfile> {
-    const user = await this.users.getMe(userId);
-    return {
-      userId,
-      displayName: user.userName,
-      avatarUrl: user.avatarUrl,
-    };
   }
 
   // you run 'action'; room-err (ex . ROOM_FULL) -> {ok: false, code}.
@@ -297,13 +256,13 @@ export class EventsGateway
     }
   }
 
-  private startLeaveTimer(userId: number, delayMs: number): void {
+  private startLeaveTimer(userId: number): void {
     this.cancelLeaveTimer(userId);
     const timer = setTimeout(() => {
       this.leaveTimers.delete(userId);
       this.logger.log(`User=${userId} did not come back: leaving their room`);
       this.removeFromRoom(userId);
-    }, delayMs);
+    }, LEAVE_GRACE_MS);
     this.leaveTimers.set(userId, timer);
   }
 
@@ -314,51 +273,70 @@ export class EventsGateway
       this.leaveTimers.delete(userId);
     }
   }
-
   // everything "leaving a room" means (room:leave)
   private removeFromRoom(userId: number): void {
     const result = this.rooms.leave(userId);
-    if (!result) return; // was in no room
+    if (!result) return;
 
     this.leaveChannel(userId, result.room.code);
-    // during a game: forfeit (GameGateway)
-    this.hooks.playerLeft(userId, result.room, result.deleted);
     // tell all the user's tabs, so they don't keep
     this.emitToUser(userId, 'room:closed', { code: result.room.code });
     // tell players restants (new host, one player fewer)
     if (!result.deleted) this.emitRoomState(result.room);
-    // count, host name, or the room is gone from the list
     if (result.room.isPublic) this.emitLobbyRooms();
   }
 
   // send the full room to every socket of every player inside
-  // (public: also used by GameGateway)
-  emitRoomState(room: RoomState): void {
+  private emitRoomState(room: RoomState): void {
     this.server.to(roomChannel(room.code)).emit('room:state', room);
   }
-
-  // sends whole list of lobbies (public: also used by GameGateway)
-  emitLobbyRooms(): void {
+  // sends whole list of lobbies
+  private emitLobbyRooms(): void {
     this.server.to(LOBBY_CHANNEL).emit('lobby:rooms', this.rooms.listPublic());
   }
-
   // all the user's sockets (everytabs), not just the one that sent the msg
   private joinChannel(userId: number, code: string): void {
     for (const socket of this.registry.getSockets(userId)) {
       void socket.join(roomChannel(code));
     }
   }
-
   private leaveChannel(userId: number, code: string): void {
     for (const socket of this.registry.getSockets(userId)) {
       void socket.leave(roomChannel(code));
     }
   }
-
   // sends message to all sockets of one
   private emitToUser(userId: number, event: string, data: object): void {
     for (const socket of this.registry.getSockets(userId)) {
       socket.emit(event, data);
     }
   }
+
+  //@SubscribeMessage('customName')
+  //handleMessage(client: Socket, message: any): void {
+  //    this.server.emit('room',`[${client.id}] -> ${message}`);
+  //}
+
+  // @SubscribeMessage('events')
+  // handleEvents(
+  //    @MessageBody() data: unknown,
+  //    @ConnectedSocket() client: Socket,
+  // ): WsResponse<unknown> {
+  //    id === messageBody.id
+  // console.log('Message recu de React: ', data);
+  // this.logger.log(`Message recu de React : ${JSON.stringify(data)}`);
+  //
+  //    const event = 'events';
+  //    return { event: 'events', data };
+  // }
+
+  //@SubscribeMessage('events')
+  //onEvents(@MessageBody() data: unknown): Observable<WsResponse<number>> {
+  //    const event = 'events';
+  //    const response = [1, 2, 3];
+  //
+  //    return from(response).pipe(
+  //        map(data => ({ event, data})),
+  //    );
+  //}
 }
