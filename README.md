@@ -58,7 +58,13 @@ cp .env.example .env
 | `DB_USER`     | Database user              | `<user>`        |
 | `DB_PASSWORD` | Database password          | `<secret>`      |
 | `JWT_SECRET`  | Secret used to sign tokens | `<secret>`      |
-| `<OTHER_VAR>` | <...>                      | <...>           |
+| `OAUTH_CLIENT_ID`     | 42 app UID (provided by 42, never self-generated)                           |
+| `OAUTH_CLIENT_SECRET` | 42 app secret (provided by 42, never self-generated)      | `s-s4t2ud-…`                                  |
+| `OAUTH_REDIRECT_URI`  | 42 OAuth callback URL (must match the intra registration) | `https://localhost:8443/api/auth/42/callback` |
+
+> generate the JWT_SECRET and DB_PASSWORD according to the security requirements:
+JWT_PASSWORD : 'openssl rand -base64 32'
+DB_PASSWORD : 'openssl rand -hex 16'
 
 > ⚠️ Never commit the `.env` file. Only `.env.example` is versioned.
 
@@ -67,9 +73,13 @@ cp .env.example .env
 ```bash
 # 1. Clone the repository
 git clone git@github.com:rafeger/Transcendance.git
+# 2. Configuration
 cd Transcendance
-
-lister la suite des infos
+cp .env.example .env #-> fill in variables in .env (JWT_PASSWORD and DB_PASSWORD at least) => see Configuration section
+# 3. Run in production mode
+make
+# 4. Navigate the app
+http:\\localhost:8443
 
 
 
@@ -97,10 +107,10 @@ lister la suite des infos
 | Login    | Role(s)                     | Responsibilities |
 | -------- | --------------------------- | ---------------- |
 | rafeger  | <PO / PM / Tech Lead / Dev> | <...>            |
-| <login2> | <role>                      | <...>            |
-| <login3> | <role>                      | <...>            |
-| <login4> | <role>                      | <...>            |
-| <login5> | <role>                      | <...>            |
+| jodde    | <role>                      | <...>            |
+| thhuynh  | <role>                      | <...>            |
+| lzannis  | <role>                      | <...>            |
+| ankim    | <role>                      | <...>            |
 
 ---
 
@@ -213,6 +223,7 @@ erDiagram
 | <Multiplayer>      | <...>       | <login>   |
 | <Leaderboard>      | <...>       | <login>   |
 | <...>              | <...>       | <...>     |
+| Log in with 42     | Sign in / sign up through 42's OAuth 2.0; an existing account is linked by email | jodde |
 
 ---
 
@@ -223,6 +234,7 @@ erDiagram
 | <Module name>      | Major       | 2       | <login>   |
 | <Module name>      | Minor       | 1       | <login>   |
 | <Module of choice> | Major/Minor | <2/1>   | <login>   |
+| Remote authentication (OAuth 2.0 with 42) | Major | 2 | jodde |
 | **Total**          |             | **<N>** |           |
 
 ### Module details
@@ -233,9 +245,16 @@ erDiagram
 - **Implementation:** <how it was implemented>
 - **Member(s):** <login>
 
+#### Remote authentication — OAuth 2.0 with 42 (Major)
+
+- **Why:** lets 42 users sign in without creating another password; authentication is delegated to a trusted provider (the school), so the app never handles their 42 password.
+- **Implementation:** manual Authorization Code flow (no Passport). `GET /api/auth/42` generates a random `state` (short-lived cookie) and redirects to 42's `/oauth/authorize`. `GET /api/auth/42/callback` verifies `state` (CSRF protection), exchanges the `code` for an access token server-side (`x-www-form-urlencoded`), fetches the profile from `/v2/me`, then creates or links the account by the stable `fortytwoId` (email and username conflicts handled). It issues the same HttpOnly JWT session cookie as password login, so the rest of the app is unchanged. The `client_secret` stays server-side in `.env`; the flow runs over HTTPS.
+- **Member(s):** jodde
+
 <!-- Repeat for each module -->
 
 ---
+
 
 ## Individual Contributions
 
@@ -251,8 +270,40 @@ erDiagram
 
 ### jodde
 
-- **Contributed to:** <...>
-- **Challenges & solutions:** <...>
+- **Contributed to:**
+  - [Infra] Docker Compose and Makefile: one-command launch
+  - [Auth] Email + password sign-up and login (backend)
+  - [Backend] Question selection service
+  - [Security] Application-wide hardening (issue #31, in progress)
+  - [Auth] OAuth 2.0 "Log in with 42"
+
+- **Challenges & solutions:**
+  - **[Infra] One-command launch (Docker Compose + Makefile)**
+    - two build paths: dev (Vite HMR) and prod
+    - multi-stage Dockerfile to shrink image size
+    - Prisma migration step at startup, seed compiled to JS and run at startup, gated by SEED_DEMO_USERS so demo accounts are never seeded in prod
+  - **[Auth] Email + password (backend)**
+    - password protection: argon2id hashing, request throttling
+    - session handling: session token with HttpOnly, Secure and SameSite flags
+    - global auth guard, with @Public for open routes
+    - JWT signed with HS256, algorithm enforced at verification (verifyOptions: { algorithms: ['HS256'] }) to prevent alg:none / algorithm-confusion attacks
+    - generic error messages + dummy hash on login to avoid user enumeration and timing leaks
+  - **[Backend] Question selection service**
+    - Prisma $queryRaw to refine and optimize the SQL queries
+    - random shuffling of questions and of answers, stable answer shuffle via an md5() hash (reproducible across restarts)
+    - TypeScript typing of the returned data
+    - atomic "create game + insert its questions" in a transaction; positions via the ROW_NUMBER() window function
+  - **[Security] Application-wide hardening**
+    - full route inventory extracted from NestJS startup logs
+    - IDOR audit with two test accounts (each object cross-checked against req.user.sub)
+    - verified .env was never committed (git log --all -- .env)
+    -  OWASP Top 10 (2025) review as the hardening framework
+    - planned: helmet + Vite-compatible CSP, global rate limit + max body size, CORS restricted to the site origin, front+back form-validation checklist
+    - WebSocket authentication at the handshake (JWT verified, HS256 enforced)
+  - **[Auth] OAuth 2.0 "Log in with 42"**
+    - manual Authorization Code flow (chosen over Passport to fully understand and debug it)
+    - CSRF protection via a random `state` verified at the callback
+    - account creation/linking by the stable `fortytwoId`; `passHash` made optional, and password login rejects accounts without one
 
 ### lzannis
 
