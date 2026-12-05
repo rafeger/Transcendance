@@ -13,7 +13,6 @@ export function RoomRouterSync() {
 
         if (currentRoom?.state === 'PLAYING') {
             const quizPath = `/quiz/${currentRoom.code}`;
-            // const quizPath = `/quiz`;
 
             if (location.pathname !== quizPath) {
                 navigate(quizPath, { replace: true});
