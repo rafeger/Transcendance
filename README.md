@@ -58,7 +58,7 @@ cp .env.example .env
 | `DB_USER`     | Database user              | `<user>`        |
 | `DB_PASSWORD` | Database password          | `<secret>`      |
 | `JWT_SECRET`  | Secret used to sign tokens | `<secret>`      |
-| `OAUTH_CLIENT_ID`     | 42 app UID (provided by 42, never self-generated)                           |
+| `OAUTH_CLIENT_ID`     | 42 app UID (provided by 42, never self-generated)         | `u-s4t2ud-...`
 | `OAUTH_CLIENT_SECRET` | 42 app secret (provided by 42, never self-generated)      | `s-s4t2ud-…`                                  |
 | `OAUTH_REDIRECT_URI`  | 42 OAuth callback URL (must match the intra registration) | `https://localhost:8443/api/auth/42/callback` |
 
