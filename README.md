@@ -266,19 +266,26 @@ HTTP
 {/api/users/me/avatar, DELETE} x non IDOR by design
 {/api/users, GET} => | lists all users | ⚠️ to test (data exposure) |
 {/api/users/:username, GET} => | client-controlled object id (:username) | ⚠️ IDOR test — priority |
+{/api/categories, GET} x non IDOR by design
 {/api/auth/register, POST} x non IDOR by design
 {/api/auth/login, POST} x non IDOR by design
 {/api/auth/me, GET} x non IDOR by design
 {/api/auth/logout, POST} x non IDOR by design
+{/api/auth/42, GET} x non IDOR by design
+{/api/auth/42/callback, GET} x non IDOR by design
+
 
 WEBSOCKETS
-\"chatMessage\" 
-\"session:sync\" 
-\"room:create\" 
-\"room:join\" 
-\"room:leave\" 
-\"room:ready\" 
-
+\"chatMessage
+\"session:sync
+\"room:create
+\"room:join
+\"room:leave
+\"room:ready
+\"room:settings
+\"room:start
+\"answer:submit
+\"room:rematch
 ## Individual Contributions
 
 ### rafeger
