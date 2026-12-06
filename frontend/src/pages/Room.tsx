@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate, Navigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useRoom } from "../contexts/useRoom";
 import { useAuth } from "../contexts/useAuth";
 import { useToast } from "../components/ui";
@@ -14,7 +14,7 @@ function Room() {
     const navigate = useNavigate();
     const { showToast } = useToast();
     const { user } = useAuth();
-    const { currentRoom, isSynced, joinRoom, leaveRoom, setReady, updateSettings, startGame } = useRoom();
+    const { currentRoom, isSynced, joinRoom, leaveRoom, setReady, updateSettings } = useRoom();
     // true while waiting for the server: buttons are disabled in between
     const [pending, setPending] = useState(false);
 
@@ -67,10 +67,10 @@ function Room() {
 // im in this room show me
     const room = currentRoom;
 
-    // // partie lancée ou terminée : écran de jeu (retour ici au rematch)
-    // if (room.state !== "LOBBY") {
-    //     return <GameScreen room={room} />;
-    // }
+    // partie lancée ou terminée : écran de jeu (retour ici au rematch)
+    if (room.state !== "LOBBY") {
+        return <GameScreen room={room} />;
+    }
 
     const me = room.players.find((player) => player.userId === user?.id);
     const host = room.players.find((player) => player.userId === room.hostId);
@@ -78,6 +78,7 @@ function Room() {
     const isHost = room.hostId === user?.id;
     // même règle que le serveur (RoomsService.start)
     const canStart = room.players.length >= MIN_PLAYERS && readyCount === room.players.length;
+    const notReadyPlayer = room.players.filter((player) => !player.ready).map((player) => player.displayName);
 
     async function handleLeaveRoom() {
         setPending(true);
@@ -99,21 +100,21 @@ function Room() {
         }
     }
 
-    async function handleStart() {
-        setPending(true);
-        const answer = await startGame();
-        setPending(false);
-        if (!answer.ok) {
-            showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
-        }
-    }
+    // async function handleStart() {
+    //     setPending(true);
+    //     const answer = await startGame();
+    //     setPending(false);
+    //     if (!answer.ok) {
+    //         showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
+    //     }
+    // }
 
     async function handleToggleReady() {
         setPending(true);
         const answer = await setReady(!me?.ready);
         setPending(false);
         if (!answer.ok) {
-            showToast({ variant: "error", message: roomErrorMessage(answer.code) });
+            showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
         }
     }
 
@@ -168,8 +169,9 @@ function Room() {
                         disabled={pending} onChange={handleSettings} />
                     </div>
 
-                    {/* lancement : l'hôte, quand tout le monde est prêt */}
+                    {/* lancement : l'hôte, quand tout le monde est prêt 
                     {isHost ? (
+                        */}
                         <div className="mt-8">
                             {/*
                                 <button onClick={handleStart} disabled={pending || !canStart}
@@ -177,19 +179,21 @@ function Room() {
                                 Start the game
                             </button>
                             */}
-                            {!canStart && (
+                            {room.players.length < MIN_PLAYERS ? (
                                 <p className="mt-2 text-center text-sm text-slate-400">
-                                    {room.players.length < MIN_PLAYERS
                                         ? "Waiting for at least one more player."
-                                        : "Everyone (you included) must be ready."}
+                                        : "Everyone (you included) must be ready."
+                                </p>
+                            ) : notReadyPlayer.length > 0 ?(
+                                <p className="text-center text-slate-300">
+                                    Waiting for {notReadyPlayer.join(", ")} to start the game…
+                                </p>
+                            ) : (
+                                <p className="mt-8 text-center text-slate-300">
+                                    Starting the game...
                                 </p>
                             )}
                         </div>
-                    ) : (
-                        <p className="mt-8 text-center text-slate-300">
-                            Waiting for {host?.displayName ?? "the host"} to start the game…
-                        </p>
-                    )}
 
                     {/* leqave room */}
                     <button

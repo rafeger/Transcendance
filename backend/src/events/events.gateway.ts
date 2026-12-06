@@ -238,16 +238,19 @@ export class EventsGateway
   }
 
   @SubscribeMessage('room:ready')
-  handleReady(
+  async handleReady(
     @MessageBody() dto: ReadyDto,
     @ConnectedSocket() client: Socket,
-  ): Ack {
+  ): Promise<Ack> {
     const userId = userIdOf(client);
-    return this.answer(() => {
-      const room = this.rooms.setReady(userId, dto.ready);
-      this.emitRoomState(room);
-      return {};
-    });
+    const room = this.rooms.setReady(userId, dto.ready);
+    this.emitRoomState(room);
+
+    const allReady = room.players.length >= 2 && room.players.every((p) => p.ready);
+    if (allReady && room.state === 'LOBBY' && this.hooks.onAllReady) {
+      return await this.hooks.onAllReady(room.code);
+    }
+    return { ok: true };
   }
 
   @SubscribeMessage('profile:updated')

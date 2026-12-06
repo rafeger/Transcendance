@@ -284,7 +284,7 @@ export interface ClientToServerEvents {
   'room:leave': (ack: AckFn) => void;
   'room:ready': (payload: ReadyPayload, ack: AckFn) => void;
   'room:settings': (payload: SettingsPayload, ack: AckFn) => void;
-  'room:start': (ack: AckFn) => void;
+  // 'room:start': (ack: AckFn) => void;
   'answer:submit': (payload: AnswerPayload, ack: AckFn) => void;
   'room:rematch': (ack: AckFn) => void;
 }

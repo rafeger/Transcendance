@@ -6,7 +6,7 @@
 // EventsModule, pas l'inverse : c'est donc GameGateway qui s'enregistre ici,
 // au démarrage, plutôt qu'EventsGateway qui l'appellerait directement.
 
-import type { GameSnapshot, RoomState } from '../game/protocol.js';
+import type { GameSnapshot, RoomState, Ack } from '../game/protocol.js';
 import { LOBBY_GRACE_MS } from '../game/protocol.js';
 
 export interface RoomLifecycleHooks {
@@ -18,6 +18,8 @@ export interface RoomLifecycleHooks {
   playerLeft(userId: number, room: RoomState, roomDeleted: boolean): void;
   /** État de la partie du salon pour ce joueur (session:sync), sinon null. */
   gameSnapshot(userId: number, room: RoomState): GameSnapshot | null;
+
+  onAllReady?: (code: string) => Promise<Ack>;
 }
 
 /** Sans jeu branché : 5 s de grâce partout, aucune partie. */
@@ -26,4 +28,5 @@ export const DEFAULT_ROOM_HOOKS: RoomLifecycleHooks = {
   presenceChanged: () => {},
   playerLeft: () => {},
   gameSnapshot: () => null,
+  onAllReady: async () => ({ ok: true }),
 };

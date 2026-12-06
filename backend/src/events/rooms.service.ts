@@ -176,10 +176,12 @@ export class RoomsService {
   // room:start - host only, at least MIN_PLAYERS, everyone ready.
   // The room is locked at once (PLAYING): nobody can join or change
   // their ready state while the game is being prepared.
-  start(userId: number): RoomState {
-    const room = this.findRoomOf(userId);
+  // start(userId: number): RoomState {
+  startByCode(code: string): RoomState {
+
+    const room = this.rooms.get(code);
     if (!room || room.state !== 'LOBBY') throw new RoomError('INVALID_STATE');
-    if (room.hostId !== userId) throw new RoomError('NOT_HOST');
+    // if (room.hostId !== code) throw new RoomError('NOT_HOST');
     if (
       room.players.length < MIN_PLAYERS ||
       room.players.some((p) => !p.ready)

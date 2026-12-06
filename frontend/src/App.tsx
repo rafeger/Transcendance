@@ -96,7 +96,7 @@ function App() {
         </div>
       )}
 
-      <RoomRouterSync />
+    <RoomRouterSync />
 
       <Routes>
         <Route element={<MainLayout />}>
