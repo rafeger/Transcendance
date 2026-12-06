@@ -181,12 +181,11 @@ function Room() {
                             */}
                             {room.players.length < MIN_PLAYERS ? (
                                 <p className="mt-2 text-center text-sm text-slate-400">
-                                        ? "Waiting for at least one more player."
-                                        : "Everyone (you included) must be ready."
+                                    Waiting for at least one more player.
                                 </p>
                             ) : notReadyPlayer.length > 0 ?(
                                 <p className="text-center text-slate-300">
-                                    Waiting for {notReadyPlayer.join(", ")} to start the game…
+                                    Waiting for {notReadyPlayer.join(", ")} to be ready to start the game…
                                 </p>
                             ) : (
                                 <p className="mt-8 text-center text-slate-300">
