@@ -58,7 +58,9 @@ cp .env.example .env
 | `DB_USER`     | Database user              | `<user>`        |
 | `DB_PASSWORD` | Database password          | `<secret>`      |
 | `JWT_SECRET`  | Secret used to sign tokens | `<secret>`      |
-| `<OTHER_VAR>` | <...>                      | <...>           |
+| `OAUTH_CLIENT_ID`     | 42 app UID (provided by 42, never self-generated)         | `u-s4t2ud-...`
+| `OAUTH_CLIENT_SECRET` | 42 app secret (provided by 42, never self-generated)      | `s-s4t2ud-…`                                  |
+| `OAUTH_REDIRECT_URI`  | 42 OAuth callback URL (must match the intra registration) | `https://localhost:8443/api/auth/42/callback` |
 
 > generate the JWT_SECRET and DB_PASSWORD according to the security requirements:
 JWT_PASSWORD : 'openssl rand -base64 32'
@@ -221,6 +223,7 @@ erDiagram
 | <Multiplayer>      | <...>       | <login>   |
 | <Leaderboard>      | <...>       | <login>   |
 | <...>              | <...>       | <...>     |
+| Log in with 42     | Sign in / sign up through 42's OAuth 2.0; an existing account is linked by email | jodde |
 
 ---
 
@@ -231,6 +234,7 @@ erDiagram
 | <Module name>      | Major       | 2       | <login>   |
 | <Module name>      | Minor       | 1       | <login>   |
 | <Module of choice> | Major/Minor | <2/1>   | <login>   |
+| Remote authentication (OAuth 2.0 with 42) | Major | 2 | jodde |
 | **Total**          |             | **<N>** |           |
 
 ### Module details
@@ -240,6 +244,12 @@ erDiagram
 - **Why:** <justification — mandatory for "Modules of choice">
 - **Implementation:** <how it was implemented>
 - **Member(s):** <login>
+
+#### Remote authentication — OAuth 2.0 with 42 (Major)
+
+- **Why:** lets 42 users sign in without creating another password; authentication is delegated to a trusted provider (the school), so the app never handles their 42 password.
+- **Implementation:** manual Authorization Code flow (no Passport). `GET /api/auth/42` generates a random `state` (short-lived cookie) and redirects to 42's `/oauth/authorize`. `GET /api/auth/42/callback` verifies `state` (CSRF protection), exchanges the `code` for an access token server-side (`x-www-form-urlencoded`), fetches the profile from `/v2/me`, then creates or links the account by the stable `fortytwoId` (email and username conflicts handled). It issues the same HttpOnly JWT session cookie as password login, so the rest of the app is unchanged. The `client_secret` stays server-side in `.env`; the flow runs over HTTPS.
+- **Member(s):** jodde
 
 <!-- Repeat for each module -->
 
@@ -284,13 +294,12 @@ WEBSOCKETS
 ### jodde
 
 - **Contributed to:**
-[Infra] Docker Compose et Makefile : lancement en une seule commande
-[Auth] Inscription et connexion email + mot de passe (backend)
-[Backend] Service de sélection des questions
-[Sécurité] Durcissement transverse de l'application
-[Auth] OAuth 2.0 avec l'API de 42
+  - [Infra] Docker Compose and Makefile: one-command launch
+  - [Auth] Email + password sign-up and login (backend)
+  - [Backend] Question selection service
+  - [Security] Application-wide hardening (issue #31, in progress)
+  - [Auth] OAuth 2.0 "Log in with 42"
 
-- **Challenges & solutions:** <...>
 - **Challenges & solutions:**
   - **[Infra] One-command launch (Docker Compose + Makefile)**
     - two build paths: dev (Vite HMR) and prod
@@ -314,6 +323,10 @@ WEBSOCKETS
     -  OWASP Top 10 (2025) review as the hardening framework
     - planned: helmet + Vite-compatible CSP, global rate limit + max body size, CORS restricted to the site origin, front+back form-validation checklist
     - WebSocket authentication at the handshake (JWT verified, HS256 enforced)
+  - **[Auth] OAuth 2.0 "Log in with 42"**
+    - manual Authorization Code flow (chosen over Passport to fully understand and debug it)
+    - CSRF protection via a random `state` verified at the callback
+    - account creation/linking by the stable `fortytwoId`; `passHash` made optional, and password login rejects accounts without one
 
 ### lzannis
 
