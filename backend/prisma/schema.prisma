@@ -70,6 +70,8 @@ model User {
 
   totalScore   Int    @default(0)
   gamesPlayed  Int    @default(0)
+  hostedTournaments   Tournament[] @relation("TournamentHost")
+  tournaments         Tournament[] @relation("TournamentPlayers")
 }
 
 model Game {
@@ -85,8 +87,13 @@ model Game {
   startedAt   DateTime?
   endedAt     DateTime?
 
+  tournamentId   Int?
+  tournament     Tournament? @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  round          Int?
+  position       Int?
 
   @@index([categoryId])
+  @@unique([tournamentId, round, position])
 }
 
 model Category {
@@ -147,4 +154,18 @@ model GamePlayer {
 
   @@unique([gameId, userId]) // player joins once 
   @@index([userId])
+}
+
+model Tournament {
+  id         Int @id @default(autoincrement())
+  name       String
+  roomCode   String
+  status     MatchStatus @default(WAITING)
+  createdAt  DateTime  @default(now())
+  hostId     Int
+  host       User     @relation("TournamentHost", fields: [hostId], references: [id], onDelete: Cascade)
+  players    User[]   @relation("TournamentPlayers")
+  games      Game[]
+
+  @@index([roomCode])
 }
