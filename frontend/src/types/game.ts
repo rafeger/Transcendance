@@ -96,6 +96,8 @@ export type Ack<T extends object = object> = ({ ok: true } & T) | AckError;
 // ---------------------------------------------------------------------------
 
 export type RoomStatus = 'LOBBY' | 'PLAYING' | 'FINISHED';
+export type RoomMode = 'TOURNAMENT' | 'CASUAL';
+export const TOURNAMENT_MIN_PLAYERS = 3;
 
 export interface PlayerProfile {
   userId: number;
@@ -109,6 +111,29 @@ export interface RoomPlayer extends PlayerProfile {
   connected: boolean;
 }
 
+export interface TournamentMatch {
+  round: number;
+  position: number;
+  playerIds: [number, number];
+  gameId: number | null;
+  winnerId: number | null;
+  status: 'PENDING'| 'LIVE'| 'DONE';
+}
+
+export interface Scores {
+  userId: number;
+  wins: number;
+  total: number;
+}
+
+export interface TournamentState {
+  tournamentId: number;
+  matches: TournamentMatch[];
+  currentMatch: number | null;
+  scores: Scores[];
+}
+
+
 export interface RoomState {
   code: string;
   name: string;
@@ -119,6 +144,8 @@ export interface RoomState {
   settings: RoomSettings;
   /** Ordre d'arrivée : le premier est l'hôte d'origine. */
   players: RoomPlayer[];
+  mode: RoomMode;
+  tournament: TournamentState | null;
 }
 
 export interface RoomSummary {
@@ -127,12 +154,14 @@ export interface RoomSummary {
   hostName: string;
   playerCount: number;
   maxPlayers: number;
+  mode: RoomMode; 
 }
 
 export interface CreateRoomPayload {
   name: string;
   maxPlayers: number;
   isPublic: boolean;
+  mode: RoomMode;
 }
 
 export interface JoinRoomPayload {
@@ -301,4 +330,5 @@ export interface ServerToClientEvents {
   'player:disconnected': (payload: PlayerDisconnectedPayload) => void;
   'player:reconnected': (payload: PlayerEventPayload) => void;
   'player:forfeit': (payload: PlayerEventPayload) => void;
+  'tournament:state': (payload:TournamentState & ServerStamp) => void;
 }
