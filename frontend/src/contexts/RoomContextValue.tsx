@@ -119,9 +119,9 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     return request('room:settings', settings);
   }
 
-  function startGame() {
-    return request('room:start');
-  }
+  // function startGame() {
+  //   return request('room:start');
+  // }
 
   function rematch() {
     return request('room:rematch');
@@ -145,7 +145,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         // toggleReady,
         isConnected,
         updateSettings,
-        startGame,
+        // startGame,
         rematch,
       }}
     >

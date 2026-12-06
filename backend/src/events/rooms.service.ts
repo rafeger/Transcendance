@@ -178,9 +178,8 @@ export class RoomsService {
   // their ready state while the game is being prepared.
   // start(userId: number): RoomState {
   startByCode(code: string): RoomState {
-
-    const room = this.rooms.get(code);
-    if (!room || room.state !== 'LOBBY') throw new RoomError('INVALID_STATE');
+    const room = this.getRoom(code);
+    if (!room || room.state !== 'PLAYING') throw new RoomError('INVALID_STATE');
     // if (room.hostId !== code) throw new RoomError('NOT_HOST');
     if (
       room.players.length < MIN_PLAYERS ||

@@ -95,14 +95,12 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
   // @SubscribeMessage('room:start')
   // async handleStart(@ConnectedSocket() client: Socket): Promise<Ack> {
   async startRoom(code: string): Promise<Ack> {
-
     // const userId = userIdOf(client);
     // RoomError (NOT_HOST, NOT_ENOUGH_PLAYERS…) → accusé via le filtre
     const locked = this.rooms.startByCode(code);
     // const code = locked.code;
     this.events.emitRoomState(locked);
     if (locked.isPublic) this.events.emitLobbyRooms(); // il quitte la liste
-
     let prepared;
     try {
       prepared = await this.setup.prepare(locked);

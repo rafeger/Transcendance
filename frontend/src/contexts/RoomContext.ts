@@ -46,7 +46,7 @@ export type RoomContextType = {
   /** Hôte, dans le LOBBY : catégorie, difficulté, nombre de questions. */
   updateSettings: (settings: RoomSettings) => Promise<RoomResult>;
   /** Hôte : lance la partie (au moins 2 joueurs, tous prêts). */
-  startGame: () => Promise<RoomResult>;
+  startRoom: () => Promise<RoomResult>;
   /** Hôte, après une partie : retour au LOBBY avec les mêmes joueurs. */
   rematch: () => Promise<RoomResult>;
 };

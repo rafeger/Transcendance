@@ -247,7 +247,7 @@ export class EventsGateway
     this.emitRoomState(room);
 
     const allReady = room.players.length >= 2 && room.players.every((p) => p.ready);
-    if (allReady && room.state === 'LOBBY' && this.hooks.onAllReady) {
+    if (allReady && room.state === 'PLAYING' && this.hooks.onAllReady) {
       return await this.hooks.onAllReady(room.code);
     }
     return { ok: true };
