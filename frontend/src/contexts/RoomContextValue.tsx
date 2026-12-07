@@ -52,6 +52,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     }
     function onConnect() {
       setIsConnected(true);
+      sync();
     }
 
     function onDisconnect() {
@@ -76,7 +77,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     socket.on('room:closed', onRoomClosed);
 
     if (socket.connected) {
-      setIsConnected(true);
+      //setIsConnected(true);
       sync();
     }
       

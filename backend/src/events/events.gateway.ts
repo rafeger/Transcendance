@@ -48,7 +48,7 @@ import {
 
 const LOBBY_CHANNEL = 'lobby';
 // closed tab grace period - if we are triying to reconnect 
-const LEAVE_GRACE_MS = 30_000;
+const _LEAVE_GRACE_MS = 30_000;
 type Timer = ReturnType<typeof setTimeout>;
 
 @WebSocketGateway(GATEWAY_OPTIONS)

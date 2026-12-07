@@ -8,10 +8,10 @@ import Footer from '../components/Footer';
 function Layout() {
     
     const { isConnected } = useRoom();  
-    const [hasEverConnected, setHasEverConnected] = useState(false);
+    const [hasEverConnected, setHasEverConnected] = useState(isConnected);
 
     useEffect(() => {
-        if (isConnected) {
+        if (isConnected && !hasEverConnected) {
             setHasEverConnected(true);
         }
     }, [isConnected]);

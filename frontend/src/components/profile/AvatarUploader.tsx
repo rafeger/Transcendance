@@ -59,7 +59,7 @@ export function AvatarUploader({
     mutationFn: () =>
       apiFetch<AvatarResponse>('/users/me/avatar', { method: 'DELETE' }),
     onSuccess: (data) => {
-      onChange(data.avatarUrl),
+      onChange(data.avatarUrl);
       socket.emit('profile:updated');
     },
     onError: (err) => setError(err.message),
