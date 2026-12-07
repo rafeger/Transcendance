@@ -14,7 +14,6 @@ import {
   Spinner,
   useToast,
 } from '../../components/ui';
-import { useTheme } from '../../contexts/ThemeContext';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -35,7 +34,6 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function DevUi() {
-  const { isDark, toggleTheme } = useTheme();
   const { showToast } = useToast();
 
   const [loading, setLoading] = useState(false);
@@ -75,9 +73,6 @@ function DevUi() {
       <div className="mx-auto max-w-4xl space-y-12">
         <header className="flex items-center justify-between">
           <h1 className="text-3xl font-extrabold">Design system</h1>
-          <Button variant="secondary" onClick={toggleTheme}>
-            Mode {isDark ? 'clair' : 'sombre'}
-          </Button>
         </header>
 
         <Section title="Button">
