@@ -16,6 +16,8 @@ import type { JwtPayload } from './jwt-auth.guard.js';
 import { UseGuards } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
+import { ThrottlerGuard } from '@nestjs/throttler';
+
 
 @Controller('auth')
 export class AuthController {

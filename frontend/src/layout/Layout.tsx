@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { useRoom } from '../contexts/useRoom';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -10,11 +10,9 @@ function Layout() {
     const { isConnected } = useRoom();  
     const [hasEverConnected, setHasEverConnected] = useState(isConnected);
 
-    useEffect(() => {
-        if (isConnected && !hasEverConnected) {
-            setHasEverConnected(true);
-        }
-    }, [isConnected]);
+    if (isConnected && !hasEverConnected) {
+        setHasEverConnected(true);
+    }
 
     const showReconnectingBannier = hasEverConnected && !isConnected;
     return (
