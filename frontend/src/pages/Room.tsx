@@ -26,14 +26,6 @@ function Room() {
             </main>
         );
     }
-    // // all users ready or refresh during game
-    // if (currentRoom && currentRoom.code === 'PLAYING') {
-    //     return <Navigate to={`/quiz/${currentRoom.code}`} replace />;
-    // }
-    // // in a room, but not the one in the URL: go to me room
-    // if (currentRoom && currentRoom.code !== code.toUpperCase()) {
-    //     return <Navigate to={`/room/${currentRoom.code}`} replace />;
-    // }
 
     // im in no room: i opened an invite link, or i just left this room
     //    (maybe from another tab). choose i for me

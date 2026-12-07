@@ -24,6 +24,7 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
             forfeit: game.forfeits.includes(userId),
         }))
         .sort((a, b) => Number(a.forfeit) - Number(b.forfeit) || b.score - a.score);
+    //const isPlayerOnline = game.players.connected !== false;
 
     return (
         <section aria-labelledby="scoreboard-title" className="rounded-2xl bg-indigo-900 p-4">

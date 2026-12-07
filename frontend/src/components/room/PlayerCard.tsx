@@ -8,16 +8,6 @@ type PlayerCardProps = {
     onRemove?: (playerId: string) => void;
 }
 
-// function PlayerCard({ player, isCurrentPlayer, isHost }: PlayerCardProps) {
-//     return (
-//         <div className="flex items-center justify-between rounded-xl bg-indigo-950 p-4">
-//             <div className="flex items-center gap-3">
-//                 <img src={player.avatarUrl ?? DEFAULT_AVATAR}
-//                 alt={`${player.displayName}'s avatar`}
-//                 className="h-12 w-12 rounded-full object-cover" />
-
-
-// }
 
 function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardProps) {
 
