@@ -21,15 +21,7 @@ export type CreateRoomInput = {
 };
 
 export type RoomContextType = {
-  // rooms: Room[];
-  // createRoom: (name: string, maxPlayers: number) => Room;
-  // joinRoom: (code: string) => Room | null;
-  // leaveRoom: (code: string) => void;
-  // removePlayer: (code: string, playerId: string) => boolean;
-  // startRoom: (code: string) => boolean;
-  // getRoom: (code: string) => Room | undefined;
-  // toggleReady: (code: string) => void;
-  // currentPlayer: Player;
+
   rooms: RoomSummary[];
   currentRoom: RoomState | null;
   /** Partie du salon reçue au dernier session:sync (reconnexion, F5). */
@@ -46,7 +38,7 @@ export type RoomContextType = {
   /** Hôte, dans le LOBBY : catégorie, difficulté, nombre de questions. */
   updateSettings: (settings: RoomSettings) => Promise<RoomResult>;
   /** Hôte : lance la partie (au moins 2 joueurs, tous prêts). */
-  startRoom: () => Promise<RoomResult>;
+  //startRoom: () => Promise<RoomResult>;
   /** Hôte, après une partie : retour au LOBBY avec les mêmes joueurs. */
   rematch: () => Promise<RoomResult>;
 };

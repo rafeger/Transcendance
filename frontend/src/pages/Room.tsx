@@ -69,7 +69,7 @@ function Room() {
     const readyCount = room.players.filter((player) => player.ready).length;
     const isHost = room.hostId === user?.id;
     // même règle que le serveur (RoomsService.start)
-    const canStart = room.players.length >= MIN_PLAYERS && readyCount === room.players.length;
+    //const canStart = room.players.length >= MIN_PLAYERS && readyCount === room.players.length;
     const notReadyPlayer = room.players.filter((player) => !player.ready).map((player) => player.displayName);
 
     async function handleLeaveRoom() {

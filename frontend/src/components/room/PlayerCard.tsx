@@ -5,7 +5,7 @@ type PlayerCardProps = {
     player: RoomPlayer;
     isCurrentPlayer: boolean;
     isHost: boolean;
-    onRemove?: (playerId: string) => void;
+    onRemove?: (playerId: number) => void;
 }
 
 
