@@ -190,6 +190,21 @@ describe('GameGateway', () => {
     expect(question.deadline - Date.now()).toBe(20_000);
   });
 
+  it('power:use : relayé au moteur de la partie du joueur', async () => {
+    const power = { questionIndex: 0, power: 'freeze' as const };
+    expect(gateway.handlePower(power, socketOf(99))).toEqual({
+      ok: false,
+      code: 'INVALID_STATE',
+    });
+    await gateway.startRoom(code);
+    vi.advanceTimersByTime(COUNTDOWN_MS);
+    // pas encore de série de 3 : rien en réserve
+    expect(gateway.handlePower(power, socketOf(1))).toEqual({
+      ok: false,
+      code: 'NO_POWER',
+    });
+  });
+
   it('answer:submit hors partie : INVALID_STATE', () => {
     expect(
       gateway.handleAnswer({ questionIndex: 0, choiceId: 'a' }, socketOf(1)),
