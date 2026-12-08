@@ -138,7 +138,7 @@ export class RoomsService {
       player.ready = ready;
     }
     
-    const allReady = room.players.length >= 2 && room.players.every((p) => p.ready);
+    const allReady = room.players.length === room.maxPlayers && room.players.every((p) => p.ready);
     if (allReady) {
       room.state = 'PLAYING';
       // first question + set timer quiz
@@ -188,7 +188,6 @@ export class RoomsService {
       throw new RoomError('NOT_ENOUGH_PLAYERS');
     }
 
-    room.state = 'PLAYING';
     this.logger.log(`Room ${room.code} started`);
     return this.copy(room);
   }

@@ -91,7 +91,7 @@ describe('GameGateway', () => {
     await gateway.onModuleInit(); // hooks auprès d'EventsGateway + parties orphelines
     code = rooms.create(alice, {
       name: 'Quiz',
-      maxPlayers: 4,
+      maxPlayers: 2,
       isPublic: true,
     }).code;
     rooms.join(bob, code);
@@ -185,7 +185,11 @@ describe('GameGateway', () => {
     }
 
     it('délai de grâce : 15 s en partie, 5 s sinon', async () => {
-      expect(hooks.graceMs(rooms.getRoom(code)!)).toBe(LOBBY_GRACE_MS);
+      const lobbyCode = rooms.create(
+        { userId: 3, displayName: 'carol', avatarUrl: null },
+        { name: 'Lobby', maxPlayers: 4, isPublic: true},
+      ).code;
+      expect(hooks.graceMs(rooms.getRoom(lobbyCode)!)).toBe(LOBBY_GRACE_MS);
       await gateway.startRoom(code);
       expect(hooks.graceMs(rooms.getRoom(code)!)).toBe(GAME_GRACE_MS);
     });

@@ -243,11 +243,11 @@ export class EventsGateway
     @ConnectedSocket() client: Socket,
   ): Promise<Ack> {
     const userId = userIdOf(client);
+    const wasLobby = this.rooms.getRoomOf(userId)?.state === 'LOBBY';
     const room = this.rooms.setReady(userId, dto.ready);
     this.emitRoomState(room);
 
-    const allReady = room.players.length >= 2 && room.players.every((p) => p.ready);
-    if (allReady && room.state === 'PLAYING' && this.hooks.onAllReady) {
+    if (wasLobby && room.state === 'PLAYING' && this.hooks.onAllReady) {
       return await this.hooks.onAllReady(room.code);
     }
     return { ok: true };
