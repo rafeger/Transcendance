@@ -102,5 +102,21 @@
         "placeholder_name": "Votre nom d'utilisateur",
         "placeholder_email": "Votre adresse email",
         "placeholder_password": "Votre mot de passe"
+    },
+    "header": {
+        "settings": "Paramètres",
+        "theme": "Thème",
+        "language": "Langue",
+        "home": "Accueil",
+        "quiz": "Quiz",
+        "lobby": "Lobby",
+        "profile": "Profil",
+        "friends": "Amis",
+        "ranking": "Classement"
+    },
+    "footer": {
+        "right": "Tous droits réservés.",
+        "privacy": "Politique de confidentialité",
+        "terms": "Conditions d'utilisation"
     }
 }

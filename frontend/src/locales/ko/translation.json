@@ -102,5 +102,21 @@
     "placeholder_name": "사용자 이름을 입력하세요",
     "placeholder_email": "이메일을 입력하세요",
     "placeholder_password": "비밀번호를 입력하세요"
+  },
+  "header": {
+    "settings": "설정",
+    "theme": "테마",
+    "language": "언어",
+    "home": "홈",
+    "quiz": "퀴즈",
+    "lobby": "대기실",
+    "profile": "프로필",
+    "friends": "친구",
+    "ranking": "순위"
+  },
+  "footer": {
+    "right": "모든 권리 보유.",
+    "privacy": "개인정보 처리방침",
+    "terms": "이용약관"
   }
 }

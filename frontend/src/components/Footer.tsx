@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { FaGithub, FaDiscord, FaInstagram } from 'react-icons/fa';
 import { useTheme } from '../contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 function Footer() {
+  const { t } = useTranslation();
   const { isDark } = useTheme();
 
   return (
@@ -20,7 +22,7 @@ function Footer() {
         </Link>
 
         <p className="text-center text-sm">
-          © {new Date().getFullYear()} Quiz Arena. Tous droits réservés.
+          © {new Date().getFullYear()} Quiz Arena. {t('footer.right')}
         </p>
 
         <div className="flex items-center gap-5">
@@ -60,11 +62,11 @@ function Footer() {
           className="flex flex-wrap justify-center gap-5 text-sm"
         >
           <Link to="/privacy" className="transition hover:text-white">
-            Politique de confidentialité
+            {t('footer.privacy')}
           </Link>
 
           <Link to="/terms" className="transition hover:text-white">
-            CGU
+            {t('footer.terms')}
           </Link>
         </nav>
       </div>
