@@ -286,6 +286,7 @@ WEBSOCKETS
 \"room:start
 \"answer:submit
 \"room:rematch
+
 ## Individual Contributions
 
 ### rafeger
@@ -323,13 +324,13 @@ WEBSOCKETS
     - random shuffling of questions and of answers, stable answer shuffle via an md5() hash (reproducible across restarts)
     - TypeScript typing of the returned data
     - atomic "create game + insert its questions" in a transaction; positions via the ROW_NUMBER() window function
-  - **[Security] Application-wide hardening**
-    - full route inventory extracted from NestJS startup logs
-    - IDOR audit with two test accounts (each object cross-checked against req.user.sub)
-    - verified .env was never committed (git log --all -- .env)
-    -  OWASP Top 10 (2025) review as the hardening framework
-    - planned: helmet + Vite-compatible CSP, global rate limit + max body size, CORS restricted to the site origin, front+back form-validation checklist
-    - WebSocket authentication at the handshake (JWT verified, HS256 enforced)
+ - **[Security] Application-wide hardening (issue #31)**
+  - Audit-first: IDOR (two accounts), form validation (front + back), login enumeration
+    (status / message / timing) — no critical leak found
+  - Hardening: Helmet security headers, Content-Security-Policy (nginx), global rate limiting
+    (+ strict login throttle), request body-size limit, CORS restricted to the same origin
+  - Verified: secrets never committed (`git log --all -- .env`); WebSocket auth at the
+    handshake (JWT, HS256 enforced)
   - **[Auth] OAuth 2.0 "Log in with 42"**
     - manual Authorization Code flow (chosen over Passport to fully understand and debug it)
     - CSRF protection via a random `state` verified at the callback
