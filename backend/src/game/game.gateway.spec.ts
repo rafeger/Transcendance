@@ -261,7 +261,7 @@ describe('GameGateway', () => {
     });
 
     it('annule la partie si le salon se vide en cours de route', async () => {
-      await gateway.startRoom(code)<;
+      await gateway.startRoom(code);
       // le salon se vide d'un coup (les deux partent pendant le compte à rebours)
       const first = rooms.leave(1)!;
       const last = rooms.leave(2)!;
