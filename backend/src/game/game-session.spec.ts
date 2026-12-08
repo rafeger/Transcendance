@@ -61,6 +61,7 @@ function setup(
     players?: number[];
     questions?: SessionQuestion[];
     connected?: Set<number>;
+    questionDurationMs?: number;
   } = {},
 ) {
   const sent: Sent[] = [];
@@ -74,6 +75,7 @@ function setup(
     emit,
     onFinished: (r) => results.push(r),
     isConnected: connected ? (id) => connected.has(id) : undefined,
+    questionDurationMs: options.questionDurationMs,
   });
   const last = <T>(event: string): T =>
     sent.filter((s) => s.event === event).at(-1)?.payload as T;
@@ -311,6 +313,34 @@ describe('GameSession', () => {
       expect(game.last<RevealPayload>('question:reveal').ts).toBe(
         T0 + COUNTDOWN_MS,
       );
+    });
+  });
+
+  describe('temps par question (réglage du salon)', () => {
+    it('15 s par défaut', () => {
+      const game = setup();
+      startToFirstQuestion(game);
+      const q = game.last<QuestionPayload>('question:new');
+      expect(q.durationMs).toBe(QUESTION_DURATION_MS);
+      expect(q.deadline - q.ts).toBe(QUESTION_DURATION_MS);
+    });
+
+    it('applique la durée choisie : échéance, fermeture de la question et points', () => {
+      const game = setup({ questionDurationMs: 10_000 });
+      startToFirstQuestion(game);
+      const q = game.last<QuestionPayload>('question:new');
+      expect(q.durationMs).toBe(10_000);
+      expect(q.deadline - q.ts).toBe(10_000);
+
+      vi.advanceTimersByTime(5_000);
+      game.session.submitAnswer(ALICE, 0, 'b'); // juste, 5 s restantes sur 10
+      // Bob ne répond pas : la question se ferme à 10 s (+ tolérance), pas à 15 s
+      vi.advanceTimersByTime(5_000 + ANSWER_GRACE_MS - 1);
+      expect(game.count('question:reveal')).toBe(0);
+      vi.advanceTimersByTime(1);
+      const reveal = game.last<RevealPayload>('question:reveal');
+      // capitals est « easy » : 100 × (0,5 + 0,5 × 5/10) = 75
+      expect(reveal.results.find((r) => r.userId === ALICE)?.points).toBe(75);
     });
   });
 

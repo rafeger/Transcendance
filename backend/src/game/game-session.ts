@@ -73,6 +73,8 @@ export interface SessionOptions {
   onFinished?: (result: SessionResult) => void;
   /** Le joueur a-t-il au moins un onglet connecté ? (défaut : oui) */
   isConnected?: (userId: number) => boolean;
+  /** Temps pour répondre à une question (réglage du salon, défaut : 15 s). */
+  questionDurationMs?: number;
   clock?: Clock;
 }
 
@@ -155,6 +157,7 @@ export class GameSession {
   private readonly emit: SessionEmit;
   private readonly onFinished?: (result: SessionResult) => void;
   private readonly isConnected: (userId: number) => boolean;
+  private readonly questionDurationMs: number;
   private readonly clock: Clock;
 
   constructor(options: SessionOptions) {
@@ -173,6 +176,8 @@ export class GameSession {
     this.emit = options.emit;
     this.onFinished = options.onFinished;
     this.isConnected = options.isConnected ?? (() => true);
+    this.questionDurationMs =
+      options.questionDurationMs ?? QUESTION_DURATION_MS;
     this.clock = options.clock ?? systemClock;
   }
 
@@ -295,7 +300,7 @@ export class GameSession {
     this.phase = 'QUESTION';
     this.submissions = new Map();
     this.questionStartedAt = now;
-    this.deadline = now + QUESTION_DURATION_MS;
+    this.deadline = now + this.questionDurationMs;
 
     // construit champ par champ : la bonne réponse ne part jamais (§1.6)
     this.lastReveal = null;
@@ -309,11 +314,13 @@ export class GameSession {
       text: question.text,
       choices: question.choices.map((c) => ({ id: c.id, text: c.text })),
       deadline: this.deadline,
-      durationMs: QUESTION_DURATION_MS,
+      durationMs: this.questionDurationMs,
     };
     this.emit('question:new', this.lastQuestion);
     // les réponses restent acceptées jusqu'à deadline + tolérance (§1.1)
-    this.schedule(QUESTION_DURATION_MS + ANSWER_GRACE_MS, () => this.reveal());
+    this.schedule(this.questionDurationMs + ANSWER_GRACE_MS, () =>
+      this.reveal(),
+    );
   }
 
   private closeQuestionIfEveryoneAnswered(): void {
@@ -345,7 +352,11 @@ export class GameSession {
       const responseMs = sub.receivedAt - this.questionStartedAt;
       const correct = sub.choiceId === question.correctChoiceId;
       const points = correct
-        ? computePoints(question.difficulty, this.deadline - sub.receivedAt)
+        ? computePoints(
+            question.difficulty,
+            this.deadline - sub.receivedAt,
+            this.questionDurationMs,
+          )
         : 0;
       if (correct) {
         player.score += points;

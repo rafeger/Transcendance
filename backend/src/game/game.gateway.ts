@@ -132,6 +132,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       questions: prepared.questions,
       emit,
       isConnected: (id) => this.registry.isConnected(id),
+      questionDurationMs: room.settings.secondsPerQuestion * 1000,
       onFinished: (result) => this.handleFinished(code, result),
     });
     this.sessions.set(code, session);

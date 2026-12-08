@@ -16,8 +16,10 @@ export const MAX_PLAYERS = 6;
 
 export const QUESTION_COUNTS = [5, 10, 15] as const;
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
+/** Temps par question proposés à l'hôte, en secondes. */
+export const QUESTION_DURATIONS_SEC = [10, 15, 20, 30] as const;
 
-/** Durée d'une question. */
+/** Durée d'une question par défaut (réglage « temps par question »). */
 export const QUESTION_DURATION_MS = 15_000;
 /** Tolérance de latence : une réponse est acceptée jusqu'à deadline + 300 ms. */
 export const ANSWER_GRACE_MS = 300;
@@ -31,6 +33,7 @@ export const LOBBY_GRACE_MS = 5_000;
 export const GAME_GRACE_MS = 15_000;
 
 export type QuestionCount = (typeof QUESTION_COUNTS)[number];
+export type QuestionDurationSec = (typeof QUESTION_DURATIONS_SEC)[number];
 export type Difficulty = (typeof DIFFICULTIES)[number];
 export type QuestionType = 'multiple' | 'boolean';
 export type ChoiceId = 'a' | 'b' | 'c' | 'd';
@@ -48,12 +51,15 @@ export interface RoomSettings {
   /** `opentdbId` de la catégorie, ou null pour toutes les catégories. */
   category: number | null;
   difficulty: Difficulty | null;
+  /** Temps pour répondre à chaque question, en secondes. */
+  secondsPerQuestion: QuestionDurationSec;
 }
 
 export const DEFAULT_SETTINGS: Readonly<RoomSettings> = {
   questionCount: 5,
   category: null,
   difficulty: null,
+  secondsPerQuestion: 15,
 };
 
 // ---------------------------------------------------------------------------
@@ -142,7 +148,6 @@ export interface JoinRoomPayload {
 
 export interface ReadyPayload {
   ready: boolean;
-  connected: boolean;
 }
 
 export type SettingsPayload = RoomSettings;

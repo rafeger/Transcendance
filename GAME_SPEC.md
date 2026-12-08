@@ -31,7 +31,7 @@ Dans les tableaux, la colonne **Statut** indique ce qui existe déjà :
 | Nombre de questions        | 5                 | 5 / 10 / 15                                | le lancement         |
 | Catégorie                  | Mix (`null`)      | une catégorie OpenTDB (`opentdbId`) ou Mix | le lancement         |
 | Difficulté                 | Mix (`null`)      | `easy` / `medium` / `hard` ou Mix          | le lancement         |
-| Temps par question         | 15 s              | fixe                                       | —                    |
+| Temps par question         | 15 s              | 10 / 15 / 20 / 30 s                        | le lancement         |
 | Tolérance de latence       | 300 ms            | fixe                                       | —                    |
 | Temps de révélation        | 4 s               | fixe                                       | —                    |
 | Compte à rebours de départ | 3 s               | fixe                                       | —                    |
@@ -62,6 +62,8 @@ Une bonne réponse rapporte :
 ```
 points = round( base × (0.5 + 0.5 × temps_restant / temps_total) )
 ```
+
+`temps_total` est le temps par question choisi pour la partie : le barème ne dépend donc pas de ce réglage (répondre à mi-temps rapporte 75 % de `base`, que la question dure 10 s ou 30 s).
 
 | Difficulté | `base` | Réponse instantanée | Réponse à la dernière seconde |
 | ---------- | ------ | ------------------- | ----------------------------- |
@@ -183,24 +185,24 @@ if (!res.ok) showError(res.code); // ex. 'ROOM_FULL'
 
 ### 2.4 Messages client → serveur
 
-| Événement       | Payload                                   | Condition                                | Effet / réponse                                                                                                                                      | Statut     |
-| --------------- | ----------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `session:sync`  | —                                         | connecté                                 | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null, currentGame: GameSnapshot \| null }`. Envoyé par le front en réponse à `session:ready`. | fait       |
-| `room:create`   | `{ name, maxPlayers, isPublic }`          | dans aucun salon                         | Crée le salon, l'émetteur devient hôte. `{ ok, room }`                                                                                               | fait       |
-| `room:join`     | `{ roomCode }`                            | dans aucun salon (ou déjà dans celui-ci) | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                                               | fait       |
-| `room:leave`    | —                                         | —                                        | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours). `{ ok }`                                                           | fait       |
-| `room:ready`    | `{ ready: boolean }`                      | `LOBBY`                                  | Change son statut « prêt ». `{ ok }`                                                                                                                 | fait       |
-| `room:settings` | `{ questionCount, category, difficulty }` | `LOBBY`, hôte                            | Modifie les réglages, remet tout le monde « non prêt ». Vérifie les questions disponibles. `{ ok }`                                                  | fait       |
-| `room:start`    | —                                         | `LOBBY`, hôte, ≥ 2 joueurs, tous prêts   | Verrouille le salon (`PLAYING`) puis lance la partie. `{ ok }`                                                                                       | fait       |
-| `answer:submit` | `{ questionIndex, choiceId }`             | phase `QUESTION`                         | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                                        | fait       |
-| `room:rematch`  | —                                         | `FINISHED`, hôte                         | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                                        | fait       |
-| `room:kick`     | `{ userId }`                              | `LOBBY`, hôte                            | Retire un joueur (bouton « Remove » du lobby).                                                                                                       | facultatif |
+| Événement       | Payload                                                       | Condition                                | Effet / réponse                                                                                                                                      | Statut     |
+| --------------- | ------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `session:sync`  | —                                                             | connecté                                 | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null, currentGame: GameSnapshot \| null }`. Envoyé par le front en réponse à `session:ready`. | fait       |
+| `room:create`   | `{ name, maxPlayers, isPublic }`                              | dans aucun salon                         | Crée le salon, l'émetteur devient hôte. `{ ok, room }`                                                                                               | fait       |
+| `room:join`     | `{ roomCode }`                                                | dans aucun salon (ou déjà dans celui-ci) | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                                               | fait       |
+| `room:leave`    | —                                                             | —                                        | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours). `{ ok }`                                                           | fait       |
+| `room:ready`    | `{ ready: boolean }`                                          | `LOBBY`                                  | Change son statut « prêt ». `{ ok }`                                                                                                                 | fait       |
+| `room:settings` | `{ questionCount, category, difficulty, secondsPerQuestion }` | `LOBBY`, hôte                            | Modifie les réglages, remet tout le monde « non prêt ». Vérifie les questions disponibles. `{ ok }`                                                  | fait       |
+| `room:start`    | —                                                             | `LOBBY`, hôte, ≥ 2 joueurs, tous prêts   | Verrouille le salon (`PLAYING`) puis lance la partie. `{ ok }`                                                                                       | fait       |
+| `answer:submit` | `{ questionIndex, choiceId }`                                 | phase `QUESTION`                         | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                                        | fait       |
+| `room:rematch`  | —                                                             | `FINISHED`, hôte                         | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                                        | fait       |
+| `room:kick`     | `{ userId }`                                                  | `LOBBY`, hôte                            | Retire un joueur (bouton « Remove » du lobby).                                                                                                       | facultatif |
 
 Validation des payloads :
 
 - `name` : 1 à 30 caractères (espaces de début et de fin retirés) ; `maxPlayers` : entier de 2 à 6 ; `isPublic` : booléen ;
 - `roomCode` : chaîne de 1 à 10 caractères ;
-- `questionCount` ∈ {5, 10, 15} ; `category` : `opentdbId` existant (liste : `GET /api/categories`) ou `null` ; `difficulty` ∈ {`easy`, `medium`, `hard`} ou `null`.
+- `questionCount` ∈ {5, 10, 15} ; `category` : `opentdbId` existant (liste : `GET /api/categories`) ou `null` ; `difficulty` ∈ {`easy`, `medium`, `hard`} ou `null` ; `secondsPerQuestion` ∈ {10, 15, 20, 30}. Les quatre champs sont obligatoires.
 
 ### 2.5 Messages serveur → client
 
@@ -231,7 +233,12 @@ Dans `question:new`, `category` est le **nom** de la catégorie (pour l'affichag
   "state": "LOBBY",
   "hostId": 12,
   "maxPlayers": 4,
-  "settings": { "questionCount": 5, "category": null, "difficulty": null },
+  "settings": {
+    "questionCount": 5,
+    "category": null,
+    "difficulty": null,
+    "secondsPerQuestion": 15
+  },
   "players": [
     {
       "userId": 12,
@@ -317,7 +324,7 @@ A → room:create {name, maxPlayers:2, isPublic:true}   ← ack {ok, room:{code:
                                                        S → tous lobby:rooms [...]
 B → room:join {roomCode:"k7q2pm"}                      ← ack {ok, room}
                                                        S → A,B  room:state {players:[A,B]}
-A → room:settings {questionCount:10, category:null, difficulty:"medium"}   ← ack {ok}
+A → room:settings {questionCount:10, category:null, difficulty:"medium", secondsPerQuestion:20}   ← ack {ok}
                                                        S → A,B  room:state
 A → room:ready {ready:true}                            S → A,B  room:state
 B → room:ready {ready:true}                            S → A,B  room:state

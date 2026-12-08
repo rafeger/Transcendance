@@ -19,8 +19,10 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   QUESTION_COUNTS,
+  QUESTION_DURATIONS_SEC,
   type Difficulty,
   type QuestionCount,
+  type QuestionDurationSec,
   type RoomSettings,
 } from '../game/protocol.js';
 
@@ -58,7 +60,7 @@ export class ReadyDto {
 }
 
 // room:settings
-// The 3 fields are required; category / difficulty may be null (= Mix).
+// The 4 fields are required; category / difficulty may be null (= Mix).
 // ValidateIf: the checks below a field only run when it is not null, so
 // `null` passes, but a missing field (undefined) is still refused.
 export class RoomSettingsDto implements RoomSettings {
@@ -73,4 +75,7 @@ export class RoomSettingsDto implements RoomSettings {
   @ValidateIf((o: RoomSettingsDto) => o.difficulty !== null)
   @IsIn(DIFFICULTIES)
   difficulty!: Difficulty | null;
+
+  @IsIn(QUESTION_DURATIONS_SEC)
+  secondsPerQuestion!: QuestionDurationSec;
 }

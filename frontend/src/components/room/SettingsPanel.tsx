@@ -5,8 +5,10 @@ import type { CategoryAvailability } from "../../types/categories";
 import {
     DIFFICULTIES,
     QUESTION_COUNTS,
+    QUESTION_DURATIONS_SEC,
     type Difficulty,
     type QuestionCount,
+    type QuestionDurationSec,
     type RoomSettings,
 } from "../../types/game";
 
@@ -55,17 +57,19 @@ function SettingsPanel({ settings, isHost, disabled = false, onChange }: Setting
 
     if (!isHost) {
         return (
-            <dl className="grid grid-cols-1 gap-2 rounded-xl bg-indigo-950 p-4 text-sm sm:grid-cols-3">
+            <dl className="grid grid-cols-1 gap-2 rounded-xl bg-indigo-950 p-4 text-sm sm:grid-cols-2">
                 <div><dt className="text-slate-400">Category</dt><dd className="font-semibold">{categoryName}</dd></div>
                 <div><dt className="text-slate-400">Difficulty</dt>
                     <dd className="font-semibold">{settings.difficulty ? DIFFICULTY_LABELS[settings.difficulty] : "Mix"}</dd></div>
                 <div><dt className="text-slate-400">Questions</dt><dd className="font-semibold">{settings.questionCount}</dd></div>
+                <div><dt className="text-slate-400">Time per question</dt>
+                    <dd className="font-semibold">{settings.secondsPerQuestion} s</dd></div>
             </dl>
         );
     }
 
     return (
-        <div className="grid grid-cols-1 gap-4 rounded-xl bg-indigo-950 p-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 rounded-xl bg-indigo-950 p-4 sm:grid-cols-2">
             <Select label="Category" value={settings.category ?? ""} disabled={disabled}
             onChange={(e) => onChange({ ...settings, category: e.target.value === "" ? null : Number(e.target.value) })}>
                 <option value="">Mix (all categories)</option>
@@ -91,7 +95,14 @@ function SettingsPanel({ settings, isHost, disabled = false, onChange }: Setting
                 ))}
             </Select>
 
-            <p className="text-sm text-slate-400 sm:col-span-3" aria-live="polite">
+            <Select label="Time per question" value={settings.secondsPerQuestion} disabled={disabled}
+            onChange={(e) => onChange({ ...settings, secondsPerQuestion: Number(e.target.value) as QuestionDurationSec })}>
+                {QUESTION_DURATIONS_SEC.map((seconds) => (
+                    <option key={seconds} value={seconds}>{seconds} seconds</option>
+                ))}
+            </Select>
+
+            <p className="text-sm text-slate-400 sm:col-span-2" aria-live="polite">
                 {isError
                     ? "Could not load the categories."
                     : categories.length > 0 && `${available} questions available with these settings.`}

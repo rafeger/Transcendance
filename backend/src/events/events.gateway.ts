@@ -303,6 +303,7 @@ export class EventsGateway
       questionCount: dto.questionCount,
       category: dto.category,
       difficulty: dto.difficulty,
+      secondsPerQuestion: dto.secondsPerQuestion,
     });
     this.emitRoomState(room);
     return { ok: true };
