@@ -133,7 +133,7 @@ export class RoomsService {
     const room = this.findRoomOf(userId);
     if (!room || room.state !== 'LOBBY') throw new RoomError('INVALID_STATE');
 
-    const player = room.players.find((p) => p.userId === userId)!;
+    const player = room.players.find((p) => p.userId === userId);
     if (player) {
       player.ready = ready;
     }
@@ -183,7 +183,8 @@ export class RoomsService {
     // if (room.hostId !== code) throw new RoomError('NOT_HOST');
     if (
       room.players.length < MIN_PLAYERS ||
-      room.players.some((p) => !p.ready)
+      room.players.some((p) => !p.ready) ||
+      room.players.length < room.maxPlayers
     ) {
       throw new RoomError('NOT_ENOUGH_PLAYERS');
     }

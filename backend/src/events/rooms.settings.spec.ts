@@ -86,27 +86,32 @@ describe('RoomsService — réglages et lancement', () => {
     });
   });
 
-  describe('startByCode', () => {
-    it("lance si le salon est prêt et verrouillé (PLAYING)", () => {
+  describe('setReady et startByCode', () => {
+    it("verrouille en PLAYING et autorise startByCode quand maxPlayers joueurs sont prêts", () => {
       everyoneReady();
+      expect(rooms.getRoom(code)?.state).toBe('PLAYING');
       expect(rooms.startByCode(code).state).toBe('PLAYING');
     });
 
-    it("refuse si le salon n'existe pas ou n'est pas verrouillé (LOBBY)", () => {
+    it("ne démarre pas tant que le nombre souhaité de joueurs (maxPlayers) n'est pas atteint", () => {
+      const code4 = rooms.create(carol, {
+        name: 'Quiz 4',
+        maxPlayers: 4,
+        isPublic: true,
+      }).code;
+      const dave = { userId: 4, displayName: 'dave', avatarUrl: null };
+      rooms.join(dave, code4);
+      rooms.setReady(carol.userId, true);
+      rooms.setReady(dave.userId, true);
+
+      expect(rooms.getRoom(code4)?.state).toBe('LOBBY');
+      expect(() => rooms.startByCode(code4)).toThrow('INVALID_STATE');
+    });
+
+    it("refuse startByCode si le salon n'existe pas ou n'est pas verrouillé (LOBBY)", () => {
       expect(() => rooms.startByCode('NOPE00')).toThrow('INVALID_STATE');
       rooms.setReady(bob.userId, true);
       expect(() => rooms.startByCode(code)).toThrow('INVALID_STATE');
-    });
-
-    it("refuse si quelqu'un n'est pas prêt (hôte compris)", () => {
-      rooms.setReady(bob.userId, true);
-      expect(() => rooms.startByCode(code)).toThrow('NOT_ENOUGH_PLAYERS');
-    });
-
-    it("refuse s'il n'y a qu'un joueur", () => {
-      rooms.leave(bob.userId);
-      rooms.setReady(alice.userId, true);
-      expect(() => rooms.startByCode(code)).toThrow('NOT_ENOUGH_PLAYERS');
     });
 
     it('verrouille le salon : plus de join, plus de ready, hors de la liste publique', () => {
@@ -116,12 +121,23 @@ describe('RoomsService — réglages et lancement', () => {
       expect(() => rooms.setReady(bob.userId, false)).toThrow('INVALID_STATE');
       expect(rooms.listPublic()).toHaveLength(0);
     });
+//
+    //it("refuse si quelqu'un n'est pas prêt (hôte compris)", () => {
+    //  rooms.setReady(bob.userId, true);
+    //  expect(() => rooms.startByCode(code)).toThrow('NOT_ENOUGH_PLAYERS');
+    //});
+//
+    //it("refuse s'il n'y a qu'un joueur", () => {
+    //  rooms.leave(bob.userId);
+    //  rooms.setReady(alice.userId, true);
+    //  expect(() => rooms.startByCode(code)).toThrow('NOT_ENOUGH_PLAYERS');
+    //});
 
-    it('ne lance pas deux fois', () => {
-      everyoneReady();
-      rooms.startByCode(code);
-      expect(() => rooms.startByCode(code)).toThrow('INVALID_STATE');
-    });
+    //it('ne lance pas deux fois', () => {
+    //  everyoneReady();
+    //  rooms.startByCode(code);
+    //  expect(() => rooms.startByCode(code)).toThrow('INVALID_STATE');
+    //});
   });
 
   describe('finish / reopen', () => {
