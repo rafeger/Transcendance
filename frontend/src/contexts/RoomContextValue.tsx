@@ -28,14 +28,19 @@ async function request<T extends object = object>(
 }
 
 export function RoomProvider({ children }: { children: ReactNode }) {
+
   const { user } = useAuth();
+  // connection state
+  const [isConnected, setIsConnected] = useState<boolean>(socket.connected);
+  const [isSynced, setIsSynced] = useState(false);
+  // state rooms
   const [rooms, setRooms] = useState<RoomSummary[]>([]);
   const [currentRoom, setCurrentRoom] = useState<RoomState | null>(null);
   const [syncedGame, setSyncedGame] = useState<GameSnapshot | null>(null);
-  const [isSynced, setIsSynced] = useState(false);
 
-  // listen tosserver as longas open 
+  // listen to server as long as open 
   useEffect(() => {
+    // sync to server every connection
     async function sync() {
       const answer = await request<SessionSyncResult>('session:sync');
       if (answer.ok) {
@@ -45,9 +50,14 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         setIsSynced(true);
       }
     }
+    function onConnect() {
+      setIsConnected(true);
+      sync();
+    }
 
     function onDisconnect() {
       setIsSynced(false);
+      setIsConnected(false); // déclenche bandeau "Reconnection..."
     }
 
     function onRoomState(room: RoomState) {
@@ -58,23 +68,29 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       setCurrentRoom((current) => (current?.code === code ? null : current));
     }
 
-    // not nonnect: the server only accepts messages once it sent session:ready
+    // my collegue's code : not nonnect: the server only accepts messages once it sent session:ready
     socket.on('session:ready', sync);
+    socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('lobby:rooms', setRooms);
     socket.on('room:state', onRoomState);
     socket.on('room:closed', onRoomClosed);
 
-    if (socket.connected) sync();
+    if (socket.connected) {
+      //setIsConnected(true);
+      sync();
+    }
+      
 
     return () => {
       socket.off('session:ready', sync);
+      socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
       socket.off('lobby:rooms', setRooms);
       socket.off('room:state', onRoomState);
       socket.off('room:closed', onRoomClosed);
     };
-  }, []);
+  }, [user]);
 
   async function createRoom(input: CreateRoomInput) {
     const answer = await request<{ room: RoomState }>('room:create', input);
@@ -104,9 +120,9 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     return request('room:settings', settings);
   }
 
-  function startGame() {
-    return request('room:start');
-  }
+  // function startGame() {
+  //   return request('room:start');
+  // }
 
   function rematch() {
     return request('room:rematch');
@@ -123,8 +139,14 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         joinRoom,
         leaveRoom,
         setReady,
+        // removePlayer,
+        // startRoom,
+        // getRoom,
+        // currentPlayer,
+        // toggleReady,
+        isConnected,
         updateSettings,
-        startGame,
+        // startGame,
         rematch,
       }}
     >

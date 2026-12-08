@@ -1,6 +1,16 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useRoom } from '../contexts/useRoom';
 
 function Error404() {
+
+  const navigate = useNavigate();
+  const { leaveRoom } = useRoom();
+
+  const handleGoHome = () => {
+    leaveRoom?.();
+    navigate('/');
+
+  }
   return (
     <main className="flex flex-col min-h-screen bg-slate-950 text-white px-4 py-16 justify-center text-center">
       <span className="text-8xl font-extrabold tracking-tight">404</span>
@@ -11,14 +21,15 @@ function Error404() {
         Oops! The page you're looking for doesn't exist or has been moved.
       </p>
 
-      <div
-        className="mt-8 flex flex-col gap-4 sm:flex-row rounded-lg 
-            border px-1 py-1 w-34"
+      <button
+      onClick={handleGoHome}
+        className=" mt-8 mx-auto flex flex-col gap-4 sm:flex-row rounded-lg 
+            border px-4 py-2 cursor-pointer"
       >
         <Link to="/" className="">
           Return to Home
         </Link>
-      </div>
+      </button>
     </main>
   );
 }
