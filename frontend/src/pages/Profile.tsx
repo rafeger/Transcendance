@@ -26,8 +26,6 @@ function Profile() {
     
     const { user, updateUser } = useAuth();
     const [profile, setProfile] = useState<Profile>({
-        //firstName: "",
-        //lastName: "",
         username: "",
         bio: "",
     });
@@ -77,7 +75,6 @@ function Profile() {
             }
             catch (error){
                 console.error("Error during thue update of the profile: ", error);
-
             }
         };
 
@@ -203,12 +200,6 @@ function Profile() {
 
                 {isEdit ? (
                     <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
-                        {//<Input label="First Name" {... register('firstName')}
-                        //error={errors.firstName?.message} />
-
-                        //<Input label="Last Name" {... register('lastName')}
-                        //error={errors.lastName?.message} />
-                        }
 
                         <Input label="Username" {... register('username')}
                         error={errors.username?.message} />
@@ -224,9 +215,6 @@ function Profile() {
                     </form>
                 ) : (
                     <div className="mt-6 space-y-4 p-2">
-                        {//<p>First Name: {profile.firstName || "No information"}</p>
-                        //<p>Last Name: {profile.lastName || "No information"}</p>
-                }
                         <p>Username: {profile.username || "No information"}</p>
                         <p>Biography: {profile.bio || "No information"}</p>
                     </div>

@@ -83,6 +83,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       playerLeft: (userId, room, roomDeleted) =>
         this.handlePlayerLeft(userId, room, roomDeleted),
       gameSnapshot: (userId, room) => this.snapshotFor(userId, room),
+      onAllReady: (code: string) => this.startRoom(code),
     });
   }
 
@@ -91,15 +92,15 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
    * Le salon est verrouillé (PLAYING) AVANT les accès à la base : pendant la
    * préparation, personne ne peut rejoindre ni changer son statut.
    */
-  @SubscribeMessage('room:start')
-  async handleStart(@ConnectedSocket() client: Socket): Promise<Ack> {
-    const userId = userIdOf(client);
+  // @SubscribeMessage('room:start')
+  // async handleStart(@ConnectedSocket() client: Socket): Promise<Ack> {
+  async startRoom(code: string): Promise<Ack> {
+    // const userId = userIdOf(client);
     // RoomError (NOT_HOST, NOT_ENOUGH_PLAYERS…) → accusé via le filtre
-    const locked = this.rooms.start(userId);
-    const code = locked.code;
+    const locked = this.rooms.startByCode(code);
+    // const code = locked.code;
     this.events.emitRoomState(locked);
     if (locked.isPublic) this.events.emitLobbyRooms(); // il quitte la liste
-
     let prepared;
     try {
       prepared = await this.setup.prepare(locked);

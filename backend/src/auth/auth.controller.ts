@@ -13,10 +13,11 @@ import { RegisterDto, LoginDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 import { Public } from './public.decorator.js';
 import type { JwtPayload } from './jwt-auth.guard.js';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { UseGuards } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
+import { ThrottlerGuard } from '@nestjs/throttler';
+
 
 @Controller('auth')
 export class AuthController {
