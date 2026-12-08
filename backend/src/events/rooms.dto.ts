@@ -2,17 +2,22 @@
 // npx vitest run src/events/rooms.service.spec.ts ==> for this one
 // for: npm test
 
-import { Transform } from 'class-transformer';
+// @Type (settings de room:create) lit les métadonnées de type : chargé ici
+// pour que ce fichier marche seul (tests), pas seulement via main.ts
+import 'reflect-metadata';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsIn,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Max,
   MaxLength,
   Min,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 import {
   DIFFICULTIES,
@@ -25,39 +30,6 @@ import {
   type QuestionDurationSec,
   type RoomSettings,
 } from '../game/protocol.js';
-
-// room:create
-export class CreateRoomDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @IsNotEmpty({ message: 'The room name can not be empty' })
-  @MaxLength(30, { message: 'Room name too long' })
-  name!: string;
-
-  @IsInt()
-  @Min(MIN_PLAYERS)
-  @Max(MAX_PLAYERS)
-  maxPlayers!: number;
-
-  @IsBoolean()
-  isPublic!: boolean;
-}
-
-// room:join
-// check only the struct
-// remember upper the code and ROOM_NOT_FOUND if !room.
-export class JoinRoomDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(10)
-  roomCode!: string;
-}
-
-// room:ready
-export class ReadyDto {
-  @IsBoolean()
-  ready!: boolean;
-}
 
 // room:settings
 // The 4 fields are required; category / difficulty may be null (= Mix).
@@ -78,4 +50,45 @@ export class RoomSettingsDto implements RoomSettings {
 
   @IsIn(QUESTION_DURATIONS_SEC)
   secondsPerQuestion!: QuestionDurationSec;
+}
+
+// room:create
+export class CreateRoomDto {
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @IsNotEmpty({ message: 'The room name can not be empty' })
+  @MaxLength(30, { message: 'Room name too long' })
+  name!: string;
+
+  @IsInt()
+  @Min(MIN_PLAYERS)
+  @Max(MAX_PLAYERS)
+  maxPlayers!: number;
+
+  @IsBoolean()
+  isPublic!: boolean;
+
+  // facultatif : réglages choisis dans le formulaire de création, validés
+  // comme room:settings (@Type : l'objet reçu devient un RoomSettingsDto,
+  // déclaré plus haut : les décorateurs le lisent dès cette ligne)
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => RoomSettingsDto)
+  settings?: RoomSettingsDto;
+}
+
+// room:join
+// check only the struct
+// remember upper the code and ROOM_NOT_FOUND if !room.
+export class JoinRoomDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(10)
+  roomCode!: string;
+}
+
+// room:ready
+export class ReadyDto {
+  @IsBoolean()
+  ready!: boolean;
 }

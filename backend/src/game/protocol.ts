@@ -150,6 +150,8 @@ export interface CreateRoomPayload {
   name: string;
   maxPlayers: number;
   isPublic: boolean;
+  /** Réglages choisis dès la création (sinon DEFAULT_SETTINGS). */
+  settings?: RoomSettings;
 }
 
 export interface JoinRoomPayload {

@@ -98,4 +98,26 @@ describe('CreateRoomDto', () => {
       errorsOf(CreateRoomDto, { name: 'Quiz', maxPlayers: 7, isPublic: true }),
     ).toEqual(['maxPlayers']);
   });
+
+  const room = { name: 'Quiz', maxPlayers: 4, isPublic: true };
+
+  it('accepte des réglages choisis dès la création, ou aucun', () => {
+    expect(errorsOf(CreateRoomDto, { ...room, settings: MIX_5 })).toEqual([]);
+    expect(errorsOf(CreateRoomDto, room)).toEqual([]);
+  });
+
+  it('valide ces réglages comme room:settings', () => {
+    expect(
+      errorsOf(CreateRoomDto, {
+        ...room,
+        settings: { ...MIX_5, secondsPerQuestion: 12 },
+      }),
+    ).toEqual(['settings']);
+    expect(
+      errorsOf(CreateRoomDto, { ...room, settings: { ...MIX_5, extra: 1 } }),
+    ).toEqual(['settings']);
+    expect(errorsOf(CreateRoomDto, { ...room, settings: 'hard' })).toEqual([
+      'settings',
+    ]);
+  });
 });
