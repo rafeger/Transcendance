@@ -97,7 +97,8 @@ export type Ack<T extends object = object> = ({ ok: true } & T) | AckError;
 // ---------------------------------------------------------------------------
 
 export type RoomStatus = 'LOBBY' | 'PLAYING' | 'FINISHED';
-export type RoomMode = 'TOURNAMENT' | 'CASUAL';
+export const ROOM_MODES = ['CASUAL', 'TOURNAMENT'] as const;
+export type RoomMode = (typeof ROOM_MODES)[number];
 export const TOURNAMENT_MIN_PLAYERS = 3;
 
 export interface PlayerProfile {
@@ -154,14 +155,14 @@ export interface RoomSummary {
   hostName: string;
   playerCount: number;
   maxPlayers: number;
-  mode: RoomMode; 
+  mode: RoomMode;
 }
 
 export interface CreateRoomPayload {
   name: string;
   maxPlayers: number;
   isPublic: boolean;
-  mode: RoomMode;
+  mode?: RoomMode;
 }
 
 export interface JoinRoomPayload {

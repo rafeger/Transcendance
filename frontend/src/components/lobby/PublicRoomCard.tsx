@@ -13,7 +13,9 @@ export default function PublicRoomCard({ room, onJoin, disabled = false }: Props
         <div className="rounded-xl border border-gray-700 bg-gray-900 p-4">
             <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold text-white">{room.name}</h3>
-                <span className="text-sm text-green-400">Waiting</span>
+                <span className="text-sm text-green-400">
+                    {room.mode === "TOURNAMENT" ? "Tournament · Waiting" : "Waiting"}
+                </span>
             </div>
 
             <div className="mt-3 flex justify-between text-sm text-gray-400">

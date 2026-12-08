@@ -8,6 +8,7 @@ import {
   IsIn,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Max,
   MaxLength,
@@ -19,8 +20,10 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   QUESTION_COUNTS,
+  ROOM_MODES,
   type Difficulty,
   type QuestionCount,
+  type RoomMode,
   type RoomSettings,
 } from '../game/protocol.js';
 
@@ -39,6 +42,10 @@ export class CreateRoomDto {
 
   @IsBoolean()
   isPublic!: boolean;
+
+  @IsOptional()
+  @IsIn(ROOM_MODES)
+  mode?: RoomMode;
 }
 
 // room:join

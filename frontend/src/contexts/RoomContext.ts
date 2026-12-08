@@ -1,24 +1,21 @@
 import { createContext } from 'react';
 import type {
   Ack,
+  CreateRoomPayload,
   GameSnapshot,
   RoomSettings,
   RoomState,
   RoomSummary,
 } from '../types/game';
 
-// pqges from UseRoom
+// pages from UseRoom
 
 // answer to a request: the server's answer, or norep when no came
 // back (not connected, server down, payload refused by dto).
 export type RoomResult<T extends object = object> =
   Ack<T> | { ok: false; code: 'NO_RESPONSE' };
 
-export type CreateRoomInput = {
-  name: string;
-  maxPlayers: number;
-  isPublic: boolean;
-};
+export type CreateRoomInput = CreateRoomPayload;
 
 export type RoomContextType = {
   rooms: RoomSummary[];

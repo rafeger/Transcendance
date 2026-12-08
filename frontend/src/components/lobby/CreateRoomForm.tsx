@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { Button, Input, Select } from "../ui";
 import type { CreateRoomInput } from "../../contexts/RoomContext";
+import { TOURNAMENT_MIN_PLAYERS, type RoomMode } from "../../types/game";
 
 // const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 // const NAME_MAX_LENGTH = 30;
@@ -14,6 +15,8 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
     const [name, setName] = useState("");
     const [maxPlayers, setMaxPlayers] = useState(4);
     const [isPublic, setIsPublic] = useState(true);
+    const [mode, setMode] = useState<RoomMode>("CASUAL");
+    const minSeats = mode === "TOURNAMENT" ? TOURNAMENT_MIN_PLAYERS : 2;
     const [error, setError] = useState("");
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -26,7 +29,7 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
             return;
         }
         setError("");
-        onCreate({ name: roomName, maxPlayers, isPublic });
+        onCreate({ name: roomName, maxPlayers: Math.max(maxPlayers, minSeats), isPublic, mode });
     }
 
     return (
@@ -48,14 +51,21 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 </div>
 
                 <div>
+                    <Select label='Mode'
+                    value={mode}
+                    onChange={(event) => setMode(event.target.value as RoomMode)}>
+                        <option value="CASUAL">CLASSIC GAME </option>
+                        <option value="TOURNAMENT">TOURNAMENT (1v1)</option>
+                    </Select>
+                </div>
+
+                <div>
                     <Select label='Maximum players'
-                    value={maxPlayers}
+                    value={Math.max(maxPlayers, minSeats)}
                     onChange={(event) => setMaxPlayers(Number(event.target.value))}>
-                        <option value={2}>2 players</option>
-                        <option value={3}>3 players</option>
-                        <option value={4}>4 players</option>
-                        <option value={5}>5 players</option>
-                        <option value={6}>6 players</option>
+                        {[2, 3, 4, 5, 6].filter((n) => n >= minSeats).map((n) => (
+                            <option key={n} value={n}>{n} players</option>
+                        ))}
                     </Select>
                     
                 </div>

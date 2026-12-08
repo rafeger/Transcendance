@@ -33,6 +33,8 @@ function room(settings: RoomSettings, playerCount = 2): RoomState {
     state: 'PLAYING',
     hostId: 1,
     maxPlayers: 6,
+    mode: 'CASUAL',
+    tournament: null,
     settings,
     players: Array.from({ length: playerCount }, (_, i) => ({
       userId: i + 1,

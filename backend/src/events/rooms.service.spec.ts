@@ -222,6 +222,7 @@ describe('RoomsService', () => {
           hostName: 'alice',
           playerCount: 2,
           maxPlayers: 6,
+          mode: 'CASUAL',
         },
       ]);
     });
@@ -239,6 +240,49 @@ describe('RoomsService', () => {
       rooms.leave(alice.userId);
 
       expect(rooms.listPublic()[0].hostName).toBe('bob');
+    });
+  });
+
+  describe('mode', () => {
+    function tournamentRoom() {
+      return rooms.create(alice, {
+        name: 'Cup',
+        maxPlayers: 4,
+        isPublic: true,
+        mode: 'TOURNAMENT',
+      });
+    }
+
+    it('is CASUAL when the client does not send one', () => {
+      const room = newRoom();
+
+      expect(room.mode).toBe('CASUAL');
+      expect(room.tournament).toBeNull();
+    });
+
+    it('keeps TOURNAMENT and shows it in the public list', () => {
+      const room = tournamentRoom();
+
+      expect(room.mode).toBe('TOURNAMENT');
+      expect(rooms.listPublic()[0].mode).toBe('TOURNAMENT');
+    });
+
+    it('refuses to start a tournament with only 2 players', () => {
+      const room = tournamentRoom();
+      rooms.join(bob, room.code);
+      rooms.setReady(alice.userId, true);
+      rooms.setReady(bob.userId, true);
+
+      expect(() => rooms.start(alice.userId)).toThrow('NOT_ENOUGH_PLAYERS');
+    });
+
+    it('starts a tournament with 3 ready players', () => {
+      const room = tournamentRoom();
+      rooms.join(bob, room.code);
+      rooms.join(carol, room.code);
+      for (const p of [alice, bob, carol]) rooms.setReady(p.userId, true);
+
+      expect(rooms.start(alice.userId).state).toBe('PLAYING');
     });
   });
 

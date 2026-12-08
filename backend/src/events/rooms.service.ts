@@ -3,6 +3,7 @@ import { randomInt } from 'node:crypto';
 import {
   DEFAULT_SETTINGS,
   MIN_PLAYERS,
+  TOURNAMENT_MIN_PLAYERS,
   type CreateRoomPayload,
   type ErrorCode,
   type PlayerProfile,
@@ -73,6 +74,8 @@ export class RoomsService {
       settings: { ...DEFAULT_SETTINGS },
       // the creator is connected (they just sent room:create)
       players: [{ ...profile, ready: false, connected: true }],
+      mode: input.mode ?? 'CASUAL',
+      tournament: null, // build when host enters but need to check with lea with start:room
     };
     this.rooms.set(room.code, room);
     this.roomOfUser.set(profile.userId, room.code);
@@ -164,15 +167,14 @@ export class RoomsService {
     return room;
   }
 
-  // room:start - host only, at least MIN_PLAYERS, everyone ready.
-  // The room is locked at once (PLAYING): nobody can join or change
-  // their ready state while the game is being prepared.
   start(userId: number): RoomState {
     const room = this.findRoomOf(userId);
     if (!room || room.state !== 'LOBBY') throw new RoomError('INVALID_STATE');
     if (room.hostId !== userId) throw new RoomError('NOT_HOST');
+    const minPlayers =
+      room.mode === 'TOURNAMENT' ? TOURNAMENT_MIN_PLAYERS : MIN_PLAYERS;
     if (
-      room.players.length < MIN_PLAYERS ||
+      room.players.length < minPlayers ||
       room.players.some((p) => !p.ready)
     ) {
       throw new RoomError('NOT_ENOUGH_PLAYERS');
@@ -244,6 +246,7 @@ export class RoomsService {
           .displayName,
         playerCount: room.players.length,
         maxPlayers: room.maxPlayers,
+        mode: room.mode,
       }));
   }
 
@@ -269,6 +272,14 @@ export class RoomsService {
       ...room,
       settings: { ...room.settings },
       players: room.players.map((p) => ({ ...p })),
+      tournament: room.tournament && {
+        ...room.tournament,
+        matches: room.tournament.matches.map((m) => ({
+          ...m,
+          playerIds: [...m.playerIds],
+        })),
+        scores: room.tournament.scores.map((s) => ({ ...s })),
+      },
     };
   }
 }
