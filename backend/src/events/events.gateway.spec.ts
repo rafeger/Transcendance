@@ -229,7 +229,7 @@ describe('EventsGateway (rooms)', () => {
     it('tells the room the new ready status', async () => {
       const { alice, code } = await aliceRoom();
 
-      gateway.handleReady({ ready: true }, alice as unknown as Socket);
+      await gateway.handleReady({ ready: true }, alice as unknown as Socket);
 
       expect(
         lastSent(`room:${code}`, 'room:state')!.data.players[0].ready,

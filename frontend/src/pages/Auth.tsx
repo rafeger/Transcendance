@@ -27,25 +27,6 @@ function Auth() {
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
     
-  // const [username, setUsername] = useState('');
-  // const [password, setPassword] = useState('');
-  // const [email, setEmail] = useState('');
-     
-  // async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-  //     event.preventDefault();
-      
-  //     if (isRegister && username.trim() === '') {
-  //         alert('You must enter a username.');
-  //         return ;
-  //     }
-  //     if (email.trim() === '' || password === '') {
-  //         alert('You must fill in all the fields.')
-  //         return;
-  //     }
-  //     if (password.length < 8) {
-  //         alert('Your password must contain at least 8 characters.');
-  //         return ;
-  //     }
             
   const currentSchema = isRegister ? registerSchema : loginSchema;
 
@@ -134,7 +115,6 @@ function Auth() {
       </Button>
       <Button
         type="button" variant='ghost'
-        /*onClick={() => setRegister(true)}*/
         onClick={() => toggleMode(true)}
         className={`rounded-md px-4 py-2 font-medium transition ${
           isRegister
@@ -171,8 +151,6 @@ function Auth() {
         <Input { ... register('username')}
           label='Username'
           type="text"
-          // value={username}
-          // onChange={(event) => setUsername(event.target.value)}
           placeholder="Your username"
         />
         {errors.username && (
@@ -187,8 +165,6 @@ function Auth() {
         label='Email'
         id="email"
         type="text"
-        // value={email}
-        // onChange={(event) => setEmail(event.target.value)}
         placeholder="Your email"
         />
         {errors.email && (
@@ -202,8 +178,7 @@ function Auth() {
         label='Password'
         id="password"
         type={showPassword ? 'text' : 'password'}
-        // value={password}
-        // onChange={(event) => setPassword(event.target.value)}
+   
         placeholder="Your password" 
         />
         <Button

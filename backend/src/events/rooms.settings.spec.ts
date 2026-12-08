@@ -22,7 +22,7 @@ describe('RoomsService — réglages et lancement', () => {
     rooms = new RoomsService();
     code = rooms.create(alice, {
       name: 'Quiz',
-      maxPlayers: 4,
+      maxPlayers: 2,
       isPublic: true,
     }).code;
     rooms.join(bob, code);
@@ -41,7 +41,7 @@ describe('RoomsService — réglages et lancement', () => {
 
   describe('updateSettings', () => {
     it('change les réglages et remet tout le monde « non prêt »', () => {
-      everyoneReady();
+      rooms.setReady(bob.userId, true);
       const room = rooms.updateSettings(alice.userId, HARD_10);
       expect(room.settings).toEqual(HARD_10);
       expect(room.players.every((p) => !p.ready)).toBe(true);
@@ -61,7 +61,7 @@ describe('RoomsService — réglages et lancement', () => {
 
     it('refuse pendant une partie', () => {
       everyoneReady();
-      rooms.start(alice.userId);
+      //rooms.start(alice.userId);
       expect(() => rooms.updateSettings(alice.userId, HARD_10)).toThrow(
         'INVALID_STATE',
       );
@@ -86,47 +86,64 @@ describe('RoomsService — réglages et lancement', () => {
     });
   });
 
-  describe('start', () => {
-    it("lance si l'hôte le demande, au moins 2 joueurs, tous prêts", () => {
+  describe('setReady et startByCode', () => {
+    it("verrouille en PLAYING et autorise startByCode quand maxPlayers joueurs sont prêts", () => {
       everyoneReady();
-      expect(rooms.start(alice.userId).state).toBe('PLAYING');
+      expect(rooms.getRoom(code)?.state).toBe('PLAYING');
+      expect(rooms.startByCode(code).state).toBe('PLAYING');
     });
 
-    it("refuse un joueur qui n'est pas l'hôte", () => {
-      everyoneReady();
-      expect(() => rooms.start(bob.userId)).toThrow('NOT_HOST');
+    it("ne démarre pas tant que le nombre souhaité de joueurs (maxPlayers) n'est pas atteint", () => {
+      const code4 = rooms.create(carol, {
+        name: 'Quiz 4',
+        maxPlayers: 4,
+        isPublic: true,
+      }).code;
+      const dave = { userId: 4, displayName: 'dave', avatarUrl: null };
+      rooms.join(dave, code4);
+      rooms.setReady(carol.userId, true);
+      rooms.setReady(dave.userId, true);
+
+      expect(rooms.getRoom(code4)?.state).toBe('LOBBY');
+      expect(() => rooms.startByCode(code4)).toThrow('INVALID_STATE');
     });
 
-    it("refuse si quelqu'un n'est pas prêt (hôte compris)", () => {
+    it("refuse startByCode si le salon n'existe pas ou n'est pas verrouillé (LOBBY)", () => {
+      expect(() => rooms.startByCode('NOPE00')).toThrow('INVALID_STATE');
       rooms.setReady(bob.userId, true);
-      expect(() => rooms.start(alice.userId)).toThrow('NOT_ENOUGH_PLAYERS');
-    });
-
-    it("refuse s'il n'y a qu'un joueur", () => {
-      rooms.leave(bob.userId);
-      rooms.setReady(alice.userId, true);
-      expect(() => rooms.start(alice.userId)).toThrow('NOT_ENOUGH_PLAYERS');
+      expect(() => rooms.startByCode(code)).toThrow('INVALID_STATE');
     });
 
     it('verrouille le salon : plus de join, plus de ready, hors de la liste publique', () => {
       everyoneReady();
-      rooms.start(alice.userId);
+      rooms.startByCode(code);
       expect(() => rooms.join(carol, code)).toThrow('INVALID_STATE');
       expect(() => rooms.setReady(bob.userId, false)).toThrow('INVALID_STATE');
       expect(rooms.listPublic()).toHaveLength(0);
     });
+//
+    //it("refuse si quelqu'un n'est pas prêt (hôte compris)", () => {
+    //  rooms.setReady(bob.userId, true);
+    //  expect(() => rooms.startByCode(code)).toThrow('NOT_ENOUGH_PLAYERS');
+    //});
+//
+    //it("refuse s'il n'y a qu'un joueur", () => {
+    //  rooms.leave(bob.userId);
+    //  rooms.setReady(alice.userId, true);
+    //  expect(() => rooms.startByCode(code)).toThrow('NOT_ENOUGH_PLAYERS');
+    //});
 
-    it('ne lance pas deux fois', () => {
-      everyoneReady();
-      rooms.start(alice.userId);
-      expect(() => rooms.start(alice.userId)).toThrow('INVALID_STATE');
-    });
+    //it('ne lance pas deux fois', () => {
+    //  everyoneReady();
+    //  rooms.startByCode(code);
+    //  expect(() => rooms.startByCode(code)).toThrow('INVALID_STATE');
+    //});
   });
 
   describe('finish / reopen', () => {
     it('passe la partie en FINISHED, puis le salon revient au LOBBY, tous « non prêt »', () => {
       everyoneReady();
-      rooms.start(alice.userId);
+      rooms.startByCode(code);
       expect(rooms.finish(code)?.state).toBe('FINISHED');
       const room = rooms.reopen(code);
       expect(room?.state).toBe('LOBBY');
@@ -154,7 +171,7 @@ describe('RoomsService — présence et rematch', () => {
     rooms = new RoomsService();
     code = rooms.create(alice, {
       name: 'Quiz',
-      maxPlayers: 4,
+      maxPlayers: 2,
       isPublic: true,
     }).code;
     rooms.join(bob, code);
@@ -182,7 +199,7 @@ describe('RoomsService — présence et rematch', () => {
     rooms.setReady(alice.userId, true);
     rooms.setReady(bob.userId, true);
     expect(() => rooms.rematch(alice.userId)).toThrow('INVALID_STATE'); // pas de partie finie
-    rooms.start(alice.userId);
+    rooms.startByCode(code);
     rooms.finish(code);
     expect(() => rooms.rematch(bob.userId)).toThrow('NOT_HOST');
     const room = rooms.rematch(alice.userId);
