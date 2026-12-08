@@ -1,12 +1,14 @@
 import type { MatchHistory } from "../../types/history";
 import { useState } from "react";
 import { Button, Card } from "../ui";
+import { useTranslation } from "react-i18next";
 
 type Props = {
     matches: MatchHistory[];
 };
 
 function History({ matches }: Props) {
+    const { t } = useTranslation();
     const [currentPage, setCurrentPage] = useState(1);
     const matchesPerPage = 5;
     const totalPages = Math.ceil(matches.length / matchesPerPage);
@@ -15,10 +17,10 @@ function History({ matches }: Props) {
 
     return (
         <section className="mt-10">
-            <h2 className="mb-6 text-2xl font-bold">Match history</h2>
+            <h2 className="mb-6 text-2xl font-bold">{t('profile.history.title')}</h2>
 
             {matches.length === 0 ? (
-                <p className="text-center text-slate-400">No match played yet.</p>
+                <p className="text-center text-slate-400">{t('profile.history.no_match')}</p>
             ) : (
             <>
                 <div className="space-y-4">{currentMatches.map((match) => 
@@ -26,12 +28,12 @@ function History({ matches }: Props) {
                         <div className="flex justify-between">
                             <div>
                                 <p>{new Date(match.date).toLocaleDateString("fr-FR")}</p>
-                                <p>Opponents: {match.opponents.join(", ")}</p>
+                                <p>{t('profile.history.opponents')}: {match.opponents.join(", ")}</p>
                             </div>
 
                             <div>
                                 <p>Score: {match.score} - {match.opponentScore}</p>
-                                <p>Rank: #{match.rank}</p>
+                                <p>{t('profile.history.rank')}: #{match.rank}</p>
                             </div>
                         </div>
                     </Card>
@@ -41,7 +43,7 @@ function History({ matches }: Props) {
                 <div className="mt-6 flex items-center justify-center gap-4">
                     <Button type="button" variant="secondary"
                     disabled={currentPage === 1}
-                    onClick={() => setCurrentPage(currentPage - 1)}>Previous</Button>
+                    onClick={() => setCurrentPage(currentPage - 1)}>{t('profile.history.previous')}</Button>
 
                     {Array.from({ length: totalPages }, (_, index) => {
                         const page = index + 1;
@@ -55,7 +57,7 @@ function History({ matches }: Props) {
 
                     <Button type="button" variant="secondary"
                     disabled={currentPage === totalPages}
-                    onClick={() => setCurrentPage(currentPage + 1)}>Next</Button>
+                    onClick={() => setCurrentPage(currentPage + 1)}>{t('profile.history.next')}</Button>
                 </div>
             </>
         )}

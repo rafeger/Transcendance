@@ -1,6 +1,7 @@
 import { CartesianGrid, Line, XAxis, YAxis,
     ResponsiveContainer, LineChart, Tooltip } from 'recharts';
 import type { MatchHistory } from '../../types/history';
+import { t } from 'i18next';
 
 type Props = {
     histories: MatchHistory[];
@@ -15,12 +16,12 @@ function ScoreChart({ histories }: Props) {
     }));
 
     if (histories.length === 0) {
-        return <p>No match data available</p>;
+        return <p>{t('profile.score_chart.no_data')}</p>;
     }
 
     return (
         <div className='mt-6 rounded-xl border border-muted bg-surface p-4'>
-            <h2 className='mb-4 text-xl font-bold'>Score evolution</h2>
+            <h2 className='mb-4 text-xl font-bold'>{t('profile.score_chart.title')}</h2>
 
             <div className='h-72 w-full'>
                 <ResponsiveContainer width="100%" height="100%">

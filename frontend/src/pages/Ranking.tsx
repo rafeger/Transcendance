@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, Button } from "../components/ui";
 import { useAuth } from "../contexts/useAuth";
 import { useTheme } from "../contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 
 type Player = {
     username: string;
@@ -30,6 +31,7 @@ const listPlayers: Player[] = [
 function Ranking() {
     const { user } = useAuth();
     const { isDark } = useTheme();
+    const { t } = useTranslation();
 
     const [currentPage, setCurrentPage] = useState(1);
     const playersPerPage = 8;
@@ -51,9 +53,9 @@ function Ranking() {
     "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
     "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
             <div className="mx-auto max-w-5xl">
-                <h1 className="mb-8 text-3xl font-bold">LeaderBoard</h1>
+                <h1 className="mb-8 text-3xl font-bold">{t('ranking.leaderboard')}</h1>
                 <Card padding="md" className="mb-8 bg-surface">
-                    <h2 className="mb-3 text-xl font-semibold">Your ranking</h2>
+                    <h2 className="mb-3 text-xl font-semibold">{t('ranking.ranking_text')}</h2>
 
                     {currentPlayer ? (
                         <div className="flex items-center justify-between">
@@ -62,7 +64,7 @@ function Ranking() {
                                     {currentPlayer.username}
                                 </p>
                                 <p className="text-sm text-muted">
-                                    {currentPlayer.points} pts
+                                    {currentPlayer.points} {t('ranking.pts')}
                                 </p>
                             </div>
 
@@ -71,12 +73,12 @@ function Ranking() {
                             </p>
                         </div>
                     ) : (
-                        <p>Ranking unavailable</p>
+                        <p>{t('ranking.unavailable')}</p>
                     )}
                 </Card>
 
                 <Card padding="md" className='bg-surface'>
-                    <h2 className="mb-6 text-xl font-semibold">Global ranking</h2>
+                    <h2 className="mb-6 text-xl font-semibold">{t('ranking.global')}</h2>
                     <div className="space-y-3">
                         {currentPlayers.map((player) => (
                         <div key={player.username} className={`flex items-center
@@ -93,7 +95,7 @@ function Ranking() {
                                 </span>
                             </div>
 
-                            <span className="font-semibold">{player.points} pts</span>
+                            <span className="font-semibold">{player.points} {t('ranking.pts')}</span>
                         </div>
                         ))}
                     </div>
@@ -101,7 +103,7 @@ function Ranking() {
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
                         <Button type="button" variant="secondary"
                         disabled={currentPage === 1}
-                        onClick={() => setCurrentPage((page) => page - 1)}>Previous</Button>
+                        onClick={() => setCurrentPage((page) => page - 1)}>{t('ranking.previous')}</Button>
 
                         {Array.from({ length: totalPages }, (_, index) => index + 1)
                         .map((page) => (
@@ -112,7 +114,7 @@ function Ranking() {
 
                         <Button type="button" variant="secondary"
                         disabled={currentPage === totalPages}
-                        onClick={() => setCurrentPage((page) => page + 1)}>Next</Button>
+                        onClick={() => setCurrentPage((page) => page + 1)}>{t('ranking.next')}</Button>
                     </div>
                 </Card>
             </div>

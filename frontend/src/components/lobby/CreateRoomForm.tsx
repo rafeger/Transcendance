@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { Button, Input, Select } from "../ui";
 import type { CreateRoomInput } from "../../contexts/RoomContext";
+import { useTranslation } from "react-i18next";
 
 // const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 // const NAME_MAX_LENGTH = 30;
@@ -11,6 +12,7 @@ type CreateRoomProps = {
 };
 
 function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
+    const { t } = useTranslation();
     const [name, setName] = useState("");
     const [maxPlayers, setMaxPlayers] = useState(4);
     const [isPublic, setIsPublic] = useState(true);
@@ -31,15 +33,15 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
 
     return (
         <section>
-            <h2 className="text-2xl font-bold">Create a Room</h2>
+            <h2 className="text-2xl font-bold">{t('create_room.title_create')}</h2>
             <p className="mt-2 text-sm">
-                Create a room and invite your friends to play
+                {t('create_room.text_create')}
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4 mt-6">
                 <div>
-                    <Input label="Room name" id="roomName" type="text" value={name}
-                    placeholder="Enter a room name"
+                    <Input label={t('create_room.label_name')} id="roomName" type="text" value={name}
+                    placeholder={t('create_room.placeholder_name')}
                     onChange={(e) => setName(e.target.value)} />
 
                     {error && (
@@ -48,14 +50,14 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 </div>
 
                 <div>
-                    <Select label='Maximum players'
+                    <Select label={t('create_room.label_max_players')}
                     value={maxPlayers}
                     onChange={(event) => setMaxPlayers(Number(event.target.value))}>
-                        <option value={2}>2 players</option>
-                        <option value={3}>3 players</option>
-                        <option value={4}>4 players</option>
-                        <option value={5}>5 players</option>
-                        <option value={6}>6 players</option>
+                        {[2, 3, 4, 5, 6].map((count) => (
+                            <option key={count} value={count}>
+                                {t('create_room.players', { count })}
+                            </option>
+                        ))}
                     </Select>
                     
                 </div>
@@ -66,11 +68,10 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" checked={isPublic}
                     onChange={(e) => setIsPublic(e.target.checked)} />
-                    Public room (listed in the lobby). Otherwise, only people
-                    with the code can join.
+                    {t('create_room.checkbox')}
                 </label>
 
-                <Button type="submit" loading={submitting}>Create room</Button>
+                <Button type="submit" loading={submitting}>{t('create_room.title_create')}</Button>
             </form>
         </section>
     );

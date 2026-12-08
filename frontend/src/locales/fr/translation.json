@@ -1,0 +1,106 @@
+{
+    "home": {
+        "challenge_begins": "Le défi commence ici",
+        "test_knowledges": "Testez vos connaissances.",
+        "begin": "Commencer à jouer",
+        "title_knowledges": "Connaissances",
+        "text_knowledges": "Découvrez de nouveaux sujets",
+        "title_scores": "Scores",
+        "text_scores": "Obtenez des résultats et observez vos progrès !",
+        "title_challenges": "Défis",
+        "text_challenges": "Mettez vos connaissances à l'épreuve"
+    },
+    "quiz": {
+        "text_join": "Rejoignez vos amis et préparez-vous à jouer !"
+    },
+    "create_room": {
+        "title_create": "Créer un salon",
+        "text_create": "Créez un salon et invitez vos amis à jouer",
+        "label_name": "Nom du salon",
+        "placeholder_name": "Entrer un nom de salon",
+        "label_max_players": "Nombre maximal de joueurs",
+        "players": "{{count}} joueurs",
+        "checkbox": "Salon public (indiqué dans le lobby). Sinon, seules les personnes disposant du code peuvent rejoindre."
+    },
+    "join_room": {
+        "title": "Rejoindre un salon",
+        "text": "Saisissez le code du quiz pour rejoindre vos amis",
+        "text_notif": "Vous êtes dans le salon",
+        "button": "Retour dans le salon",
+        "waiting": "En attente",
+        "host": "Hôte",
+        "players": "joueurs",
+        "room_full": "Salon complet",
+        "join_room": "Rejoindre le salon",
+        "placeholder": "Entrer le code du quiz",
+        "public": "Salons publics",
+        "available": "salon(s) disponible(s)",
+        "no_public": "Aucun salon public pour le moment. Créez-en un !"
+    },
+    "profile": {
+        "add_friend": "Ajouter un ami",
+        "placeholder_friend": "Entrer un nom d'utilisateur...",
+        "send": "Envoyer",
+        "modify": "Modifier le profil",
+        "label_username": "Nom d'utilisateur",
+        "bio": "Biographie",
+        "label_bio": "Biographie (facultative)",
+        "submit": "Soumettre",
+        "cancel": "Annuler",
+        "no_info": "Aucune information",
+        "stats": "Statistiques",
+
+        "progress_bar": {
+            "level": "Niveau",
+            "until": "XP jusqu'au prochain niveau"
+        },
+
+        "stats_cards": {
+            "games_played": "Parties jouées",
+            "games_won": "Parties gagnées",
+            "win_rate": "Ratio de victoires"
+        },
+
+        "score_chart": {
+            "no_data": "Aucune donnée de match disponible",
+            "title": "Evolution du score"
+        },
+
+        "category_chart": {
+            "title": "Nombre de parties jouées classé par catégorie"
+        },
+
+        "history": {
+            "title": "Historique de parties",
+            "no_match": "Aucune partie jouée pour l'instant.",
+            "opponents": "Adversaires",
+            "rank": "Rang",
+            "previous": "Précédent",
+            "next": "Suivant"
+        }
+    },
+    "ranking": {
+        "leaderboard": "Classement",
+        "ranking_text": "Votre classement",
+        "pts": "points",
+        "unavailable": "Classement indisponible",
+        "global": "Classement global",
+        "previous": "Précédent",
+        "next": "Suivant"
+    },
+    "auth": {
+        "sign_in_title": "Bienvenue!",
+        "sign_up_title": "Créer un compte",
+        "button_sign_in": "Se connecter",
+        "button_sign_up": "S'inscrire",
+        "login42": "Se connecter avec 42",
+        "username": "Nom d'utilisateur",
+        "email": "Adresse email",
+        "password": "Mot de passe",
+        "login": "Se connecter",
+        "register": "S'inscrire",
+        "placeholder_name": "Votre nom d'utilisateur",
+        "placeholder_email": "Votre adresse email",
+        "placeholder_password": "Votre mot de passe"
+    }
+}

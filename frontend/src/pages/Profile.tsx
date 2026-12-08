@@ -13,6 +13,7 @@ import ScoreChart from "../components/profile/ScoreChart";
 import CategoryChart from "../components/profile/CategoryChart";
 import { CategoryStats } from "../data/categoryStats";
 import ProgressBar from "../components/profile/ProgressBar";
+import { useTranslation } from "react-i18next";
 
 type Profile = {
     username:   string; 
@@ -20,6 +21,8 @@ type Profile = {
 };
 
 function Profile() {
+    const { t } = useTranslation();
+
     const level = 5;
     const currentXP = 400;
     const requiredXP = 500;
@@ -176,18 +179,18 @@ function Profile() {
 
             <div className="mt-4">
                 <Button type="button" variant="primary" size="md" 
-                onClick={() => setAddFriend(!addFriend)}>Add a friend</Button>
+                onClick={() => setAddFriend(!addFriend)}>{t('profile.add_friend')}</Button>
 
                 {addFriend && (
                     <form onSubmit={handleFriend} 
                     className="mt-4 flex gap-2">
                         <input type="text" value={friendUsername}
                         onChange={(e) => setFriendUsername(e.target.value)}
-                        placeholder="Enter an username..."
+                        placeholder={t('profile.placeholder_friend')}
                         className="min-w-0 rounded-lg border border-white/20
                         bg-slate-800 p-2" />
 
-                        <Button type="submit" variant="primary" size="md">Send</Button>
+                        <Button type="submit" variant="primary" size="md">{t('profile.send')}</Button>
                     </form>
                 )}
             </div>
@@ -197,7 +200,7 @@ function Profile() {
                     <h2 className="text-2xl font-bold">Informations</h2>
                     {!isEdit && (
                         <Button type="button" onClick={handleEdit}
-                        variant="primary" size="md">Modify Profile</Button>
+                        variant="primary" size="md">{t('profile.modify')}</Button>
                     )}
                 </div>
 
@@ -210,38 +213,38 @@ function Profile() {
                         //error={errors.lastName?.message} />
                         }
 
-                        <Input label="Username" {... register('username')}
+                        <Input label={t('profile.label_username')} {... register('username')}
                         error={errors.username?.message} />
 
-                        <Input label="Biography (optional)" {... register('bio')}
+                        <Input label={t('profile.label_bio')} {... register('bio')}
                         error={errors.bio?.message} />
 
                         <Button type="submit" variant="secondary"
-                        size="md" className="mr-2">Submit</Button>
+                        size="md" className="mr-2">{t('profile.submit')}</Button>
 
                         <Button type="button" onClick={handleCancel}
-                        variant="danger" size="md">Cancel</Button>
+                        variant="danger" size="md">{t('profile.cancel')}</Button>
                     </form>
                 ) : (
                     <div className="mt-6 space-y-4 p-2">
                         {//<p>First Name: {profile.firstName || "No information"}</p>
                         //<p>Last Name: {profile.lastName || "No information"}</p>
                 }
-                        <p>Username: {profile.username || "No information"}</p>
-                        <p>Biography: {profile.bio || "No information"}</p>
+                        <p>{t('profile.label_username')}: {profile.username || t('profile.no_info')}</p>
+                        <p>{t('profile.bio')}: {profile.bio || t('profile.no_info')}</p>
                     </div>
                 )}
             </section>
 
             <section className="mt-10">
                 <div className="flex items-center justify-between border-b border-white/20 pb-2">
-                    <h2 className="text-2xl font-bold">Stats</h2>
+                    <h2 className="text-2xl font-bold">{t('profile.stats')}</h2>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-4 mt-4">
-                    <StatCard title="Games played" value={gamesPlayed} />
-                    <StatCard title="Games won" value={gamesWon} />
-                    <StatCard title="Win rate" value={`${winRate}%`} />
+                    <StatCard title={t('profile.stats_cards.games_played')} value={gamesPlayed} />
+                    <StatCard title={t('profile.stats_cards.games_won')} value={gamesWon} />
+                    <StatCard title={t('profile.stats_cards.win_rate')} value={`${winRate}%`} />
                 </div>
             </section>
 

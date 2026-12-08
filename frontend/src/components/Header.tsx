@@ -3,6 +3,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useState } from "react";
 import { IoSettingsSharp } from "react-icons/io5";
 import { Button } from './ui';
+import LanguageSelector from './language/LanguageSelect';
 
 function Header() {
   const { isDark, toggleTheme } = useTheme();
@@ -42,6 +43,11 @@ function Header() {
               >
                 {isDark ? "Light" : "Dark"}
               </Button>
+            </div>
+
+            <div className='mt-4 flex items-center justify-between gap-4'>
+              <span>Language</span>
+              <LanguageSelector />
             </div>
           </section>
         )}
