@@ -36,6 +36,10 @@ class EnvVar {
 
   @IsString()
   @MinLength(32)
+  TWOFA_ENC_KEY!: string
+
+  @IsString()
+  @MinLength(32)
   OAUTH_CLIENT_SECRET!: string;
 
   @IsString()
