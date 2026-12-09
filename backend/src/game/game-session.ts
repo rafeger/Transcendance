@@ -62,6 +62,15 @@ export type SessionEmit = <E extends SessionEvent>(
   payload: Parameters<ServerToClientEvents[E]>[0],
 ) => void;
 
+/** Statistiques d'un joueur sur la partie (enregistrées, pas envoyées). */
+export interface PlayerStats {
+  userId: number;
+  /** Réponses données, justes ou fausses. */
+  answeredCount: number;
+  /** Temps moyen de ces réponses (ms, secondes gelées exclues) ; null si aucune. */
+  avgResponseMs: number | null;
+}
+
 /** Résultat final, transmis à `onFinished` (pour l'enregistrement en base). */
 export interface SessionResult {
   gameId: number;
@@ -69,6 +78,7 @@ export interface SessionResult {
   winnerId: number | null;
   /** true si la partie s'est arrêtée avant la dernière question (forfaits). */
   endedEarly: boolean;
+  stats: PlayerStats[];
 }
 
 export interface SessionOptions {
@@ -94,6 +104,9 @@ interface PlayerState {
   correctCount: number;
   /** Somme des temps de réponse des bonnes réponses (départage). */
   totalCorrectMs: number;
+  /** Réponses données (justes ou fausses) et somme de leurs temps. */
+  answeredCount: number;
+  totalAnswerMs: number;
   forfeit: boolean;
   /** Un pouvoir en réserve (au plus un). */
   powerAvailable: boolean;
@@ -202,6 +215,8 @@ export class GameSession {
       score: 0,
       correctCount: 0,
       totalCorrectMs: 0,
+      answeredCount: 0,
+      totalAnswerMs: 0,
       forfeit: false,
       powerAvailable: false,
       correctStreak: 0,
@@ -465,6 +480,8 @@ export class GameSession {
       const remaining = this.remainingAt(player.userId, sub.receivedAt);
       // = reçu - début de la question, moins le temps gelé
       const responseMs = this.questionDurationMs - remaining;
+      player.answeredCount += 1;
+      player.totalAnswerMs += responseMs;
       const correct = sub.choiceId === question.correctChoiceId;
       const points = correct
         ? computePoints(question.difficulty, remaining, this.questionDurationMs)
@@ -521,7 +538,20 @@ export class GameSession {
       gameId: this.gameId,
     };
     this.emit('game:over', this.lastOver);
-    this.onFinished?.({ gameId: this.gameId, ranking, winnerId, endedEarly });
+    this.onFinished?.({
+      gameId: this.gameId,
+      ranking,
+      winnerId,
+      endedEarly,
+      stats: this.players.map((p) => ({
+        userId: p.userId,
+        answeredCount: p.answeredCount,
+        avgResponseMs:
+          p.answeredCount > 0
+            ? Math.round(p.totalAnswerMs / p.answeredCount)
+            : null,
+      })),
+    });
   }
 
   /** Mon échéance : celle de la question, repoussée par un gel. */

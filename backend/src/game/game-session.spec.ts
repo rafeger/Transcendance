@@ -466,6 +466,39 @@ describe('GameSession', () => {
     });
   });
 
+  describe('statistiques enregistrées (#27)', () => {
+    it('réponses données et temps moyen par joueur, justes ou fausses', () => {
+      const game = setup(); // capitals puis trueFalse
+      startToFirstQuestion(game);
+      vi.advanceTimersByTime(3_000);
+      game.session.submitAnswer(ALICE, 0, 'b'); // juste, 3 s
+      vi.advanceTimersByTime(1_000);
+      game.session.submitAnswer(BOB, 0, 'a'); // faux, 4 s
+      vi.advanceTimersByTime(REVEAL_DURATION_MS + 1_000);
+      game.session.submitAnswer(ALICE, 1, 'b'); // faux, 1 s ; bob ne répond pas
+      vi.advanceTimersByTime(QUESTION_DURATION_MS + REVEAL_DURATION_MS);
+
+      expect(game.results[0].stats).toEqual([
+        { userId: ALICE, answeredCount: 2, avgResponseMs: 2_000 },
+        { userId: BOB, answeredCount: 1, avgResponseMs: 4_000 },
+      ]);
+    });
+
+    it('aucune réponse : temps moyen null', () => {
+      const game = setup({ questions: [capitals] });
+      startToFirstQuestion(game);
+      game.session.submitAnswer(ALICE, 0, 'b');
+      vi.advanceTimersByTime(
+        QUESTION_DURATION_MS + ANSWER_GRACE_MS + REVEAL_DURATION_MS,
+      );
+      expect(game.results[0].stats[1]).toEqual({
+        userId: BOB,
+        answeredCount: 0,
+        avgResponseMs: null,
+      });
+    });
+  });
+
   describe('joueurs déconnectés et forfaits', () => {
     it("n'attend pas un joueur déconnecté pour fermer la question", () => {
       const connected = new Set([ALICE, BOB]);
