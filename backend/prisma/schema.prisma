@@ -65,7 +65,7 @@ model User {
   createdAt   DateTime  @default(now())
   passHash    String?
   twoFactorEnabled  Boolean @default(false)
-  twoFactorSecret   String? iv:tag:cipher
+  twoFactorSecret   String? //(AES-256-GCM) , format iv:tag:cipher
   avatarUrl   String?
   games       GamePlayer[]
   sentRequests      Friendship[] @relation("SentRequests")
