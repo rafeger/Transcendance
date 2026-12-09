@@ -90,7 +90,7 @@ export class AuthController {
   @Get('42/callback')
   @Public()
   async callback42(@Req() req: Request, @Res() res: Response) {
-    const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/42/callback`;
+    const redirectUri = `${req.protocol}://${req.get('host')}:8443/api/auth/42/callback`;
     const code = req.query.code as string;
     const returnedState = req.query.state as string;
     const savedState = req.cookies['oauth_state'];
