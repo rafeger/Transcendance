@@ -382,4 +382,10 @@ Colonnes ajoutées par #27 dans `GamePlayer` : `answeredCount` (réponses donné
 
 **Pourquoi idempotent** : deux enregistrements de la même partie ne doivent pas compter deux fois les stats des joueurs. La transaction commence par `UPDATE Game … WHERE status = 'IN_PROGRESS'` ; si aucune ligne ne change (déjà `FINISHED` ou `CANCELLED`), elle s'arrête. Deux appels simultanés : Postgres verrouille la ligne du `Game`, le second attend puis ne trouve plus `IN_PROGRESS`. Testé sur une vraie base : `src/game/game-results.e2e-spec.ts` (10 parties enregistrées en même temps, deux fois chacune).
 
-Ces données alimentent l'historique et les statistiques du profil (page stats, #38 : score, rang, adversaires par partie).
+Ces données alimentent l'historique et les statistiques du profil (page stats, #38 : score, rang, adversaires par partie), servies par l'API de stats (#28), réservée aux joueurs connectés :
+
+- `GET /api/users/:username/stats` : parties, victoires (rang 1, sans forfait, seul au rang 1 : une égalité est un match nul), meilleur score, total, % de bonnes réponses, temps moyen, parties par catégorie, 20 derniers scores ;
+- `GET /api/users/:username/matches?page=` : historique, 10 par page, la plus récente d'abord, avec tous les joueurs de chaque partie ;
+- `GET /api/leaderboard?page=` : classement par total des points, puis par victoires, 10 par page, et `me` (ma ligne, même hors de la page).
+
+Seules les parties `FINISHED` comptent. Formes exactes : `backend/src/stats/stats.dto.ts`.

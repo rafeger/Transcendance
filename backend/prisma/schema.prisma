@@ -88,6 +88,7 @@ model Game {
 
 
   @@index([categoryId])
+  @@index([status, endedAt]) // stats : parties terminées, les plus récentes d'abord (#28)
 }
 
 model Category {
