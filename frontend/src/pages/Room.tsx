@@ -8,6 +8,7 @@ import PlayerCard from "../components/room/PlayerCard";
 import SettingsPanel from "../components/room/SettingsPanel";
 import GameScreen from "../components/game/GameScreen";
 import type { RoomSettings } from "../types/game";
+import ChatPanel from "../components/chat/ChatPanel";
 
 function Room() {
     const { code = "" } = useParams();
@@ -233,6 +234,7 @@ function Room() {
                         {me?.ready ? "Not ready" : "Ready"}
                     </button>
                 </section>
+                <ChatPanel />
             </div>
         </main>
     );
