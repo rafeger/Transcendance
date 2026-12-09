@@ -73,10 +73,9 @@ export class AuthService {
     return withAvatarUrl(user);
   }
 
-  async loginWith42(code: string) {
+  async loginWith42(code: string, redirectUri: string) {
     const clientId = this.config.getOrThrow('OAUTH_CLIENT_ID');
     const clientSecret = this.config.getOrThrow('OAUTH_CLIENT_SECRET');
-    const redirectUri = this.config.getOrThrow('OAUTH_REDIRECT_URI');
 
     const body = new URLSearchParams({
       grant_type: 'authorization_code',

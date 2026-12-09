@@ -60,13 +60,13 @@ cp .env.example .env
 | `JWT_SECRET`  | Secret used to sign tokens | `<secret>`      |
 | `OAUTH_CLIENT_ID`     | 42 app UID (provided by 42, never self-generated)         | `u-s4t2ud-...`
 | `OAUTH_CLIENT_SECRET` | 42 app secret (provided by 42, never self-generated)      | `s-s4t2ud-…`                                  |
-| `OAUTH_REDIRECT_URI`  | 42 OAuth callback URL (must match the intra registration) | `https://localhost:8443/api/auth/42/callback` |
-
 > generate the JWT_SECRET and DB_PASSWORD according to the security requirements:
 JWT_PASSWORD : 'openssl rand -base64 32'
 DB_PASSWORD : 'openssl rand -hex 16'
 
 > ⚠️ Never commit the `.env` file. Only `.env.example` is versioned.
+>
+> ℹ️ There is no `OAUTH_REDIRECT_URI` variable: the 42 OAuth callback is derived automatically from the address you open in the browser. See **42 OAuth login (local & remote setup)** below.
 
 ### Installation & Run
 
@@ -86,6 +86,55 @@ http:\\localhost:8443
  # 4. Open the app
 # https://localhost:<port>
 ```
+
+### 42 OAuth login (local & remote setup)
+
+The OAuth callback URL is built automatically from the address you open in the browser, so the same build works on `localhost` or on a machine's IP. You only register a 42 application and set its credentials in `.env` — there is **no** `OAUTH_REDIRECT_URI` variable.
+
+**For the default local setup (including a corrector running the app on the host machine), use `localhost`** and register `https://localhost:8443/api/auth/42/callback`.
+
+1. **(Remote access only) Find the host machine's IP:**
+
+   ```sh
+   ip a        # e.g. 10.171.60.34
+   ```
+
+   For a local run, use `localhost` instead of the IP everywhere below.
+
+2. **Register a 42 application** — intra → _Settings → API → Register a new app_:
+
+   - **Name:** QUIZZARENA
+   - **Description:** Quiz game for ft_transcendence
+   - **Application type:** 42 Pedagogical Project
+   - **Website:** `https://localhost:8443` (or `https://<MACHINE_IP>:8443`)
+   - **Redirect URI:** `https://localhost:8443/api/auth/42/callback`
+     _(42 allows several — also add `https://<MACHINE_IP>:8443/api/auth/42/callback` for remote access)_
+
+3. **Set the credentials in `.env`** (map the 42 fields):
+
+   | 42 intra field | `.env` variable       |
+   | -------------- | --------------------- |
+   | **UID**        | `OAUTH_CLIENT_ID`     |
+   | **Secret**     | `OAUTH_CLIENT_SECRET` |
+
+   > Do **not** add `OAUTH_REDIRECT_URI` — the callback is derived from the request host automatically.
+
+4. **Start the app:**
+
+   ```sh
+   make
+   ```
+
+5. **Open the app and log in with 42:**
+
+   ```
+   https://localhost:8443        # local (default)
+   https://<MACHINE_IP>:8443     # remote access
+   ```
+
+   Click **"Log in with 42"**, and accept the self-signed certificate warning if prompted.
+
+> The `redirect_uri` sent must match a registered one **exactly** (scheme, host, port, path), otherwise 42 returns _"The redirect uri included is not valid."_ A machine's IP changes between sessions → update **both** the 42 app's Redirect URI and the address you open.
 
 ### Useful commands
 
