@@ -13,10 +13,9 @@ import { RegisterDto, LoginDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 import { Public } from './public.decorator.js';
 import type { JwtPayload } from './jwt-auth.guard.js';
-import { UseGuards } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 
 
 @Controller('auth')
@@ -26,16 +25,16 @@ export class AuthController {
     private readonly config: ConfigService,
   ) {}
 
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('register')
   @Public()
-  @UseGuards(ThrottlerGuard)
   register(@Body() body: RegisterDto) {
     return this.authService.register(body);
   }
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('login')
   @HttpCode(200)
   @Public()
-  @UseGuards(ThrottlerGuard)
   async login(
     @Body() body: LoginDto,
     @Res({ passthrough: true }) res: Response,

@@ -255,6 +255,37 @@ erDiagram
 
 ---
 
+## Routes and security
+HTTP
+{/api, GET} x non IDOR by design
+{/api/ping, GET} x non IDOR by design
+{/api/health, GET} x non IDOR by design
+{/api/users/me, GET} x non IDOR by design
+{/api/users/me, PATCH} x non IDOR by design
+{/api/users/me/avatar, POST} x non IDOR by design
+{/api/users/me/avatar, DELETE} x non IDOR by design
+{/api/users, GET} => | lists all users | ⚠️ to test (data exposure) |
+{/api/users/:username, GET} => | client-controlled object id (:username) | ⚠️ IDOR test — priority |
+{/api/categories, GET} x non IDOR by design
+{/api/auth/register, POST} x non IDOR by design
+{/api/auth/login, POST} x non IDOR by design
+{/api/auth/me, GET} x non IDOR by design
+{/api/auth/logout, POST} x non IDOR by design
+{/api/auth/42, GET} x non IDOR by design
+{/api/auth/42/callback, GET} x non IDOR by design
+
+
+WEBSOCKETS
+\"chatMessage
+\"session:sync
+\"room:create
+\"room:join
+\"room:leave
+\"room:ready
+\"room:settings
+\"room:start
+\"answer:submit
+\"room:rematch
 
 ## Individual Contributions
 
@@ -293,13 +324,13 @@ erDiagram
     - random shuffling of questions and of answers, stable answer shuffle via an md5() hash (reproducible across restarts)
     - TypeScript typing of the returned data
     - atomic "create game + insert its questions" in a transaction; positions via the ROW_NUMBER() window function
-  - **[Security] Application-wide hardening**
-    - full route inventory extracted from NestJS startup logs
-    - IDOR audit with two test accounts (each object cross-checked against req.user.sub)
-    - verified .env was never committed (git log --all -- .env)
-    -  OWASP Top 10 (2025) review as the hardening framework
-    - planned: helmet + Vite-compatible CSP, global rate limit + max body size, CORS restricted to the site origin, front+back form-validation checklist
-    - WebSocket authentication at the handshake (JWT verified, HS256 enforced)
+ - **[Security] Application-wide hardening (issue #31)**
+  - Audit-first: IDOR (two accounts), form validation (front + back), login enumeration
+    (status / message / timing) — no critical leak found
+  - Hardening: Helmet security headers, Content-Security-Policy (nginx), global rate limiting
+    (+ strict login throttle), request body-size limit, CORS restricted to the same origin
+  - Verified: secrets never committed (`git log --all -- .env`); WebSocket auth at the
+    handshake (JWT, HS256 enforced)
   - **[Auth] OAuth 2.0 "Log in with 42"**
     - manual Authorization Code flow (chosen over Passport to fully understand and debug it)
     - CSRF protection via a random `state` verified at the callback

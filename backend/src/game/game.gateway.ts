@@ -47,7 +47,9 @@ import {
   type PowerUse,
   type RoomState,
 } from './protocol.js';
+import { SkipThrottle } from '@nestjs/throttler';
 
+@SkipThrottle()
 @WebSocketGateway(GATEWAY_OPTIONS)
 @UsePipes(createWsValidationPipe())
 @UseFilters(new WsAckExceptionFilter())

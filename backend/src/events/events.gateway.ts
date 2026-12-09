@@ -45,12 +45,13 @@ import {
   type PlayerProfile,
   type RoomState,
 } from '../game/protocol.js';
-
+import { SkipThrottle } from '@nestjs/throttler';
 const LOBBY_CHANNEL = 'lobby';
 // closed tab grace period - if we are triying to reconnect 
 const _LEAVE_GRACE_MS = 30_000;
 type Timer = ReturnType<typeof setTimeout>;
 
+@SkipThrottle()
 @WebSocketGateway(GATEWAY_OPTIONS)
 @UsePipes(createWsValidationPipe())
 // errors (invalid payload, RoomError...) come back in the ack: { ok: false, code }
