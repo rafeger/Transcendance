@@ -7,12 +7,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AvatarUploader } from '../components/profile/AvatarUploader';
 import { useAuth } from '../contexts/useAuth';
 import MatchHistory from "../components/profile/History";
-import { matches } from "../data/matches";
 import StatCard from "../components/profile/StatCard";
 import ScoreChart from "../components/profile/ScoreChart";
 import CategoryChart from "../components/profile/CategoryChart";
-import { CategoryStats } from "../data/categoryStats";
 import ProgressBar from "../components/profile/ProgressBar";
+import { useMatchHistory, useUserStats } from "../lib/stats";
 
 type Profile = {
     username:   string; 
@@ -48,9 +47,13 @@ function Profile() {
     const [addFriend, setAddFriend] = useState(false);
     const [friendUsername, setFriendUsername] = useState("");
     
-    const gamesPlayed = matches.length;
-    const gamesWon = matches.filter((match) => match.score > match.opponentScore).length;
-    const winRate = gamesPlayed > 0 ? Math.round((gamesWon / gamesPlayed) * 100) : 0;
+    // statistiques réelles (API #28), rechargées à chaque visite du profil
+    const userName = user?.userName;
+    const { data: stats, isError: statsError } = useUserStats(userName);
+    const [historyPage, setHistoryPage] = useState(1);
+    const { data: history } = useMatchHistory(userName, historyPage);
+    const winRate = stats && stats.gamesPlayed > 0
+        ? `${Math.round((stats.wins / stats.gamesPlayed) * 100)}%` : "—";
 
     // Charge profil depuis backend
     useEffect(() => {
@@ -226,16 +229,32 @@ function Profile() {
                     <h2 className="text-2xl font-bold">Stats</h2>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-4 mt-4">
-                    <StatCard title="Games played" value={gamesPlayed} />
-                    <StatCard title="Games won" value={gamesWon} />
-                    <StatCard title="Win rate" value={`${winRate}%`} />
-                </div>
+                {statsError ? (
+                    <p className="mt-4 text-error">Could not load your stats.</p>
+                ) : !stats ? (
+                    <p className="mt-4">Loading…</p>
+                ) : (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 mt-4">
+                        <StatCard title="Games played" value={stats.gamesPlayed} />
+                        <StatCard title="Games won" value={stats.wins} />
+                        <StatCard title="Win rate" value={winRate} />
+                        <StatCard title="Best score" value={stats.bestScore} />
+                        <StatCard title="Correct answers"
+                        value={stats.correctRate === null ? "—" : `${stats.correctRate}%`} />
+                        <StatCard title="Average answer time"
+                        value={stats.avgResponseMs === null ? "—" : `${(stats.avgResponseMs / 1000).toFixed(1)} s`} />
+                        <StatCard title="Total points" value={stats.totalScore} />
+                        <StatCard title="Favorite category" value={stats.favoriteCategory ?? "—"} />
+                    </div>
+                )}
             </section>
 
-            <ScoreChart histories={matches}/>
-            <CategoryChart categories={CategoryStats} />
-            <MatchHistory matches={matches}/>
+            {stats && <ScoreChart scores={stats.recentScores} />}
+            {stats && stats.categories.length > 0 && <CategoryChart categories={stats.categories} />}
+            {history && userName && (
+                <MatchHistory matches={history.data} userName={userName}
+                page={historyPage} totalPages={history.meta.totalPages} onPageChange={setHistoryPage} />
+            )}
         </main>
     );
 }
