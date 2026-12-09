@@ -13,6 +13,7 @@ import type {
   RoomSummary,
   SessionSyncResult,
 } from '../types/game';
+import type { ChatMessage } from '../types/chat';
 
 const ANSWER_TIMEOUT_MS = 5_000;
 
@@ -37,6 +38,17 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   const [rooms, setRooms] = useState<RoomSummary[]>([]);
   const [currentRoom, setCurrentRoom] = useState<RoomState | null>(null);
   const [syncedGame, setSyncedGame] = useState<GameSnapshot | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+
+  function sendMessage(content: string): void {
+    const cleanContent = content.trim();
+
+    if (!cleanContent || !currentRoom) return ;
+
+    socket.emit('chatMessage', {
+      content: cleanContent,
+    });
+  }
 
   // listen to server as long as open 
   useEffect(() => {
@@ -65,7 +77,8 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     }
 
     function onRoomClosed({ code }: { code: string }) {
-      setCurrentRoom((current) => (current?.code === code ? null : current));
+      setCurrentRoom((current) => current?.code === code ? null : current);
+      setMessages((previous) => previous.filter((message) => message.roomCode !== code));
     }
 
     // my collegue's code : not nonnect: the server only accepts messages once it sent session:ready
@@ -75,6 +88,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     socket.on('lobby:rooms', setRooms);
     socket.on('room:state', onRoomState);
     socket.on('room:closed', onRoomClosed);
+    socket.on('chatMessage', onChatMessage);
 
     if (socket.connected) {
       //setIsConnected(true);
@@ -89,12 +103,16 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       socket.off('lobby:rooms', setRooms);
       socket.off('room:state', onRoomState);
       socket.off('room:closed', onRoomClosed);
+      socket.off('chatMessage', onChatMessage);
     };
   }, [user]);
 
   async function createRoom(input: CreateRoomInput) {
     const answer = await request<{ room: RoomState }>('room:create', input);
-    if (answer.ok) setCurrentRoom(answer.room);
+    if (answer.ok) {
+      setCurrentRoom(answer.room);
+      setMessages([]);
+    }
     return answer;
   }
 
@@ -102,13 +120,19 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     const answer = await request<{ room: RoomState }>('room:join', {
       roomCode: code,
     });
-    if (answer.ok) setCurrentRoom(answer.room);
+    if (answer.ok) {
+      setCurrentRoom(answer.room);
+      setMessages([]);
+    }
     return answer;
   }
 
   async function leaveRoom() {
     const answer = await request('room:leave');
-    if (answer.ok) setCurrentRoom(null);
+    if (answer.ok) { 
+      setCurrentRoom(null);
+      setMessages([]);
+    }
     return answer;
   }
 
@@ -128,6 +152,15 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     return request('room:rematch');
   }
 
+  function onChatMessage(message: ChatMessage) {
+    setMessages((previous) => {
+      if (previous.some((item) => item.id === message.id)) {
+        return (previous);
+      }
+      return [...previous, message];
+    });
+  }
+
   return (
     <RoomContext.Provider
       value={{
@@ -145,6 +178,8 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         // currentPlayer,
         // toggleReady,
         isConnected,
+        messages: user && currentRoom ? messages : [],
+        sendMessage,
         updateSettings,
         // startGame,
         rematch,

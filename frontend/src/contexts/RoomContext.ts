@@ -6,6 +6,7 @@ import type {
   RoomState,
   RoomSummary,
 } from '../types/game';
+import type { ChatMessage } from '../types/chat';
 
 // pqges from UseRoom
 
@@ -30,6 +31,9 @@ export type RoomContextType = {
   syncedGame: GameSnapshot | null;
   isSynced: boolean;
   isConnected: boolean;
+
+  messages: ChatMessage[];
+  sendMessage: (content: string) => void;
   
   createRoom: (
     input: CreateRoomInput,
