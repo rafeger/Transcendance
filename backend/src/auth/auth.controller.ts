@@ -78,7 +78,7 @@ export class AuthController {
       path: '/',
     });
     const params = new URLSearchParams({
-      client_id: this.config.getOrThrow('OAUTH_CLIENT_UID'),
+      client_id: this.config.getOrThrow('OAUTH_CLIENT_ID'),
       redirect_uri: redirectUri,
       response_type: 'code',
       scope: 'public',
