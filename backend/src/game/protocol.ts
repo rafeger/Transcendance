@@ -132,23 +132,18 @@ export interface RoomPlayer extends PlayerProfile {
 export interface TournamentMatch {
   round: number;
   position: number;
-  playerIds: [number, number];
+  playerIds: [number | null, number | null];
   gameId: number | null;
   winnerId: number | null;
-  status: 'PENDING'| 'LIVE'| 'DONE';
-}
-
-export interface Scores {
-  userId: number;
-  wins: number;
-  total: number;
+  status: 'PENDING' | 'LIVE' | 'DONE';
 }
 
 export interface TournamentState {
   tournamentId: number;
   matches: TournamentMatch[];
+  // index of current match, null if inbetween
   currentMatch: number | null;
-  scores: Scores[];
+  winnerId: number | null;
 }
 
 export interface RoomState {

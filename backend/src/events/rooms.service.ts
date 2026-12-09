@@ -324,7 +324,6 @@ export class RoomsService {
           ...m,
           playerIds: [...m.playerIds],
         })),
-        scores: room.tournament.scores.map((s) => ({ ...s })),
       },
     };
   }
