@@ -197,13 +197,24 @@ export class EventsGateway
   }
 
   @SubscribeMessage('room:create')
-  handleCreateRoom(
+  async handleCreateRoom(
     @MessageBody() dto: CreateRoomDto,
     // puts the message's content here
     @ConnectedSocket() client: Socket,
     // put the socket that sent it
-  ): Ack<{ room: RoomState }> {
+  ): Promise<Ack<{ room: RoomState }>> {
     const profile = profileOf(client);
+    // settings chosen in the creation form: same check as room:settings,
+    // before the room exists (nothing is created if they are refused)
+    if (dto.settings) {
+      const available = await this.questions.countAvailable(
+        dto.settings.category,
+        toDbDifficulty(dto.settings.difficulty),
+      );
+      if (available < dto.settings.questionCount) {
+        return { ok: false, code: 'QUESTIONS_UNAVAILABLE', available };
+      }
+    }
     return this.answer(() => {
       const room = this.rooms.create(profile, dto);
       this.joinChannel(profile.userId, room.code);
@@ -303,6 +314,7 @@ export class EventsGateway
       questionCount: dto.questionCount,
       category: dto.category,
       difficulty: dto.difficulty,
+      secondsPerQuestion: dto.secondsPerQuestion,
     });
     this.emitRoomState(room);
     return { ok: true };

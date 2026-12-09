@@ -10,6 +10,9 @@ import type {
   GameOverPayload,
   PlayerDisconnectedPayload,
   PlayerEventPayload,
+  PowerKind,
+  PowerUse,
+  PowerUsedPayload,
   ProgressPayload,
   QuestionPayload,
   RevealPayload,
@@ -49,6 +52,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
       dispatch({ type: 'reconnected', payload: p, receivedAt: now() });
     const onForfeit = (p: PlayerEventPayload) =>
       dispatch({ type: 'forfeit', payload: p, receivedAt: now() });
+    const onPowerUsed = (p: PowerUsedPayload) =>
+      dispatch({ type: 'powerUsed', payload: p, receivedAt: now() });
 
     socket.on('game:countdown', onCountdown);
     socket.on('question:new', onQuestion);
@@ -58,6 +63,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     socket.on('player:disconnected', onDisconnected);
     socket.on('player:reconnected', onReconnected);
     socket.on('player:forfeit', onForfeit);
+    socket.on('power:used', onPowerUsed);
     return () => {
       socket.off('game:countdown', onCountdown);
       socket.off('question:new', onQuestion);
@@ -67,6 +73,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       socket.off('player:disconnected', onDisconnected);
       socket.off('player:reconnected', onReconnected);
       socket.off('player:forfeit', onForfeit);
+      socket.off('power:used', onPowerUsed);
     };
   }, []);
 
@@ -106,8 +113,29 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  // pas « usePower » : un nom en use… serait pris pour un hook par React
+  async function activatePower(
+    power: PowerKind,
+  ): Promise<RoomResult<{ use: PowerUse }>> {
+    const { phase, question, myAnswer, myPower } = gameRef.current;
+    if (phase !== 'QUESTION' || !question || myAnswer || myPower) {
+      return { ok: false, code: 'INVALID_STATE' };
+    }
+    try {
+      const result: RoomResult<{ use: PowerUse }> = await socket
+        .timeout(ANSWER_TIMEOUT_MS)
+        .emitWithAck('power:use', { questionIndex: question.index, power });
+      if (result.ok) {
+        dispatch({ type: 'myPower', index: question.index, use: result.use });
+      }
+      return result;
+    } catch {
+      return { ok: false, code: 'NO_RESPONSE' };
+    }
+  }
+
   return (
-    <GameContext.Provider value={{ game, submitAnswer }}>
+    <GameContext.Provider value={{ game, submitAnswer, activatePower }}>
       {children}
     </GameContext.Provider>
   );

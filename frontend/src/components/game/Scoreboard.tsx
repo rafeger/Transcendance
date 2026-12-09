@@ -22,6 +22,8 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
             answered: game.phase === "QUESTION" && game.answered.includes(userId),
             disconnected: userId in game.disconnected,
             forfeit: game.forfeits.includes(userId),
+            hasPower: game.powers[userId]?.available ?? false,
+            powerUsed: game.powersUsed.find((u) => u.userId === userId)?.power ?? null,
         }))
         .sort((a, b) => Number(a.forfeit) - Number(b.forfeit) || b.score - a.score);
 
@@ -35,7 +37,7 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
                     return (
                         <li 
                             key={row.userId}
-                            className={`flex items-center gap-3 rounded-xl p-2 ${
+                            className={`flex items-center gap-2 rounded-xl p-2 ${
                                 row.userId === myId ? "bg-indigo-700" : "bg-indigo-950"
                             } ${row.forfeit ? "opacity-50" : ""}`}
                         >
@@ -56,11 +58,25 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
                                     isPlayerOnline ? "bg-green-500" : "bg-red-500"}`}
                             />
                         </div>
-                        {row.answered && (
-                            <span className="text-sm text-green-300" title="Answered">
-                                ✓<span className="sr-only"> answered</span>
-                            </span>
-                        )}
+                        {/* icônes groupées et serrées : le nom garde de la place */}
+                        <span className="flex shrink-0 items-center gap-1 text-sm">
+                            {row.powerUsed && (
+                                <span title={row.powerUsed === "freeze" ? "Froze the timer" : "Used a 50/50"}>
+                                    {row.powerUsed === "freeze" ? "❄️" : "½"}
+                                    <span className="sr-only">{row.powerUsed === "freeze" ? " froze the timer" : " used a 50/50"}</span>
+                                </span>
+                            )}
+                            {row.hasPower && !row.forfeit && (
+                                <span className="text-yellow-300" title="Has a power">
+                                    ⚡<span className="sr-only"> has a power</span>
+                                </span>
+                            )}
+                            {row.answered && (
+                                <span className="text-green-300" title="Answered">
+                                    ✓<span className="sr-only"> answered</span>
+                                </span>
+                            )}
+                        </span>
                         {row.disconnected && !row.forfeit && (
                             <span className="text-xs text-yellow-300">disconnected</span>
                         )}
@@ -68,7 +84,7 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
                         {game.phase === "REVEAL" && row.gained !== null && row.gained > 0 && (
                             <span className="text-sm text-green-300">+{row.gained}</span>
                         )}
-                        <span className="w-14 text-right font-mono tabular-nums">{row.score}</span>
+                        <span className="w-12 text-right font-mono tabular-nums">{row.score}</span>
                     </li>
                 );
             })}
