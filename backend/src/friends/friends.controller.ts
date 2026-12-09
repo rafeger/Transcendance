@@ -16,7 +16,7 @@ export class FriendsController {
   constructor(
     private friendsService: FriendsService) {}
 
-  @Post('new')
+  @Post('requests')
   addNewFriend(
     @Req() req: Request & { user: JwtPayload }, 
     @Body() payload: { userId: number}) {
