@@ -70,7 +70,15 @@ export class RoomsService {
       state: 'LOBBY',
       hostId: profile.userId,
       maxPlayers: input.maxPlayers,
-      settings: { ...DEFAULT_SETTINGS },
+      // réglages du formulaire de création, déjà vérifiés par la gateway
+      settings: input.settings
+        ? {
+            questionCount: input.settings.questionCount,
+            category: input.settings.category,
+            difficulty: input.settings.difficulty,
+            secondsPerQuestion: input.settings.secondsPerQuestion,
+          }
+        : { ...DEFAULT_SETTINGS },
       // the creator is connected (they just sent room:create)
       players: [{ ...profile, ready: false, connected: true }],
     };

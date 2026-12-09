@@ -15,8 +15,10 @@ export const MAX_PLAYERS = 6;
 
 export const QUESTION_COUNTS = [5, 10, 15] as const;
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
+/** Temps par question proposés à l'hôte, en secondes. */
+export const QUESTION_DURATIONS_SEC = [10, 15, 20, 30] as const;
 
-/** Durée d'une question. */
+/** Durée d'une question par défaut (réglage « temps par question »). */
 export const QUESTION_DURATION_MS = 15_000;
 /** Tolérance de latence : une réponse est acceptée jusqu'à deadline + 300 ms. */
 export const ANSWER_GRACE_MS = 300;
@@ -29,10 +31,19 @@ export const LOBBY_GRACE_MS = 5_000;
 /** Délai pour revenir pendant une partie avant d'être déclaré forfait. */
 export const GAME_GRACE_MS = 15_000;
 
+/** Pouvoirs (§1.7) : 50/50 ou gel, au choix au moment de l'utiliser. */
+export const POWERS = ['fiftyFifty', 'freeze'] as const;
+/** Bonnes réponses (ou ratées) d'affilée qui donnent un pouvoir. */
+export const POWER_STREAK = 3;
+/** Gel : ton chrono s'arrête 5 s (et ton échéance recule d'autant). */
+export const FREEZE_MS = 5_000;
+
 export type QuestionCount = (typeof QUESTION_COUNTS)[number];
+export type QuestionDurationSec = (typeof QUESTION_DURATIONS_SEC)[number];
 export type Difficulty = (typeof DIFFICULTIES)[number];
 export type QuestionType = 'multiple' | 'boolean';
 export type ChoiceId = 'a' | 'b' | 'c' | 'd';
+export type PowerKind = (typeof POWERS)[number];
 
 /** Points d'une bonne réponse instantanée, selon la difficulté (§1.3). */
 export const POINTS_BASE: Readonly<Record<Difficulty, number>> = {
@@ -47,12 +58,15 @@ export interface RoomSettings {
   /** `opentdbId` de la catégorie, ou null pour toutes les catégories. */
   category: number | null;
   difficulty: Difficulty | null;
+  /** Temps pour répondre à chaque question, en secondes. */
+  secondsPerQuestion: QuestionDurationSec;
 }
 
 export const DEFAULT_SETTINGS: Readonly<RoomSettings> = {
   questionCount: 5,
   category: null,
   difficulty: null,
+  secondsPerQuestion: 15,
 };
 
 // ---------------------------------------------------------------------------
@@ -73,6 +87,8 @@ export const ERROR_CODES = [
   'WRONG_QUESTION',
   'TOO_LATE',
   'INVALID_CHOICE',
+  'NO_POWER',
+  'POWER_NOT_ALLOWED',
   'RATE_LIMITED',
   'INTERNAL_ERROR',
 ] as const;
@@ -133,6 +149,8 @@ export interface CreateRoomPayload {
   name: string;
   maxPlayers: number;
   isPublic: boolean;
+  /** Réglages choisis dès la création (sinon DEFAULT_SETTINGS). */
+  settings?: RoomSettings;
 }
 
 export interface JoinRoomPayload {
@@ -202,7 +220,12 @@ export interface AnswerResult {
   choiceId: ChoiceId | null;
   correct: boolean;
   points: number;
+  /** Temps de réponse ; un gel en retire les secondes où le chrono était arrêté. */
   responseMs: number | null;
+  /** Pouvoir utilisé sur cette question. */
+  powerUsed: PowerKind | null;
+  /** Cette question complète une série de 3 : le joueur gagne un pouvoir. */
+  powerGranted: boolean;
 }
 
 export interface ScoreLine {
@@ -215,7 +238,49 @@ export interface RevealPayload extends ServerStamp {
   correctChoiceId: ChoiceId;
   results: AnswerResult[];
   scores: ScoreLine[];
+  /** Réserve et séries de chacun, après cette question. */
+  powers: PowerLine[];
   nextAt: number;
+}
+
+// ---------------------------------------------------------------------------
+// Pouvoirs (GAME_SPEC §1.7)
+// ---------------------------------------------------------------------------
+
+/** Réserve et séries d'un joueur. */
+export interface PowerLine {
+  userId: number;
+  /** Un pouvoir en réserve (jamais plus d'un). */
+  available: boolean;
+  /** Bonnes réponses d'affilée. */
+  correctStreak: number;
+  /** Réponses ratées d'affilée (fausse ou pas de réponse). */
+  missedStreak: number;
+}
+
+export interface UsePowerPayload {
+  questionIndex: number;
+  power: PowerKind;
+}
+
+/** Pouvoir utilisé sur la question en cours : seul le joueur le reçoit. */
+export interface PowerUse {
+  power: PowerKind;
+  /** 50/50 : les 2 mauvais choix retirés (vide pour le gel). */
+  removed: ChoiceId[];
+  /** Mon échéance : celle de la question, + 5 s après un gel. */
+  deadline: number;
+  /** Gel : fin de l'arrêt de mon chrono (null pour le 50/50). */
+  frozenUntil: number | null;
+}
+
+/** Diffusé au salon : qui a utilisé quoi (jamais les choix retirés). */
+export interface PowerUsedPayload extends ServerStamp {
+  index: number;
+  userId: number;
+  power: PowerKind;
+  /** Échéance de ce joueur : la révélation peut attendre jusque-là (gel). */
+  deadline: number;
 }
 
 export interface RankingLine {
@@ -259,6 +324,12 @@ export interface GameSnapshot extends ServerStamp {
   reveal: RevealPayload | null;
   scores: ScoreLine[];
   forfeits: number[];
+  /** Réserve et séries de chacun. */
+  powers: PowerLine[];
+  /** Mon pouvoir utilisé sur la question en cours. */
+  myPower: PowerUse | null;
+  /** Pouvoirs utilisés sur la question en cours (forme de power:used). */
+  powersUsed: PowerUsedPayload[];
   over: GameOverPayload | null;
 }
 
@@ -284,6 +355,10 @@ export interface ClientToServerEvents {
   'room:settings': (payload: SettingsPayload, ack: AckFn) => void;
   // 'room:start': (ack: AckFn) => void;
   'answer:submit': (payload: AnswerPayload, ack: AckFn) => void;
+  'power:use': (
+    payload: UsePowerPayload,
+    ack: AckFn<{ use: PowerUse }>,
+  ) => void;
   'room:rematch': (ack: AckFn) => void;
 }
 
@@ -297,6 +372,7 @@ export interface ServerToClientEvents {
   'question:new': (payload: QuestionPayload) => void;
   'question:progress': (payload: ProgressPayload) => void;
   'question:reveal': (payload: RevealPayload) => void;
+  'power:used': (payload: PowerUsedPayload) => void;
   'game:over': (payload: GameOverPayload) => void;
   'player:disconnected': (payload: PlayerDisconnectedPayload) => void;
   'player:reconnected': (payload: PlayerEventPayload) => void;
