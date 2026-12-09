@@ -1,4 +1,5 @@
 import type { RoomSummary } from "../../types/room";
+import { useTranslation } from "react-i18next";
 
 type Props = {
     room: RoomSummary;
@@ -7,18 +8,19 @@ type Props = {
 };
 
 export default function PublicRoomCard({ room, onJoin, disabled = false }: Props) {
+    const { t } = useTranslation();
     const isFull = room.playerCount >= room.maxPlayers;
 
     return (
         <div className="rounded-xl border border-gray-700 bg-gray-900 p-4">
             <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold text-white">{room.name}</h3>
-                <span className="text-sm text-green-400">Waiting</span>
+                <span className="text-sm text-green-400">{t('join_room.waiting')}</span>
             </div>
 
             <div className="mt-3 flex justify-between text-sm text-gray-400">
-                <span>Host: {room.hostName}</span>
-                <span>{room.playerCount}/{room.maxPlayers} players</span>
+                <span>{t('join_room.host')}: {room.hostName}</span>
+                <span>{room.playerCount}/{room.maxPlayers} {t('join_room.players')}</span>
             </div>
             <p className="mt-2 text-sm text-slate-400">Code: {room.code}</p>
 
@@ -26,7 +28,7 @@ export default function PublicRoomCard({ room, onJoin, disabled = false }: Props
             disabled={isFull || disabled}
             className="mt-4 w-full rounded-lg border border-white/20 bg-blue-600 py-2
             hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40 text-white">
-                {isFull ? "Room Full" : "Join Room"}
+                {isFull ? t('join_room.room_full') : t('join_room.join_room')}
             </button>
         </div>
     );

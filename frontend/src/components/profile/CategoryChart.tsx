@@ -1,4 +1,5 @@
 import { ResponsiveContainer, PieChart, Pie, Sector, Tooltip } from "recharts";
+import { useTranslation } from "react-i18next";
 
 export type CategoryStat = { category: string; games: number; };
 
@@ -9,6 +10,8 @@ type Props = {
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
 
 function CategoryChart({ categories }: Props) {
+    const { t } = useTranslation();
+
     if (categories.length === 0) {
         return <p>No category data available</p>
     }
@@ -16,7 +19,7 @@ function CategoryChart({ categories }: Props) {
     return (
         <section className="mt-6 rounded-xl border border-muted bg-surface p-4">
             <h2 className="mb-4 text-xl font-bold">
-                Games by category
+                {t('profile.category_chart.title')}
             </h2>
 
             <div className="h-80 w-full">

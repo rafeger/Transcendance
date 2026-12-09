@@ -1,0 +1,122 @@
+
+{
+  "home": {
+    "challenge_begins": "도전이 시작됩니다",
+    "test_knowledges": "지식을 테스트해 보세요.",
+    "begin": "게임 시작하기",
+    "title_knowledges": "지식",
+    "text_knowledges": "새로운 주제를 발견해 보세요",
+    "title_scores": "점수",
+    "text_scores": "결과를 확인하고 진행 상황을 살펴보세요!",
+    "title_challenges": "도전 과제",
+    "text_challenges": "여러분의 지식을 시험해 보세요"
+  },
+  "quiz": {
+    "text_join": "친구들과 함께할 준비를 하고 게임에 참여하세요!"
+  },
+  "create_room": {
+    "title_create": "방 만들기",
+    "text_create": "방을 만들고 친구들을 초대하여 함께 플레이하세요",
+    "label_name": "방 이름",
+    "placeholder_name": "방 이름을 입력하세요",
+    "label_max_players": "최대 플레이어 수",
+    "players": "{{count}}명",
+    "checkbox": "공개 방 (로비에 표시됩니다). 비공개 방은 코드가 있는 사람만 참여할 수 있습니다."
+  },
+  "join_room": {
+    "title": "방 참가하기",
+    "text": "친구들과 함께하려면 퀴즈 코드를 입력하세요",
+    "text_notif": "현재 방에 입장했습니다",
+    "button": "내 방으로 돌아가기",
+    "waiting": "대기 중",
+    "host": "방장",
+    "players": "플레이어",
+    "room_full": "방이 가득 찼습니다",
+    "join_room": "방 참가하기",
+    "placeholder": "퀴즈 코드를 입력하세요",
+    "public": "공개 방",
+    "available": "개의 방 참여 가능",
+    "no_public": "아직 공개된 방이 없습니다. 방을 만들어 보세요!"
+  },
+  "profile": {
+    "add_friend": "친구 추가",
+    "placeholder_friend": "사용자 이름을 입력하세요...",
+    "send": "보내기",
+    "modify": "프로필 수정",
+    "label_username": "사용자 이름",
+    "bio": "자기소개",
+    "label_bio": "자기소개 (선택 사항)",
+    "submit": "제출",
+    "cancel": "취소",
+    "no_info": "정보 없음",
+    "stats": "통계",
+    "progress_bar": {
+      "level": "레벨",
+      "until": "다음 레벨까지 필요한 XP"
+    },
+
+    "stats_cards": {
+      "games_played": "플레이한 게임",
+      "games_won": "승리한 게임",
+      "win_rate": "승률"
+    },
+
+    "score_chart": {
+      "no_data": "경기 데이터가 없습니다",
+      "title": "점수 변화"
+    },
+
+    "category_chart": {
+      "title": "카테고리별 플레이한 게임"
+    },
+    
+    "history": {
+      "title": "경기 기록",
+      "no_match": "아직 플레이한 경기가 없습니다.",
+      "opponents": "상대 플레이어",
+      "rank": "순위",
+      "previous": "이전",
+      "next": "다음"
+    }
+  },
+  "ranking": {
+    "leaderboard": "리더보드",
+    "ranking_text": "내 순위",
+    "pts": "점",
+    "unavailable": "순위를 불러올 수 없습니다",
+    "global": "전체 순위",
+    "previous": "이전",
+    "next": "다음"
+  },
+  "auth": {
+    "sign_in_title": "환영합니다!",
+    "sign_up_title": "계정 만들기",
+    "button_sign_in": "로그인",
+    "button_sign_up": "회원가입",
+    "login42": "42로 로그인",
+    "username": "사용자 이름",
+    "email": "이메일",
+    "password": "비밀번호",
+    "login": "로그인",
+    "register": "가입하기",
+    "placeholder_name": "사용자 이름을 입력하세요",
+    "placeholder_email": "이메일을 입력하세요",
+    "placeholder_password": "비밀번호를 입력하세요"
+  },
+  "header": {
+    "settings": "설정",
+    "theme": "테마",
+    "language": "언어",
+    "home": "홈",
+    "quiz": "퀴즈",
+    "lobby": "대기실",
+    "profile": "프로필",
+    "friends": "친구",
+    "ranking": "순위"
+  },
+  "footer": {
+    "right": "모든 권리 보유.",
+    "privacy": "개인정보 처리방침",
+    "terms": "이용약관"
+  }
+}

@@ -1,0 +1,122 @@
+{
+    "home": {
+        "challenge_begins": "The challenge begins here",
+        "test_knowledges": "Test your knowledges.",
+        "begin": "Begin to play",
+        "title_knowledges": "Knowledges",
+        "text_knowledges": "Discover some new subjects",
+        "title_scores": "Scores",
+        "text_scores": "Get some results and watch your progress!",
+        "title_challenges": "Challenges",
+        "text_challenges": "Put your knowledge to the test"
+    },
+    "quiz": {
+        "text_join": "Join your friends be ready to play!"
+    },
+    "create_room": {
+        "title_create": "Create a Room",
+        "text_create": "Create a room and invite your friends to play",
+        "label_name": "Room name",
+        "placeholder_name": "Enter a room name",
+        "label_max_players": "Maximum players",
+        "players": "{{count}} players",
+        "checkbox": "Public room (listed in the lobby). Otherwise, only people with the code can join."
+    },
+    "join_room": {
+        "title": "Join a room",
+        "text": "Enter the quiz code to join your friends",
+        "text_notif": "You are in the room",
+        "button": "Back to my room",
+        "waiting": "waiting",
+        "host": "Host",
+        "players": "players",
+        "room_full": "Room full",
+        "join_room": "Join room",
+        "placeholder": "Enter the code quiz",
+        "public": "Public rooms",
+        "available": "room(s) available",
+        "no_public": "No public room yet. Create one!"
+    },
+    "profile": {
+        "add_friend": "Add a friend",
+        "placeholder_friend": "Enter an username...",
+        "send": "Send",
+        "modify": "Modify profile",
+        "label_username": "Username",
+        "bio": "Biography",
+        "label_bio": "Biography (optional)",
+        "submit": "Submit",
+        "cancel": "Cancel",
+        "no_info": "No information",
+        "stats": "Stats",
+
+        "progress_bar": {
+            "level": "Level",
+            "until": "XP until next level"
+        },
+
+        "stats_cards": {
+            "games_played": "Games played",
+            "games_won": "Games won",
+            "win_rate": "Win rate"
+        },
+
+        "score_chart": {
+            "no_data": "No match data available",
+            "title": "Score evolution"
+        },
+
+        "category_chart": {
+            "title": "Games played by category"
+        },
+
+        "history": {
+            "title": "Matches history",
+            "no_match": "No match played yet.",
+            "opponents": "Opponents",
+            "rank": "Rank",
+            "previous": "Previous",
+            "next": "Next"
+        }
+    },
+    "ranking": {
+        "leaderboard": "Leaderboard",
+        "ranking_text": "Your ranking",
+        "pts": "pts",
+        "unavailable": "Ranking unavailable",
+        "global": "Global ranking",
+        "previous": "Previous",
+        "next": "Next"
+    },
+    "auth": {
+        "sign_in_title": "Welcome!",
+        "sign_up_title": "Create an account",
+        "button_sign_in": "Sign in",
+        "button_sign_up": "Sign up",
+        "login42": "Login with 42",
+        "username": "Username",
+        "email": "Email",
+        "password": "Password",
+        "login": "Login",
+        "register": "Register",
+        "placeholder_name": "Your username",
+        "placeholder_email": "Your email",
+        "placeholder_password": "Your password"
+    },
+    "header": {
+        "settings": "Settings",
+        "theme": "Theme",
+        "language": "Language",
+        "home": "Home",
+        "quiz": "Quiz",
+        "lobby": "Lobby",
+        "profile": "Profile",
+        "friends": "Friends",
+        "ranking": "Ranking"
+    },
+    "footer": {
+        "right": "All rights reserved.",
+        "privacy": "Privacy policy",
+        "terms": "Terms of use"
+    }
+}

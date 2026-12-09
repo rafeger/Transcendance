@@ -3,6 +3,7 @@ import { Card, Button } from "../components/ui";
 import { useAuth } from "../contexts/useAuth";
 import { useTheme } from "../contexts/ThemeContext";
 import { useLeaderboard } from "../lib/stats";
+import { useTranslation } from "react-i18next";
 
 // Classement réel (API #28) : par points, puis victoires ; 10 joueurs par
 // page, et ma ligne à part.
@@ -13,15 +14,16 @@ function Ranking() {
     const { data, isError } = useLeaderboard(currentPage);
     const me = data?.me ?? null;
     const totalPages = Math.max(1, data?.meta.totalPages ?? 1);
+    const { t } = useTranslation();
 
     return (
         <main className={`min-h-screen px-4 py-12 ${isDark ?
     "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
     "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
             <div className="mx-auto max-w-5xl">
-                <h1 className="mb-8 text-3xl font-bold">LeaderBoard</h1>
+                <h1 className="mb-8 text-3xl font-bold">{t('ranking.leaderboard')}</h1>
                 <Card padding="md" className="mb-8 bg-surface">
-                    <h2 className="mb-3 text-xl font-semibold">Your ranking</h2>
+                    <h2 className="mb-3 text-xl font-semibold">{t('ranking.ranking_text')}</h2>
 
                     {me ? (
                         <div className="flex items-center justify-between">
@@ -39,7 +41,7 @@ function Ranking() {
                             </p>
                         </div>
                     ) : (
-                        <p>{data ? "Finish a game to be ranked." : isError ? "Ranking unavailable" : "Loading…"}</p>
+                        <p>{data ? "Finish a game to be ranked." : isError ? t('ranking.unavailable') : "Loading…"}</p>
                     )}
                 </Card>
 
@@ -80,7 +82,7 @@ function Ranking() {
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
                         <Button type="button" variant="secondary"
                         disabled={currentPage === 1}
-                        onClick={() => setCurrentPage((page) => page - 1)}>Previous</Button>
+                        onClick={() => setCurrentPage((page) => page - 1)}>{t('ranking.previous')}</Button>
 
                         {Array.from({ length: totalPages }, (_, index) => index + 1)
                         .map((page) => (
@@ -91,7 +93,7 @@ function Ranking() {
 
                         <Button type="button" variant="secondary"
                         disabled={currentPage === totalPages}
-                        onClick={() => setCurrentPage((page) => page + 1)}>Next</Button>
+                        onClick={() => setCurrentPage((page) => page + 1)}>{t('ranking.next')}</Button>
                     </div>
                 </Card>
             </div>

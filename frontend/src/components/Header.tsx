@@ -3,11 +3,14 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useState } from "react";
 import { IoSettingsSharp, IoMenu, IoClose } from "react-icons/io5";
 import { Button } from './ui';
+import LanguageSelector from './language/LanguageSelect';
+import { useTranslation } from 'react-i18next';
 
 function Header() {
   const { isDark, toggleTheme } = useTheme();
   const [isSettingOpen, setSettingOpen] = useState(false);
   const [isMenuOpen, setMenuOpen] = useState(false);
+  const { t } = useTranslation();
 
   return (
     <header className={`border-b ${isDark ?
@@ -32,7 +35,7 @@ function Header() {
               }`}
             >
             <h2 className="text-xl font-bold">
-              Settings
+              {t('header.settings')}
             </h2>
       
             <div className="mt-4 flex items-center justify-between gap-4">
@@ -43,6 +46,11 @@ function Header() {
               >
                 {isDark ? "Light" : "Dark"}
               </Button>
+            </div>
+
+            <div className='mt-4 flex items-center justify-between gap-4'>
+              <span>{t('header.language')}</span>
+              <LanguageSelector />
             </div>
           </section>
         )}
@@ -64,7 +72,7 @@ function Header() {
               }`
             }
           >
-            Home
+            {t('header.home')}
           </NavLink>
 
           <NavLink
@@ -75,7 +83,7 @@ function Header() {
               }`
             }
           >
-            Quiz
+            {t('header.quiz')}
           </NavLink>
 
           <NavLink
@@ -86,7 +94,7 @@ function Header() {
               }`
             }
           >
-            Lobby
+            {t('header.lobby')}
           </NavLink>
 
           <NavLink
@@ -97,7 +105,7 @@ function Header() {
               }`
             }
           >
-            Profile
+            {t('header.profile')}
           </NavLink>
 
           <NavLink
@@ -108,7 +116,7 @@ function Header() {
               }`
             }
           >
-            Friends
+            {t('header.friends')}
           </NavLink>
 
           <NavLink
@@ -119,7 +127,7 @@ function Header() {
               }`
             }
           >
-            Ranking
+            {t('header.ranking')}
           </NavLink>
 
           <Link
