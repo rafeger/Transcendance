@@ -6,9 +6,12 @@ import {
   Get,
   Post,
   Req,
+  Param,
+  ParseIntPipe,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import type { JwtPayload } from '../auth/jwt-auth.guard.js';
+import { SendFriendRequestDto } from './friends.dto.js';
 
 
 @Controller('friends')
@@ -17,10 +20,35 @@ export class FriendsController {
     private friendsService: FriendsService) {}
 
   @Post('requests')
-  addNewFriend(
+  sendRequest(
     @Req() req: Request & { user: JwtPayload }, 
-    @Body() payload: { userId: number}) {
-    return this.friendsService.addFriend(req.user.sub, payload.userId);
+    @Body() dto: SendFriendRequestDto,
+  ): Promise<SendFriendRequestDto> {
+    return this.friendsService.sendRequest(req.user.sub, dto);
+  }
+
+  @Patch('requests/:id/accept')
+  acceptRequest(
+    @Param('id', ParseIntPipe) id: number, 
+    @Req() req: Request & { user: JwtPayload },
+    @Body() dto: SendFriendRequestDto,
+  ): Promise<SendFriendRequestDto> {
+    return this.friendsService.acceptRequest(req.user.sub, dto);
+  }
+
+  @Delete('requests/:id')//refuse demande d'ami recue/annuler une demande d'ami envoye
+  cancelRequest(@Req() req: Request & { user: JwtPayload }) {
+    return this.friendsService.cancelRequest(req.user.sub);
+  }
+
+  @Get('requests/received')
+  getReceivedRequests(@Req() req: Request & { user: JwtPayload }) {
+    return this.friendsService.getReceivedRequests(req.user.sub);
+  }
+
+  @Get('requests/sent')
+  getSentRequests(@Req() req: Request & { user: JwtPayload }) {
+    return this.friendsService.getSentRequests(req.user.sub);
   }
 
   @Get('all')
@@ -33,11 +61,10 @@ export class FriendsController {
     return this.friendsService.listOfNonFriends(req.user.sub);
   }
 
-  @Delete('remove')
+  @Delete(':friendId')
   removeFriend(
-    @Req() req: Request & { user: JwtPayload }, 
-    @Body() payload: { userId: number}) {
-    return this.friendsService.removeFriend(req.user.sub, payload.userId);
+    @Req() req: Request & { user: JwtPayload }) {
+    return this.friendsService.removeFriend(req.user.sub);
   }
   
   }

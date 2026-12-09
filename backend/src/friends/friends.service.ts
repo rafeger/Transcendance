@@ -22,7 +22,6 @@ export interface Friendship {
 const PUBLIC_USER_SELECT = {
   id: true,
   userName: true,
-  bio: true,
   createdAt: true,
   avatarUrl: true,
   totalScore: true,
