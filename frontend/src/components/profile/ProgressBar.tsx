@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 type ProgressBarProps = {
     level: number;
     currentXP: number;
@@ -5,13 +7,14 @@ type ProgressBarProps = {
 };
 
 function ProgressBar({ level, currentXP, requiredXP }: ProgressBarProps) {
+    const { t } = useTranslation();
     const progress = requiredXP > 0 ? Math.min(100, (currentXP / requiredXP) * 100) : 0;
 
     return (
         <div className="w-full rounded-xl border border-muted bg-surface p-5 mb-6">
             <div className="mb-4 flex items-center justify-between">
                 <div>
-                    <h2 className="text-2xl font-bold">Level {level}</h2>
+                    <h2 className="text-2xl font-bold">{t('profile.progress_bar.level')} {level}</h2>
                 </div>
 
                 <span className="rounded-lg bg-purple-500/20 px-3 py-2 font-bold
@@ -27,7 +30,7 @@ function ProgressBar({ level, currentXP, requiredXP }: ProgressBarProps) {
             </div>
 
             <p className="mt-6 text-right text-xs text-muted">
-                {requiredXP - currentXP} XP until next level
+                {requiredXP - currentXP} {t('profile.progress_bar.until')}
             </p>
         </div>
     );

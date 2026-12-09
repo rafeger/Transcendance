@@ -12,6 +12,7 @@ import ScoreChart from "../components/profile/ScoreChart";
 import CategoryChart from "../components/profile/CategoryChart";
 import ProgressBar from "../components/profile/ProgressBar";
 import { useMatchHistory, useUserStats } from "../lib/stats";
+import { useTranslation } from "react-i18next";
 
 type Profile = {
     username:   string; 
@@ -19,6 +20,8 @@ type Profile = {
 };
 
 function Profile() {
+    const { t } = useTranslation();
+
     const level = 5;
     const currentXP = 400;
     const requiredXP = 500;
@@ -176,18 +179,18 @@ function Profile() {
 
             <div className="mt-4">
                 <Button type="button" variant="primary" size="md" 
-                onClick={() => setAddFriend(!addFriend)}>Add a friend</Button>
+                onClick={() => setAddFriend(!addFriend)}>{t('profile.add_friend')}</Button>
 
                 {addFriend && (
                     <form onSubmit={handleFriend} 
                     className="mt-4 flex gap-2">
                         <input type="text" value={friendUsername}
                         onChange={(e) => setFriendUsername(e.target.value)}
-                        placeholder="Enter an username..."
+                        placeholder={t('profile.placeholder_friend')}
                         className="min-w-0 rounded-lg border border-white/20
                         bg-slate-800 p-2" />
 
-                        <Button type="submit" variant="primary" size="md">Send</Button>
+                        <Button type="submit" variant="primary" size="md">{t('profile.send')}</Button>
                     </form>
                 )}
             </div>
@@ -197,7 +200,7 @@ function Profile() {
                     <h2 className="text-2xl font-bold">Informations</h2>
                     {!isEdit && (
                         <Button type="button" onClick={handleEdit}
-                        variant="primary" size="md">Modify Profile</Button>
+                        variant="primary" size="md">{t('profile.modify')}</Button>
                     )}
                 </div>
 
@@ -218,8 +221,8 @@ function Profile() {
                     </form>
                 ) : (
                     <div className="mt-6 space-y-4 p-2">
-                        <p>Username: {profile.username || "No information"}</p>
-                        <p>Biography: {profile.bio || "No information"}</p>
+                        <p>Username: {profile.username || t('profile.no_info')}</p>
+                        <p>Biography: {profile.bio || t('profile.no_info')}</p>
                     </div>
                 )}
             </section>
@@ -235,9 +238,9 @@ function Profile() {
                     <p className="mt-4">Loading…</p>
                 ) : (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 mt-4">
-                        <StatCard title="Games played" value={stats.gamesPlayed} />
-                        <StatCard title="Games won" value={stats.wins} />
-                        <StatCard title="Win rate" value={winRate} />
+                        <StatCard title={t('profile.stats_cards.games_played')} value={stats.gamesPlayed} />
+                        <StatCard title={t('profile.stats_cards.games_won')} value={stats.wins} />
+                        <StatCard title={t('profile.stats_cards.win_rate')} value={winRate} />
                         <StatCard title="Best score" value={stats.bestScore} />
                         <StatCard title="Correct answers"
                         value={stats.correctRate === null ? "—" : `${stats.correctRate}%`} />

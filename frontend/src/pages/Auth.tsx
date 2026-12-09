@@ -10,6 +10,7 @@ import {
 import { useAuth } from '../contexts/useAuth';
 import { useTheme } from '../contexts/ThemeContext.tsx';
 import { Input, Button } from '../components/ui';
+import { useTranslation } from 'react-i18next';
 
 type AuthFormData = {
   email:    string;
@@ -18,6 +19,7 @@ type AuthFormData = {
 };
 
 function Auth() {
+  const { t } = useTranslation();
   const { isDark } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
@@ -26,7 +28,6 @@ function Auth() {
   const [isRegister, setRegister] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-    
             
   const currentSchema = isRegister ? registerSchema : loginSchema;
 
@@ -94,7 +95,7 @@ function Auth() {
     "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
     <div className="mx-auto max-w-md text-center">
       <h1 className="mb-6 text-3xl font-bold">
-        {isRegister ? 'Create an account' : 'Welcome!'}
+        {isRegister ? t('auth.sign_up_title') : t('auth.sign_in_title')}
       </h1>
     </div>
 
@@ -111,10 +112,11 @@ function Auth() {
             : 'text-white hover:text-white'
         }`}
       >
-        Sign in
+        {t('auth.button_sign_in')}
       </Button>
       <Button
         type="button" variant='ghost'
+        /*onClick={() => setRegister(true)}*/
         onClick={() => toggleMode(true)}
         className={`rounded-md px-4 py-2 font-medium transition ${
           isRegister
@@ -122,7 +124,7 @@ function Auth() {
             : 'text-white hover:text-white'
         }`}
       >
-        Register
+        {t('auth.button_sign_up')}
       </Button>
     </div>
    <div className="mt-4 mx-auto max-w-md">
@@ -135,7 +137,7 @@ function Auth() {
     className="w-full rounded-md px-4 py-2 font-medium transition
       bg-purple-400 text-white hover:bg-purple-500"
   >
-    Se connecter avec 42
+    {t('auth.login42')}
   </Button>
 </div>
     {/* Affichage erreur serveur */}
@@ -149,9 +151,9 @@ function Auth() {
     {isRegister && (
       <div className='mx-auto w-50'>
         <Input { ... register('username')}
-          label='Username'
+          label={t('auth.username')}
           type="text"
-          placeholder="Your username"
+          placeholder={t('auth.placeholder_name')}
         />
         {errors.username && (
         <p className="mt-1 text-xs text-red-400">{errors.username.message}</p>
@@ -162,10 +164,10 @@ function Auth() {
       <div className='mx-auto w-50'>
         <Input 
         { ... register('email')}
-        label='Email'
+        label={t('auth.email')}
         id="email"
         type="text"
-        placeholder="Your email"
+        placeholder={t('auth.placeholder_email')}
         />
         {errors.email && (
           <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>
@@ -175,11 +177,10 @@ function Auth() {
       <div className='mx-auto w-120 flex pl-35'>
         <Input 
         { ... register('password')}
-        label='Password'
+        label={t('auth.password')}
         id="password"
         type={showPassword ? 'text' : 'password'}
-   
-        placeholder="Your password" 
+        placeholder={t('auth.placeholder_password')}
         />
         <Button
           type="button" variant='ghost'
@@ -200,7 +201,7 @@ function Auth() {
       >
         {isSubmitting
         ? 'Loading...'
-        : isRegister ? 'Create an account' : 'Login'}
+        : isRegister ? t('auth.register') : t('auth.login')}
       </Button>
     </form>
   </main>

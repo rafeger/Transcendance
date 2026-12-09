@@ -8,12 +8,14 @@ import type { RoomState } from '../types/room';
 import { useTheme } from '../contexts/ThemeContext';
 import { Card, Button, Input, useToast } from '../components/ui';
 import { roomErrorMessage } from '../lib/roomErrors';
+import { useTranslation } from 'react-i18next';
 
 function Lobby() {
     const { isDark } = useTheme();
     const navigate = useNavigate();
     const { showToast } = useToast();
     const [codeQuiz, setCodeQuiz] = useState("");
+    const { t } = useTranslation();
 
     const [pending, setPending] = useState(false);
     const { rooms, currentRoom, createRoom, joinRoom } = useRoom();
@@ -55,16 +57,16 @@ function Lobby() {
     "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
             <div className="mx-auto max-w-3xl">
             <h1 className="text-center text-4xl font-bold">Lobby Quiz Arena</h1>
-                <p className="text-center mt-4">Join your friends be ready to play!</p>
+                <p className="text-center mt-4">{t('quiz.text_join')}</p>
             </div>
 
             {}
             {currentRoom && (
                 <section className="mt-10 mx-auto max-w-3xl">
                     <Card padding="lg" className="flex items-center justify-between gap-4">
-                        <p>You are in the room <strong>{currentRoom.name}</strong> ({currentRoom.code}).</p>
+                        <p>{t('join_room.text_notif')} <strong>{currentRoom.name}</strong> ({currentRoom.code}).</p>
                         <Button onClick={() => navigate(`/room/${currentRoom.code}`)}>
-                            Back to my room
+                            {t('join_room.button')}
                         </Button>
                     </Card>
                 </section>
@@ -82,33 +84,33 @@ function Lobby() {
                 <Card as="article" padding="lg" className={`text-center ${isDark
                                 ? "bg-purple-600"
                                 : "bg-pink-200"}`}>
-                    <h2 className="text-2xl font-bold">Join a Room</h2>
+                    <h2 className="text-2xl font-bold">{t('join_room.title')}</h2>
                     <p className="mt-2 text-sm">
-                        Enter the quiz code to join your friends
+                        {t('join_room.text')}
                     </p>
 
                     <form onSubmit={handleJoinLobby}
                     className="mt-6 flex flex-col gap-4 sm:flex-row">
                         <div className="flex">
-                            <Input label="" type="text" placeholder="Enter the quiz code"
+                            <Input label="" type="text" placeholder={t('join_room.placeholder')}
                             value={codeQuiz} onChange={(e) => setCodeQuiz(e.target.value)} />
                         </div>
-                        <Button type="submit" loading={pending}>Join a room</Button>
+                        <Button type="submit" loading={pending}>{t('join_room.title')}</Button>
                     </form>
                 </Card>
             </section>
 
             <section className="mx-auto mt-12 max-w-5xl">
                 <div className="mb-6 flex items-center justify-between">
-                    <h2 className="text-2xl font-bold">Public Rooms</h2>
+                    <h2 className="text-2xl font-bold">{t('join_room.public')}</h2>
                     <span className="text-sm">
-                        {rooms.length} rooms available
+                        {rooms.length} {t('join_room.available')}
                     </span>
                 </div>
 
                 {rooms.length === 0 ? (
                     <p className="text-center text-muted">
-                        No public room yet. Create one!
+                        {t('join_room.no_public')}
                     </p>
                 ) : (
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
