@@ -37,7 +37,9 @@ export class FriendsController {
   }
 
   @Delete('requests/:id')//refuse demande d'ami recue/annuler une demande d'ami envoye
-  cancelRequest(@Req() req: Request & { user: JwtPayload }) {
+  cancelRequest(
+    @Param('id', ParseIntPipe) id: number, 
+    @Req() req: Request & { user: JwtPayload }) {
     return this.friendsService.cancelRequest(req.user.sub);
   }
 
@@ -63,6 +65,7 @@ export class FriendsController {
 
   @Delete(':friendId')
   removeFriend(
+     @Param('frienId', ParseIntPipe) friendId: number, 
     @Req() req: Request & { user: JwtPayload }) {
     return this.friendsService.removeFriend(req.user.sub);
   }
