@@ -135,25 +135,25 @@ export class AuthService {
   async enable2FA(userId: number): Promise<{ secret: string }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: PUBLIC_USER_SELECT,
+      select: twoFactorSecret, twoFactorEnabled,
     });
     if (user.twoFactorEnabled) {
       return { secret: user.twoFactorSecret }
     }
     const secret = speakeasy.generateSecret().base32
-    await this.prisma.user.create({data :{twoFactorSecret: secret}})
+    await this.prisma.user.update({data :{twoFactorSecret: secret}})
     return { secret }
   }
 
   async disable2FA(userId: number): Promise<{ message: string }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: PUBLIC_USER_SELECT,
+      select: twoFactorEnabled,
     });
     if (!user.twoFactorEnabled) {
       return { message: '2FA is already disabled' }
     }
-    await this.prisma.user.create({data :{twoFactorEnabled: false}})
+    await this.prisma.user.update({data :{twoFactorEnabled: false}})
     return { message: '2FA disabled successfully' }
   }
 
@@ -164,7 +164,7 @@ export class AuthService {
     try {
       const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: PUBLIC_USER_SELECT,
+      select: twoFactorSecret,
     });
       const verified = speakeasy.totp.verify({
         secret: user.twoFactorSecret,
