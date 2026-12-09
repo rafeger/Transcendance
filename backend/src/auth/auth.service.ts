@@ -74,7 +74,7 @@ export class AuthService {
   }
 
   async loginWith42(code: string, redirectUri: string) {
-    const clientId = this.config.getOrThrow('OAUTH_CLIENT_ID');
+    const clientId = this.config.getOrThrow('OAUTH_CLIENT_UID');
     const clientSecret = this.config.getOrThrow('OAUTH_CLIENT_SECRET');
 
     const body = new URLSearchParams({
