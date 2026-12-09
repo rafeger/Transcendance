@@ -5,13 +5,16 @@
 //   - elle reçoit les joueurs et les questions déjà tirées ;
 //   - elle émet ses messages via `emit` (la gateway les diffusera au salon) ;
 //   - elle lit l'heure via une Clock injectée (testable sans attendre).
-// C'est elle qui fait autorité : timer, acceptation des réponses, points.
+// C'est elle qui fait autorité : timer, acceptation des réponses, points,
+// pouvoirs (§1.7).
 
 import { systemClock, type Clock, type TimerHandle } from './clock.js';
 import {
   ANSWER_GRACE_MS,
   COUNTDOWN_MS,
+  FREEZE_MS,
   POINTS_BASE,
+  POWER_STREAK,
   QUESTION_DURATION_MS,
   REVEAL_DURATION_MS,
   type Ack,
@@ -19,6 +22,10 @@ import {
   type CountdownPayload,
   type GameOverPayload,
   type GameSnapshot,
+  type PowerKind,
+  type PowerLine,
+  type PowerUse,
+  type PowerUsedPayload,
   type QuestionPayload,
   type RevealPayload,
   type ChoiceId,
@@ -47,12 +54,22 @@ export type SessionEvent =
   | 'question:new'
   | 'question:progress'
   | 'question:reveal'
+  | 'power:used'
   | 'game:over';
 
 export type SessionEmit = <E extends SessionEvent>(
   event: E,
   payload: Parameters<ServerToClientEvents[E]>[0],
 ) => void;
+
+/** Statistiques d'un joueur sur la partie (enregistrées, pas envoyées). */
+export interface PlayerStats {
+  userId: number;
+  /** Réponses données, justes ou fausses. */
+  answeredCount: number;
+  /** Temps moyen de ces réponses (ms, secondes gelées exclues) ; null si aucune. */
+  avgResponseMs: number | null;
+}
 
 /** Résultat final, transmis à `onFinished` (pour l'enregistrement en base). */
 export interface SessionResult {
@@ -61,6 +78,7 @@ export interface SessionResult {
   winnerId: number | null;
   /** true si la partie s'est arrêtée avant la dernière question (forfaits). */
   endedEarly: boolean;
+  stats: PlayerStats[];
 }
 
 export interface SessionOptions {
@@ -73,7 +91,11 @@ export interface SessionOptions {
   onFinished?: (result: SessionResult) => void;
   /** Le joueur a-t-il au moins un onglet connecté ? (défaut : oui) */
   isConnected?: (userId: number) => boolean;
+  /** Temps pour répondre à une question (réglage du salon, défaut : 15 s). */
+  questionDurationMs?: number;
   clock?: Clock;
+  /** Tirage du 50/50, dans [0, 1[ (défaut : Math.random ; fixé dans les tests). */
+  random?: () => number;
 }
 
 interface PlayerState {
@@ -82,12 +104,24 @@ interface PlayerState {
   correctCount: number;
   /** Somme des temps de réponse des bonnes réponses (départage). */
   totalCorrectMs: number;
+  /** Réponses données (justes ou fausses) et somme de leurs temps. */
+  answeredCount: number;
+  totalAnswerMs: number;
   forfeit: boolean;
+  /** Un pouvoir en réserve (au plus un). */
+  powerAvailable: boolean;
+  correctStreak: number;
+  missedStreak: number;
 }
 
 interface Submission {
   choiceId: ChoiceId;
   receivedAt: number;
+}
+
+/** Pouvoir utilisé sur la question en cours, et à quel instant. */
+interface StoredPowerUse extends PowerUse {
+  usedAt: number;
 }
 
 /**
@@ -103,6 +137,16 @@ export function computePoints(
   return Math.round(
     POINTS_BASE[difficulty] * (0.5 + (0.5 * remaining) / durationMs),
   );
+}
+
+/** Ce que le joueur voit de son pouvoir (sans l'heure interne). */
+function publicUse(use: StoredPowerUse): PowerUse {
+  return {
+    power: use.power,
+    removed: [...use.removed],
+    deadline: use.deadline,
+    frozenUntil: use.frozenUntil,
+  };
 }
 
 type RankInput = Omit<RankingLine, 'rank'>;
@@ -145,6 +189,8 @@ export class GameSession {
   private deadline = 0;
   private timer: TimerHandle | null = null;
   private submissions = new Map<number, Submission>();
+  // pouvoirs utilisés sur la question en cours (un au plus par joueur)
+  private powerUses = new Map<number, StoredPowerUse>();
   // derniers messages envoyés : de quoi reconstruire l'écran (snapshot)
   private lastCountdown: CountdownPayload | null = null;
   private lastQuestion: QuestionPayload | null = null;
@@ -155,7 +201,9 @@ export class GameSession {
   private readonly emit: SessionEmit;
   private readonly onFinished?: (result: SessionResult) => void;
   private readonly isConnected: (userId: number) => boolean;
+  private readonly questionDurationMs: number;
   private readonly clock: Clock;
+  private readonly random: () => number;
 
   constructor(options: SessionOptions) {
     if (options.players.length === 0 || options.questions.length === 0) {
@@ -167,13 +215,21 @@ export class GameSession {
       score: 0,
       correctCount: 0,
       totalCorrectMs: 0,
+      answeredCount: 0,
+      totalAnswerMs: 0,
       forfeit: false,
+      powerAvailable: false,
+      correctStreak: 0,
+      missedStreak: 0,
     }));
     this.questions = options.questions;
     this.emit = options.emit;
     this.onFinished = options.onFinished;
     this.isConnected = options.isConnected ?? (() => true);
+    this.questionDurationMs =
+      options.questionDurationMs ?? QUESTION_DURATION_MS;
     this.clock = options.clock ?? systemClock;
+    this.random = options.random ?? Math.random;
   }
 
   get currentPhase(): GamePhase | 'WAITING' {
@@ -205,6 +261,9 @@ export class GameSession {
       reveal: this.phase === 'REVEAL' ? this.lastReveal : null,
       scores: this.players.map((p) => ({ userId: p.userId, score: p.score })),
       forfeits: this.players.filter((p) => p.forfeit).map((p) => p.userId),
+      powers: this.powerLines(),
+      myPower: inQuestionOrReveal ? this.myPowerUse(userId) : null,
+      powersUsed: inQuestionOrReveal ? this.powersUsed() : [],
       over: this.lastOver,
     };
   }
@@ -233,10 +292,14 @@ export class GameSession {
       return { ok: false, code: 'WRONG_QUESTION' };
     if (this.submissions.has(userId))
       return { ok: false, code: 'ALREADY_ANSWERED' };
-    if (now > this.deadline + ANSWER_GRACE_MS)
+    if (now > this.deadlineOf(userId) + ANSWER_GRACE_MS)
       return { ok: false, code: 'TOO_LATE' };
     const question = this.questions[this.index];
-    if (!question.choices.some((c) => c.id === choiceId)) {
+    const removed = this.powerUses.get(userId)?.removed ?? [];
+    if (
+      !question.choices.some((c) => c.id === choiceId) ||
+      removed.includes(choiceId as ChoiceId)
+    ) {
       return { ok: false, code: 'INVALID_CHOICE' };
     }
 
@@ -252,6 +315,61 @@ export class GameSession {
     });
     this.closeQuestionIfEveryoneAnswered();
     return { ok: true };
+  }
+
+  /**
+   * power:use — utilise le pouvoir en réserve sur la question en cours,
+   * avant d'y répondre (§1.7). Le résultat (choix retirés, nouvelle
+   * échéance) ne part que dans l'accusé : le salon apprend seulement qui a
+   * utilisé quoi.
+   */
+  usePower(
+    userId: number,
+    questionIndex: number,
+    power: PowerKind,
+  ): Ack<{ use: PowerUse }> {
+    const now = this.clock.now();
+    const player = this.player(userId);
+    if (!player || player.forfeit) return { ok: false, code: 'INVALID_STATE' };
+    if (this.phase === 'REVEAL' && questionIndex === this.index) {
+      return { ok: false, code: 'TOO_LATE' };
+    }
+    if (this.phase !== 'QUESTION') return { ok: false, code: 'INVALID_STATE' };
+    if (questionIndex !== this.index)
+      return { ok: false, code: 'WRONG_QUESTION' };
+    if (this.submissions.has(userId))
+      return { ok: false, code: 'ALREADY_ANSWERED' };
+    if (now > this.deadlineOf(userId) + ANSWER_GRACE_MS)
+      return { ok: false, code: 'TOO_LATE' };
+    if (!player.powerAvailable) return { ok: false, code: 'NO_POWER' };
+    const question = this.questions[this.index];
+    // un 50/50 sur Vrai / Faux donnerait la réponse : refusé, pouvoir gardé
+    if (power === 'fiftyFifty' && question.type === 'boolean') {
+      return { ok: false, code: 'POWER_NOT_ALLOWED' };
+    }
+
+    const use: StoredPowerUse =
+      power === 'fiftyFifty'
+        ? {
+            power,
+            removed: this.pickRemovedChoices(question),
+            deadline: this.deadline,
+            frozenUntil: null,
+            usedAt: now,
+          }
+        : {
+            power,
+            removed: [],
+            deadline: this.deadline + FREEZE_MS,
+            frozenUntil: now + FREEZE_MS,
+            usedAt: now,
+          };
+    player.powerAvailable = false;
+    this.powerUses.set(userId, use);
+    // gel : la révélation attend la plus lointaine des échéances
+    if (power === 'freeze') this.scheduleReveal();
+    this.emit('power:used', this.toPowerUsed(userId, use));
+    return { ok: true, use: publicUse(use) };
   }
 
   /** Un joueur s'est (dé)connecté : il ne bloque plus la question en cours. */
@@ -294,8 +412,9 @@ export class GameSession {
     const now = this.clock.now();
     this.phase = 'QUESTION';
     this.submissions = new Map();
+    this.powerUses = new Map();
     this.questionStartedAt = now;
-    this.deadline = now + QUESTION_DURATION_MS;
+    this.deadline = now + this.questionDurationMs;
 
     // construit champ par champ : la bonne réponse ne part jamais (§1.6)
     this.lastReveal = null;
@@ -309,11 +428,22 @@ export class GameSession {
       text: question.text,
       choices: question.choices.map((c) => ({ id: c.id, text: c.text })),
       deadline: this.deadline,
-      durationMs: QUESTION_DURATION_MS,
+      durationMs: this.questionDurationMs,
     };
     this.emit('question:new', this.lastQuestion);
-    // les réponses restent acceptées jusqu'à deadline + tolérance (§1.1)
-    this.schedule(QUESTION_DURATION_MS + ANSWER_GRACE_MS, () => this.reveal());
+    this.scheduleReveal();
+  }
+
+  // les réponses restent acceptées jusqu'à l'échéance + tolérance (§1.1) ;
+  // après un gel, c'est l'échéance la plus lointaine qui compte
+  private scheduleReveal(): void {
+    const latest = Math.max(
+      this.deadline,
+      ...[...this.powerUses.values()].map((use) => use.deadline),
+    );
+    this.schedule(latest + ANSWER_GRACE_MS - this.clock.now(), () =>
+      this.reveal(),
+    );
   }
 
   private closeQuestionIfEveryoneAnswered(): void {
@@ -330,9 +460,12 @@ export class GameSession {
     const now = this.clock.now();
     const question = this.questions[this.index];
     this.phase = 'REVEAL';
+    // un pouvoir gagné à la dernière question ne servirait à rien
+    const canGrant = this.index < this.questions.length - 1;
 
     const results: AnswerResult[] = this.players.map((player) => {
       const sub = this.submissions.get(player.userId);
+      const powerUsed = this.powerUses.get(player.userId)?.power ?? null;
       if (!sub) {
         return {
           userId: player.userId,
@@ -340,12 +473,18 @@ export class GameSession {
           correct: false,
           points: 0,
           responseMs: null,
+          powerUsed,
+          powerGranted: this.updateStreak(player, false, canGrant),
         };
       }
-      const responseMs = sub.receivedAt - this.questionStartedAt;
+      const remaining = this.remainingAt(player.userId, sub.receivedAt);
+      // = reçu - début de la question, moins le temps gelé
+      const responseMs = this.questionDurationMs - remaining;
+      player.answeredCount += 1;
+      player.totalAnswerMs += responseMs;
       const correct = sub.choiceId === question.correctChoiceId;
       const points = correct
-        ? computePoints(question.difficulty, this.deadline - sub.receivedAt)
+        ? computePoints(question.difficulty, remaining, this.questionDurationMs)
         : 0;
       if (correct) {
         player.score += points;
@@ -358,6 +497,8 @@ export class GameSession {
         correct,
         points,
         responseMs,
+        powerUsed,
+        powerGranted: this.updateStreak(player, correct, canGrant),
       };
     });
 
@@ -368,6 +509,7 @@ export class GameSession {
       correctChoiceId: question.correctChoiceId,
       results,
       scores: this.players.map((p) => ({ userId: p.userId, score: p.score })),
+      powers: this.powerLines(),
       nextAt,
     };
     this.emit('question:reveal', this.lastReveal);
@@ -396,7 +538,108 @@ export class GameSession {
       gameId: this.gameId,
     };
     this.emit('game:over', this.lastOver);
-    this.onFinished?.({ gameId: this.gameId, ranking, winnerId, endedEarly });
+    this.onFinished?.({
+      gameId: this.gameId,
+      ranking,
+      winnerId,
+      endedEarly,
+      stats: this.players.map((p) => ({
+        userId: p.userId,
+        answeredCount: p.answeredCount,
+        avgResponseMs:
+          p.answeredCount > 0
+            ? Math.round(p.totalAnswerMs / p.answeredCount)
+            : null,
+      })),
+    });
+  }
+
+  /** Mon échéance : celle de la question, repoussée par un gel. */
+  private deadlineOf(userId: number): number {
+    return this.powerUses.get(userId)?.deadline ?? this.deadline;
+  }
+
+  /**
+   * Temps restant au moment de la réponse. Gel : le chrono est resté arrêté
+   * FREEZE_MS à sa valeur du moment où le pouvoir a été utilisé.
+   */
+  private remainingAt(userId: number, receivedAt: number): number {
+    const use = this.powerUses.get(userId);
+    const remaining = this.deadlineOf(userId) - receivedAt;
+    if (use?.power !== 'freeze') return remaining;
+    return Math.min(this.deadline - use.usedAt, remaining);
+  }
+
+  // 50/50 : garde la bonne réponse et UN mauvais choix tiré au hasard (en
+  // retirer toujours les mêmes trahirait la bonne réponse)
+  private pickRemovedChoices(question: SessionQuestion): ChoiceId[] {
+    const wrong = question.choices
+      .map((c) => c.id)
+      .filter((id) => id !== question.correctChoiceId);
+    const kept = wrong[Math.floor(this.random() * wrong.length)];
+    return wrong.filter((id) => id !== kept);
+  }
+
+  /**
+   * Met à jour les séries après une question (§1.7). Une série de 3 repart
+   * de zéro ; elle donne un pouvoir si la réserve est vide. Renvoie true si
+   * un pouvoir vient d'être gagné.
+   */
+  private updateStreak(
+    player: PlayerState,
+    correct: boolean,
+    canGrant: boolean,
+  ): boolean {
+    if (player.forfeit) return false;
+    if (correct) {
+      player.correctStreak += 1;
+      player.missedStreak = 0;
+    } else {
+      player.missedStreak += 1;
+      player.correctStreak = 0;
+    }
+    if (
+      player.correctStreak < POWER_STREAK &&
+      player.missedStreak < POWER_STREAK
+    ) {
+      return false;
+    }
+    player.correctStreak = 0;
+    player.missedStreak = 0;
+    if (player.powerAvailable || !canGrant) return false;
+    player.powerAvailable = true;
+    return true;
+  }
+
+  private powerLines(): PowerLine[] {
+    return this.players.map((p) => ({
+      userId: p.userId,
+      available: p.powerAvailable,
+      correctStreak: p.correctStreak,
+      missedStreak: p.missedStreak,
+    }));
+  }
+
+  /** Mon pouvoir utilisé sur la question en cours. */
+  private myPowerUse(userId: number): PowerUse | null {
+    const use = this.powerUses.get(userId);
+    return use ? publicUse(use) : null;
+  }
+
+  private powersUsed(): PowerUsedPayload[] {
+    return [...this.powerUses].map(([userId, use]) =>
+      this.toPowerUsed(userId, use),
+    );
+  }
+
+  private toPowerUsed(userId: number, use: StoredPowerUse): PowerUsedPayload {
+    return {
+      ts: use.usedAt,
+      index: this.index,
+      userId,
+      power: use.power,
+      deadline: use.deadline,
+    };
   }
 
   private activePlayers(): PlayerState[] {

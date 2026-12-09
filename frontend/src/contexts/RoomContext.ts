@@ -18,6 +18,8 @@ export type CreateRoomInput = {
   name: string;
   maxPlayers: number;
   isPublic: boolean;
+  /** Réglages choisis dans le formulaire (sinon ceux par défaut). */
+  settings?: RoomSettings;
 };
 
 export type RoomContextType = {

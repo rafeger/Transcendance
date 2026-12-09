@@ -1,21 +1,18 @@
 import { CartesianGrid, Line, XAxis, YAxis,
     ResponsiveContainer, LineChart, Tooltip } from 'recharts';
-import type { MatchHistory } from '../../types/history';
 
 type Props = {
-    histories: MatchHistory[];
+    /** Scores des dernières parties, de la plus ancienne à la plus récente. */
+    scores: { date: string | null; score: number }[];
 };
 
-function ScoreChart({ histories }: Props) {
-    const sortedMatches = [...histories].sort((a, b) => 
-    new Date(a.date).getTime() - new Date(b.date).getTime());
-
-    const chartData = sortedMatches.map((match, index) => ({
-        match: `Match ${index + 1}`, score: match.score,
+function ScoreChart({ scores }: Props) {
+    const chartData = scores.map((game, index) => ({
+        match: `Game ${index + 1}`, score: game.score,
     }));
 
-    if (histories.length === 0) {
-        return <p>No match data available</p>;
+    if (scores.length === 0) {
+        return <p className="mt-6">No game played yet.</p>;
     }
 
     return (

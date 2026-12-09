@@ -7,7 +7,7 @@ import { roomErrorMessage } from "../lib/roomErrors";
 import PlayerCard from "../components/room/PlayerCard";
 import SettingsPanel from "../components/room/SettingsPanel";
 import GameScreen from "../components/game/GameScreen";
-import { MIN_PLAYERS, type RoomSettings } from "../types/game";
+import type { RoomSettings } from "../types/game";
 
 function Room() {
     const { code = "" } = useParams();
@@ -18,8 +18,10 @@ function Room() {
     // true while waiting for the server: buttons are disabled in between
     const [pending, setPending] = useState(false);
 
-    // not loaded yet (first load, refresh, recon) wait for server
-    if (!isSynced) {
+    // not loaded yet (first load, refresh): wait for the server. During a
+    // reconnection we already know the room: keep showing it (the banner
+    // of the layout says we are reconnecting) instead of a blank page
+    if (!isSynced && !currentRoom) {
         return (
             <main className="min-h-screen bg-slate-950 p-10 text-white">
                 <p>Loading…</p>
@@ -71,6 +73,9 @@ function Room() {
     // même règle que le serveur (RoomsService.start)
     //const canStart = room.players.length >= MIN_PLAYERS && readyCount === room.players.length;
     const notReadyPlayer = room.players.filter((player) => !player.ready).map((player) => player.displayName);
+    // même règle que le serveur (RoomsService.setReady) : la partie part
+    // toute seule quand le salon est plein et que tout le monde est prêt
+    const missingPlayers = room.maxPlayers - room.players.length;
 
     async function handleLeaveRoom() {
         setPending(true);
@@ -171,9 +176,11 @@ function Room() {
                                 Start the game
                             </button>
                             */}
-                            {room.players.length < MIN_PLAYERS ? (
+                            {missingPlayers > 0 ? (
                                 <p className="mt-2 text-center text-sm text-slate-400">
-                                    Waiting for at least one more player.
+                                    Waiting for {missingPlayers} more player{missingPlayers > 1 ? "s" : ""}: the
+                                    game starts when the room is full ({room.maxPlayers} players) and everyone
+                                    is ready.
                                 </p>
                             ) : notReadyPlayer.length > 0 ?(
                                 <p className="text-center text-slate-300">

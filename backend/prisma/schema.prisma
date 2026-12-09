@@ -88,6 +88,7 @@ model Game {
 
 
   @@index([categoryId])
+  @@index([status, endedAt]) // stats : parties terminées, les plus récentes d'abord (#28)
 }
 
 model Category {
@@ -137,6 +138,8 @@ model GamePlayer {
   id         Int       @id @default(autoincrement())
   score        Int       @default(0)
   correctCount Int       @default(0) // bonnes réponses dans la partie
+  answeredCount Int       @default(0) // réponses données, justes ou fausses (#27)
+  avgResponseMs Int? // temps moyen de ces réponses en ms ; null si aucune (#27)
   forfeit      Boolean   @default(false) // déconnecté > 15 s ou room:leave en cours de partie
   rank         Int? // 1 = vainqueur ; null tant que la partie n'est pas finie
   joinedAt     DateTime  @default(now())

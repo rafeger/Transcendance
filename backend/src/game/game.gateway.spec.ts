@@ -11,6 +11,7 @@ import type { GameResultsService } from './game-results.service.js';
 import { NotEnoughQuestionsError } from '../questions/questions.service.js';
 import {
   COUNTDOWN_MS,
+  DEFAULT_SETTINGS,
   GAME_GRACE_MS,
   LOBBY_GRACE_MS,
   REVEAL_DURATION_MS,
@@ -19,6 +20,8 @@ import {
 
 const alice = { userId: 1, displayName: 'alice', avatarUrl: null };
 const bob = { userId: 2, displayName: 'bob', avatarUrl: null };
+const carol = { userId: 3, displayName: 'carol', avatarUrl: null };
+const dave = { userId: 4, displayName: 'dave', avatarUrl: null };
 
 const prepared: PreparedGame = {
   gameId: 7,
@@ -43,6 +46,7 @@ function socketOf(userId: number): Socket {
 
 describe('GameGateway', () => {
   let rooms: RoomsService;
+  let registry: SocketRegistryService;
   let gateway: GameGateway;
   let sent: { to: string; event: string; data: unknown }[];
   let roomStates: RoomState[];
@@ -72,7 +76,7 @@ describe('GameGateway', () => {
       setLifecycleHooks: (h: RoomLifecycleHooks) => (hooks = h),
     } as unknown as EventsGateway;
     // les deux joueurs ont un onglet connecté (sinon le moteur ne les attend pas)
-    const registry = new SocketRegistryService();
+    registry = new SocketRegistryService();
     registry.add(1, socketOf(1));
     registry.add(2, socketOf(2));
     gateway = new GameGateway(
@@ -162,6 +166,45 @@ describe('GameGateway', () => {
     expect(roomStates.at(-1)?.state).toBe('FINISHED');
   });
 
+  it('la durée de chaque question suit le réglage du salon', async () => {
+    // le salon d'alice et bob part tout seul (plein et prêt) : on en ouvre
+    // un second, réglé sur 20 s avant que les joueurs se déclarent prêts
+    registry.add(3, socketOf(3));
+    registry.add(4, socketOf(4));
+    const slow = rooms.create(carol, {
+      name: 'Lent',
+      maxPlayers: 2,
+      isPublic: false,
+    }).code;
+    rooms.updateSettings(3, { ...DEFAULT_SETTINGS, secondsPerQuestion: 20 });
+    rooms.join(dave, slow);
+    rooms.setReady(3, true);
+    rooms.setReady(4, true);
+    await gateway.startRoom(slow);
+    vi.advanceTimersByTime(COUNTDOWN_MS);
+
+    const question = sent.find(
+      (s) => s.to === `room:${slow}` && s.event === 'question:new',
+    )?.data as { durationMs: number; deadline: number };
+    expect(question.durationMs).toBe(20_000);
+    expect(question.deadline - Date.now()).toBe(20_000);
+  });
+
+  it('power:use : relayé au moteur de la partie du joueur', async () => {
+    const power = { questionIndex: 0, power: 'freeze' as const };
+    expect(gateway.handlePower(power, socketOf(99))).toEqual({
+      ok: false,
+      code: 'INVALID_STATE',
+    });
+    await gateway.startRoom(code);
+    vi.advanceTimersByTime(COUNTDOWN_MS);
+    // pas encore de série de 3 : rien en réserve
+    expect(gateway.handlePower(power, socketOf(1))).toEqual({
+      ok: false,
+      code: 'NO_POWER',
+    });
+  });
+
   it('answer:submit hors partie : INVALID_STATE', () => {
     expect(
       gateway.handleAnswer({ questionIndex: 0, choiceId: 'a' }, socketOf(1)),
@@ -187,7 +230,7 @@ describe('GameGateway', () => {
     it('délai de grâce : 15 s en partie, 5 s sinon', async () => {
       const lobbyCode = rooms.create(
         { userId: 3, displayName: 'carol', avatarUrl: null },
-        { name: 'Lobby', maxPlayers: 4, isPublic: true},
+        { name: 'Lobby', maxPlayers: 4, isPublic: true },
       ).code;
       expect(hooks.graceMs(rooms.getRoom(lobbyCode)!)).toBe(LOBBY_GRACE_MS);
       await gateway.startRoom(code);

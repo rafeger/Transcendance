@@ -2,49 +2,17 @@ import { useState } from "react";
 import { Card, Button } from "../components/ui";
 import { useAuth } from "../contexts/useAuth";
 import { useTheme } from "../contexts/ThemeContext";
+import { useLeaderboard } from "../lib/stats";
 
-type Player = {
-    username: string;
-    points: number;
-    isCurrentUser?: boolean;
-};
-
-const listPlayers: Player[] = [
-    { username: "Thomas", points: 2400 },
-    { username: "Albert", points: 2200 },
-    { username: "Theo", points: 1800 },
-    { username: "Beatrice", points: 3500 },
-    { username: "Lisa", points: 5800 },
-    { username: "Franck", points: 4100 },
-    { username: "Vero", points: 1200 },
-    { username: "AAA", points: 200 },
-    { username: "BBB", points: 400 },
-    { username: "CCC", points: 9600 },
-    { username: "DDD", points: 2500 },
-    { username: "123", points: 6700 },
-    { username: "456", points: 8100 },
-    { username: "789", points: 4500 },
-    { username: "Player111", points: 3600 },
-];
-
+// Classement réel (API #28) : par points, puis victoires ; 10 joueurs par
+// page, et ma ligne à part.
 function Ranking() {
     const { user } = useAuth();
     const { isDark } = useTheme();
-
     const [currentPage, setCurrentPage] = useState(1);
-    const playersPerPage = 8;
-    const currentUsername = user?.userName || "GuestPlayer";
-    const players: Player[] = [ ...listPlayers,
-        { username: currentUsername, points: 1250, isCurrentUser: true },
-    ];
-    const sortedPlayers = [...players].sort((a, b) => b.points - a.points);
-    const rankedPlayers = sortedPlayers.map((player, index) => ({
-        ...player, position: index + 1,
-    }));
-    const currentPlayer = rankedPlayers.find((player) => player.isCurrentUser);
-    const totalPages = Math.ceil(rankedPlayers.length / playersPerPage);
-    const startIndex = (currentPage - 1) * playersPerPage;
-    const currentPlayers = rankedPlayers.slice(startIndex, startIndex + playersPerPage);
+    const { data, isError } = useLeaderboard(currentPage);
+    const me = data?.me ?? null;
+    const totalPages = Math.max(1, data?.meta.totalPages ?? 1);
 
     return (
         <main className={`min-h-screen px-4 py-12 ${isDark ?
@@ -55,47 +23,58 @@ function Ranking() {
                 <Card padding="md" className="mb-8 bg-surface">
                     <h2 className="mb-3 text-xl font-semibold">Your ranking</h2>
 
-                    {currentPlayer ? (
+                    {me ? (
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="font-semibold">
-                                    {currentPlayer.username}
+                                    {me.userName}
                                 </p>
                                 <p className="text-sm text-muted">
-                                    {currentPlayer.points} pts
+                                    {me.score} pts · {me.gamesPlayed} games · {me.wins} won
                                 </p>
                             </div>
 
                             <p className="text-2xl font-bold">
-                                #{currentPlayer.position}
+                                #{me.rank}
                             </p>
                         </div>
                     ) : (
-                        <p>Ranking unavailable</p>
+                        <p>{data ? "Finish a game to be ranked." : isError ? "Ranking unavailable" : "Loading…"}</p>
                     )}
                 </Card>
 
                 <Card padding="md" className='bg-surface'>
                     <h2 className="mb-6 text-xl font-semibold">Global ranking</h2>
+                    {data && data.data.length === 0 && (
+                        <p className="text-center text-muted">No finished game yet.</p>
+                    )}
                     <div className="space-y-3">
-                        {currentPlayers.map((player) => (
-                        <div key={player.username} className={`flex items-center
-                        justify-between rounded-lg border p-4
-                        ${player.isCurrentUser ? "border-primary bg-primary/20" :
+                        {data?.data.map((player) => {
+                        const isMe = player.userId === user?.id;
+                        return (
+                        <div key={player.userId} className={`flex items-center
+                        justify-between gap-3 rounded-lg border p-4
+                        ${isMe ? "border-primary bg-primary/20" :
                                                  "border-muted"
                         }`}>
-                            <div className="flex items-center gap-4">
-                                <span className="w-8 font-bold">#{player.position}</span>
-                                <span className="font-medium">{player.username}
-                                    {player.isCurrentUser && (
+                            <div className="flex min-w-0 items-center gap-4">
+                                <span className="w-8 font-bold">#{player.rank}</span>
+                                <img src={player.avatarUrl} alt="" className="size-8 rounded-full object-cover" />
+                                <span className="truncate font-medium">{player.userName}
+                                    {isMe && (
                                         <span className="ml-2 text-sm text-primary">(You)</span>
                                     )}
                                 </span>
                             </div>
 
-                            <span className="font-semibold">{player.points} pts</span>
+                            <span className="shrink-0 text-right font-semibold">{player.score} pts
+                                <span className="block text-xs font-normal text-muted">
+                                    {player.gamesPlayed} games · {player.wins} won
+                                </span>
+                            </span>
                         </div>
-                        ))}
+                        );
+                        })}
                     </div>
 
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
@@ -105,7 +84,7 @@ function Ranking() {
 
                         {Array.from({ length: totalPages }, (_, index) => index + 1)
                         .map((page) => (
-                            <Button type="button" variant={currentPage === page ?
+                            <Button key={page} type="button" variant={currentPage === page ?
                             "primary" : "secondary"}
                             onClick={() => setCurrentPage(page)}>{page}</Button>
                         ))}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGame } from "../../contexts/useGame";
 import { useAuth } from "../../contexts/useAuth";
@@ -6,10 +6,11 @@ import { useRoom } from "../../contexts/useRoom";
 import { useToast } from "../ui";
 import { useRemainingMs } from "../../hooks/useRemainingMs";
 import { roomErrorMessage } from "../../lib/roomErrors";
-import type { ChoiceId, RoomState } from "../../types/game";
+import type { ChoiceId, PowerKind, RoomState } from "../../types/game";
 import AnswerGrid from "./AnswerGrid";
 import GameTimer from "./GameTimer";
 import Podium from "./Podium";
+import PowerBar from "./PowerBar";
 import Scoreboard from "./Scoreboard";
 
 const DIFFICULTY_STYLE = {
@@ -22,18 +23,20 @@ const DIFFICULTY_STYLE = {
 // dans le LOBBY. Tout vient du serveur via useGame() ; cet écran ne fait
 // qu'afficher et envoyer les réponses.
 function GameScreen({ room }: { room: RoomState }) {
-    const { game, submitAnswer } = useGame();
+    const { game, submitAnswer, activatePower } = useGame();
     const { user } = useAuth();
     const { rematch, leaveRoom } = useRoom();
     const { showToast } = useToast();
     const navigate = useNavigate();
     const [pending, setPending] = useState(false);
+    const [powerPending, setPowerPending] = useState(false);
 
     const myId = user?.id;
     const isHost = room.hostId === myId;
     const host = room.players.find((p) => p.userId === room.hostId);
     const question = game.question;
     const canAnswer = game.phase === "QUESTION" && !game.myAnswer;
+    const removed = game.myPower?.removed ?? [];
 
     async function answer(choiceId: ChoiceId) {
         const result = await submitAnswer(choiceId);
@@ -50,7 +53,7 @@ function GameScreen({ room }: { room: RoomState }) {
             if (target?.closest("input, textarea, select, [contenteditable]")) return;
             const index = Number(event.key) - 1;
             const choice = question?.choices[index];
-            if (choice && canAnswer) {
+            if (choice && canAnswer && !removed.includes(choice.id)) {
                 event.preventDefault();
                 void answer(choice.id);
             }
@@ -58,6 +61,35 @@ function GameScreen({ room }: { room: RoomState }) {
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
     });
+
+    async function handlePower(power: PowerKind) {
+        setPowerPending(true);
+        const result = await activatePower(power);
+        setPowerPending(false);
+        if (!result.ok && result.code !== "INVALID_STATE") {
+            showToast({ variant: "error", message: roomErrorMessage(result.code) });
+        }
+    }
+
+    // un autre joueur utilise son pouvoir : petite notification. Seulement
+    // pour les nouveaux (pas ceux déjà là quand on revient après un F5).
+    const announced = useRef(new Set<string>());
+    useEffect(() => {
+        const serverNow = Date.now() + game.offset;
+        for (const used of game.powersUsed) {
+            const key = `${used.userId}:${used.ts}`;
+            if (announced.current.has(key)) continue;
+            announced.current.add(key);
+            if (used.userId === myId || serverNow - used.ts > 2_000) continue;
+            const name = game.players[used.userId]?.displayName ?? "A player";
+            showToast({
+                variant: "info",
+                message: used.power === "freeze"
+                    ? `❄️ ${name} froze their timer (+5 s).`
+                    : `½ ${name} used a 50/50.`,
+            });
+        }
+    }, [game.powersUsed, game.players, game.offset, myId, showToast]);
 
     async function handleRematch() {
         setPending(true);
@@ -96,7 +128,8 @@ function GameScreen({ room }: { room: RoomState }) {
                         onRematch={handleRematch} onLeave={handleLeave} />
                     ) : game.phase === "QUESTION" || game.phase === "REVEAL" ? (
                         question && (
-                            <QuestionView game={game} canAnswer={canAnswer} onAnswer={answer} />
+                            <QuestionView game={game} canAnswer={canAnswer} onAnswer={answer}
+                            powerPending={powerPending} onUsePower={handlePower} />
                         )
                     ) : (
                         <CountdownView countdownAt={game.countdownAt} offset={game.offset} />
@@ -134,15 +167,26 @@ type QuestionViewProps = {
     game: ReturnType<typeof useGame>["game"];
     canAnswer: boolean;
     onAnswer: (choiceId: ChoiceId) => void;
+    powerPending: boolean;
+    onUsePower: (power: PowerKind) => void;
 };
 
-function QuestionView({ game, canAnswer, onAnswer }: QuestionViewProps) {
+function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: QuestionViewProps) {
     const question = game.question!;
     const reveal = game.phase === "REVEAL" ? game.reveal : null;
     const myId = useAuth().user?.id;
     const myResult = reveal?.results.find((r) => r.userId === myId);
     const nextIn = useRemainingMs(reveal?.nextAt ?? null, game.offset);
     const isLast = question.index + 1 === question.total;
+
+    // mon échéance (repoussée par mon gel) ; celle des joueurs qui ont gelé :
+    // la révélation les attend, on dit pourquoi quand mon temps est écoulé
+    const myDeadline = game.myPower?.deadline ?? question.deadline;
+    const myTimeLeft = useRemainingMs(reveal ? null : myDeadline, game.offset);
+    const othersFrozen = game.powersUsed.filter((u) => u.power === "freeze" && u.userId !== myId);
+    const latestFrozen = othersFrozen.length ? Math.max(...othersFrozen.map((u) => u.deadline)) : null;
+    const frozenWait = useRemainingMs(reveal ? null : latestFrozen, game.offset);
+    const frozenNames = othersFrozen.map((u) => game.players[u.userId]?.displayName ?? "A player").join(", ");
 
     return (
         <section className="rounded-2xl bg-indigo-900 p-5 sm:p-6">
@@ -159,24 +203,35 @@ function QuestionView({ game, canAnswer, onAnswer }: QuestionViewProps) {
                 </p>
             ) : (
                 <div className="mb-4">
-                    <GameTimer deadline={question.deadline} durationMs={question.durationMs} offset={game.offset} />
+                    <GameTimer deadline={myDeadline} durationMs={question.durationMs} offset={game.offset}
+                    frozenUntil={game.myPower?.frozenUntil ?? null} />
+                    {myTimeLeft === 0 && frozenWait > 0 && (
+                        <p className="mt-2 text-sm text-cyan-200">
+                            ❄️ {frozenNames} froze the timer: results in {Math.ceil(frozenWait / 1000)}s
+                        </p>
+                    )}
                 </div>
             )}
+
+            <PowerBar line={myId === undefined ? undefined : game.powers[myId]} myPower={game.myPower}
+            questionType={question.type} canUse={canAnswer && !game.myPower} isLastQuestion={isLast}
+            justEarned={myResult?.powerGranted ?? false} pending={powerPending} onUse={onUsePower} />
 
             {/* texte brut : React l'échappe (jamais dangerouslySetInnerHTML) */}
             <h2 className="mb-6 text-xl font-semibold leading-snug sm:text-2xl">{question.text}</h2>
 
             <AnswerGrid choices={question.choices} myAnswer={game.myAnswer}
-            correctChoiceId={reveal?.correctChoiceId ?? null} canAnswer={canAnswer} onAnswer={onAnswer} />
+            correctChoiceId={reveal?.correctChoiceId ?? null} canAnswer={canAnswer} onAnswer={onAnswer}
+            removed={game.myPower?.removed} />
 
             {/* annoncé par les lecteurs d'écran à chaque changement */}
             <p className="mt-4 min-h-6 text-center" aria-live="polite">
                 {reveal
-                    ? myResult?.correct
+                    ? (myResult?.correct
                         ? `Correct! +${myResult.points} points`
                         : myResult?.choiceId
                           ? "Wrong answer."
-                          : "Time is up, no answer."
+                          : "Time is up, no answer.") + (myResult?.powerGranted ? " You earned a power!" : "")
                     : game.myAnswer
                       ? "Answer locked, waiting for the others…"
                       : "Press 1 to 4 or click an answer."}

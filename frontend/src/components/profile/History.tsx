@@ -1,18 +1,25 @@
-import type { MatchHistory } from "../../types/history";
-import { useState } from "react";
+import type { MatchSummary } from "../../types/stats";
 import { Button, Card } from "../ui";
 
 type Props = {
-    matches: MatchHistory[];
+    matches: MatchSummary[];
+    /** Mon pseudo : les autres joueurs sont mes adversaires. */
+    userName: string;
+    page: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
 };
 
-function History({ matches }: Props) {
-    const [currentPage, setCurrentPage] = useState(1);
-    const matchesPerPage = 5;
-    const totalPages = Math.ceil(matches.length / matchesPerPage);
-    const startIndex = (currentPage - 1) * matchesPerPage;
-    const currentMatches = matches.slice(startIndex, startIndex + matchesPerPage);
+/** Résultat d'une partie vu par moi : forfait, nul (plusieurs au rang 1), gagné, ou rang. */
+function resultOf(match: MatchSummary): string {
+    if (match.forfeit) return "Left (forfeit)";
+    const firsts = match.players.filter((p) => p.rank === 1).length;
+    if (match.rank === 1) return firsts > 1 ? "Draw" : "Won";
+    return `#${match.rank} / ${match.players.length}`;
+}
 
+// Historique des parties, 10 par page (la pagination est faite par le serveur).
+function History({ matches, userName, page, totalPages, onPageChange }: Props) {
     return (
         <section className="mt-10">
             <h2 className="mb-6 text-2xl font-bold">Match history</h2>
@@ -21,42 +28,45 @@ function History({ matches }: Props) {
                 <p className="text-center text-slate-400">No match played yet.</p>
             ) : (
             <>
-                <div className="space-y-4">{currentMatches.map((match) => 
-                    (<Card key={match.id} padding="md" className="bg-surface">
-                        <div className="flex justify-between">
+                <div className="space-y-4">{matches.map((match) => {
+                    const opponents = match.players.filter((p) => p.userName !== userName);
+                    const bestOpponent = Math.max(0, ...opponents.map((p) => p.score));
+                    return (
+                    <Card key={match.gameId} padding="md" className="bg-surface">
+                        <div className="flex flex-wrap justify-between gap-2">
                             <div>
-                                <p>{new Date(match.date).toLocaleDateString("fr-FR")}</p>
-                                <p>Opponents: {match.opponents.join(", ")}</p>
+                                <p>{match.date ? new Date(match.date).toLocaleDateString("fr-FR") : "—"}
+                                    {" · "}{match.category ?? "Mix"}{match.difficulty && ` · ${match.difficulty}`}</p>
+                                <p>Opponents: {opponents.map((p) => p.userName).join(", ") || "—"}</p>
                             </div>
 
-                            <div>
-                                <p>Score: {match.score} - {match.opponentScore}</p>
-                                <p>Rank: #{match.rank}</p>
+                            <div className="text-right">
+                                <p>Score: {match.score} - {bestOpponent}</p>
+                                <p>{resultOf(match)} · {match.correctCount}/{match.questionCount} correct</p>
                             </div>
                         </div>
                     </Card>
-                ))}
+                    );
+                })}
                 </div>
 
-                <div className="mt-6 flex items-center justify-center gap-4">
+                {totalPages > 1 && (
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
                     <Button type="button" variant="secondary"
-                    disabled={currentPage === 1}
-                    onClick={() => setCurrentPage(currentPage - 1)}>Previous</Button>
+                    disabled={page === 1}
+                    onClick={() => onPageChange(page - 1)}>Previous</Button>
 
-                    {Array.from({ length: totalPages }, (_, index) => {
-                        const page = index + 1;
-
-                        return (
-                            <Button key={page} type="button"
-                            variant={currentPage === page ? "primary" : "secondary"}
-                            onClick={() => setCurrentPage(page)}>{page}</Button>
-                        );
-                    })}
+                    {Array.from({ length: totalPages }, (_, index) => index + 1).map((n) => (
+                        <Button key={n} type="button"
+                        variant={page === n ? "primary" : "secondary"}
+                        onClick={() => onPageChange(n)}>{n}</Button>
+                    ))}
 
                     <Button type="button" variant="secondary"
-                    disabled={currentPage === totalPages}
-                    onClick={() => setCurrentPage(currentPage + 1)}>Next</Button>
+                    disabled={page === totalPages}
+                    onClick={() => onPageChange(page + 1)}>Next</Button>
                 </div>
+                )}
             </>
         )}
         </section>

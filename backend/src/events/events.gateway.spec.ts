@@ -5,6 +5,7 @@ import { SocketRegistryService } from './socket-registry.services.js';
 import { RoomsService } from './rooms.service.js';
 import type { UsersService } from '../users/users.service.js';
 import type { QuestionsService } from '../questions/questions.service.js';
+import { DEFAULT_SETTINGS, type RoomSettings } from '../game/protocol.js';
 
 // Middlewares socket.io enregistrés par la gateway dans afterInit (JWT puis
 // profil). connect() les exécute comme socket.io au handshake, puis appelle
@@ -44,10 +45,13 @@ describe('EventsGateway (rooms)', () => {
   let rooms: RoomsService;
   let sent: Sent[];
   let middlewares: Middleware[];
+  // questions disponibles pour n'importe quels réglages (QuestionsService)
+  let available: number;
 
   beforeEach(() => {
     sent = [];
     middlewares = [];
+    available = 9999;
     rooms = new RoomsService();
     const jwt = {
       verifyAsync: async (token: string) => ({ sub: Number(token) }),
@@ -64,7 +68,7 @@ describe('EventsGateway (rooms)', () => {
       new SocketRegistryService(),
       rooms,
       users as unknown as UsersService,
-      { countAvailable: async () => 9999 } as unknown as QuestionsService,
+      { countAvailable: async () => available } as unknown as QuestionsService,
     );
     gateway.server = {
       to: (channel: string) => ({
@@ -105,9 +109,14 @@ describe('EventsGateway (rooms)', () => {
     gateway.handleDisconnect(socket as unknown as Socket);
   }
 
-  function create(socket: FakeSocket, isPublic = true, maxPlayers = 4) {
+  function create(
+    socket: FakeSocket,
+    isPublic = true,
+    maxPlayers = 4,
+    settings?: RoomSettings,
+  ) {
     return gateway.handleCreateRoom(
-      { name: 'Quiz', maxPlayers, isPublic },
+      { name: 'Quiz', maxPlayers, isPublic, settings },
       socket as unknown as Socket,
     );
   }
@@ -126,7 +135,7 @@ describe('EventsGateway (rooms)', () => {
 
   async function aliceRoom(maxPlayers = 4) {
     const alice = await connect(1);
-    const answer = create(alice, true, maxPlayers);
+    const answer = await create(alice, true, maxPlayers);
     if (!answer.ok) throw new Error('create failed');
     return { alice, code: answer.room.code };
   }
@@ -178,7 +187,7 @@ describe('EventsGateway (rooms)', () => {
     it('does not update the lobby for a private room', async () => {
       const alice = await connect(1);
 
-      create(alice, false);
+      await create(alice, false);
 
       expect(lastSent('lobby', 'lobby:rooms')).toBeUndefined();
     });
@@ -186,7 +195,48 @@ describe('EventsGateway (rooms)', () => {
     it('answers ok: false with the code when refused', async () => {
       const { alice } = await aliceRoom();
 
-      expect(create(alice)).toEqual({ ok: false, code: 'ALREADY_IN_ROOM' });
+      expect(await create(alice)).toEqual({
+        ok: false,
+        code: 'ALREADY_IN_ROOM',
+      });
+    });
+
+    it('applies the settings chosen in the creation form', async () => {
+      const alice = await connect(1);
+      const settings: RoomSettings = {
+        questionCount: 10,
+        category: 9,
+        difficulty: 'hard',
+        secondsPerQuestion: 20,
+      };
+
+      const answer = await create(alice, true, 4, settings);
+
+      expect(answer.ok && answer.room.settings).toEqual(settings);
+    });
+
+    it('uses the default settings when the form sends none', async () => {
+      const { code } = await aliceRoom();
+
+      expect(rooms.getRoom(code)?.settings).toEqual(DEFAULT_SETTINGS);
+    });
+
+    it('refuses settings without enough questions, and creates nothing', async () => {
+      const alice = await connect(1);
+      available = 6;
+
+      const answer = await create(alice, true, 4, {
+        ...DEFAULT_SETTINGS,
+        questionCount: 10,
+      });
+
+      expect(answer).toEqual({
+        ok: false,
+        code: 'QUESTIONS_UNAVAILABLE',
+        available: 6,
+      });
+      expect(rooms.getRoomOf(1)).toBeNull();
+      expect(lastSent('lobby', 'lobby:rooms')).toBeUndefined();
     });
   });
 
@@ -274,7 +324,7 @@ describe('EventsGateway (rooms)', () => {
     it('puts every tab in the room, including a tab opened later', async () => {
       const tabA = await connect(1);
       const tabB = await connect(1);
-      const answer = create(tabA);
+      const answer = await create(tabA);
       if (!answer.ok) throw new Error('create failed');
 
       const tabC = await connect(1);
@@ -287,7 +337,7 @@ describe('EventsGateway (rooms)', () => {
     it('sends room:closed to every tab when the user leaves', async () => {
       const tabA = await connect(1);
       const tabB = await connect(1);
-      const answer = create(tabA);
+      const answer = await create(tabA);
       if (!answer.ok) throw new Error('create failed');
 
       leave(tabA);

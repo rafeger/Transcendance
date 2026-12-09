@@ -13,6 +13,9 @@ import type {
   GameSnapshot,
   PlayerDisconnectedPayload,
   PlayerEventPayload,
+  PowerLine,
+  PowerUse,
+  PowerUsedPayload,
   ProgressPayload,
   QuestionPayload,
   RevealPayload,
@@ -40,6 +43,12 @@ export type GameView = {
   /** userId → instant serveur où son délai de grâce expire. */
   disconnected: Record<number, number>;
   forfeits: number[];
+  /** userId → pouvoir en réserve et séries en cours (mis à jour à la révélation). */
+  powers: Record<number, PowerLine>;
+  /** Mon pouvoir utilisé sur la question en cours : choix retirés, gel. */
+  myPower: PowerUse | null;
+  /** Pouvoirs utilisés sur la question en cours, par tout le monde. */
+  powersUsed: PowerUsedPayload[];
   over: GameOverPayload | null;
   /** Heure serveur − heure locale (ms), recalculée à chaque message. */
   offset: number;
@@ -57,6 +66,9 @@ export const INITIAL_GAME: GameView = {
   scores: {},
   disconnected: {},
   forfeits: [],
+  powers: {},
+  myPower: null,
+  powersUsed: [],
   over: null,
   offset: 0,
 };
@@ -72,6 +84,9 @@ export type GameAction =
   | { type: 'reconnected'; payload: PlayerEventPayload; receivedAt: number }
   | { type: 'forfeit'; payload: PlayerEventPayload; receivedAt: number }
   | { type: 'snapshot'; payload: GameSnapshot; receivedAt: number }
+  | { type: 'powerUsed'; payload: PowerUsedPayload; receivedAt: number }
+  /** Accusé de mon power:use : ce que le pouvoir m'a donné (pour moi seul). */
+  | { type: 'myPower'; index: number; use: PowerUse }
   | { type: 'roster'; players: ({ userId: number } & GamePlayer)[] }
   | { type: 'answer'; choiceId: ChoiceId }
   | { type: 'answerFailed'; choiceId: ChoiceId }
@@ -79,6 +94,10 @@ export type GameAction =
 
 function scoresFrom(lines: { userId: number; score: number }[]) {
   return Object.fromEntries(lines.map((l) => [l.userId, l.score]));
+}
+
+function powersFrom(lines: PowerLine[]) {
+  return Object.fromEntries(lines.map((l) => [l.userId, l]));
 }
 
 function without(record: Record<number, number>, userId: number) {
@@ -106,6 +125,8 @@ export function gameReducer(state: GameView, action: GameAction): GameView {
         myAnswer: null,
         answered: [],
         reveal: null,
+        myPower: null,
+        powersUsed: [],
         offset: action.payload.ts - action.receivedAt,
       };
 
@@ -123,6 +144,7 @@ export function gameReducer(state: GameView, action: GameAction): GameView {
         phase: 'REVEAL',
         reveal: action.payload,
         scores: scoresFrom(action.payload.scores),
+        powers: powersFrom(action.payload.powers),
         offset: action.payload.ts - action.receivedAt,
       };
 
@@ -173,10 +195,36 @@ export function gameReducer(state: GameView, action: GameAction): GameView {
         reveal: s.reveal,
         scores: scoresFrom(s.scores),
         forfeits: s.forfeits,
+        powers: powersFrom(s.powers),
+        myPower: s.myPower,
+        powersUsed: s.powersUsed,
         over: s.over,
         offset: s.ts - action.receivedAt,
       };
     }
+
+    // un joueur (moi compris) vient d'utiliser son pouvoir : sa réserve est vide
+    case 'powerUsed': {
+      const used = action.payload;
+      if (used.index !== state.question?.index) return state;
+      const line = state.powers[used.userId];
+      return {
+        ...state,
+        powersUsed: [
+          ...state.powersUsed.filter((u) => u.userId !== used.userId),
+          used,
+        ],
+        powers: line
+          ? { ...state.powers, [used.userId]: { ...line, available: false } }
+          : state.powers,
+        offset: used.ts - action.receivedAt,
+      };
+    }
+
+    // réponse tardive à une question déjà passée : ignorée
+    case 'myPower':
+      if (action.index !== state.question?.index) return state;
+      return { ...state, myPower: action.use };
 
     // noms et avatars des joueurs du salon ; jamais retirés (un joueur
     // parti reste affiché dans le classement)

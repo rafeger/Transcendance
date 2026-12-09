@@ -15,41 +15,62 @@ export class GameResultsService {
   /**
    * Fin de partie, en une transaction (tout ou rien) :
    * Game → FINISHED + endedAt ; GamePlayer (score, bonnes réponses,
-   * forfait, rang) ; User.totalScore / gamesPlayed incrémentés.
+   * réponses données et temps moyen, forfait, rang) ; User.totalScore /
+   * gamesPlayed incrémentés.
+   *
+   * Idempotent : la partie ne passe en FINISHED que si elle est encore
+   * IN_PROGRESS. Sinon (déjà enregistrée, ou annulée entre-temps) on
+   * s'arrête là, sans recréer de lignes ni recompter les stats. Deux
+   * appels simultanés : Postgres verrouille la ligne du Game, le second
+   * attend la fin du premier puis ne trouve plus IN_PROGRESS.
+   * Renvoie true si les résultats ont été enregistrés par cet appel.
    */
-  async save(result: SessionResult): Promise<void> {
+  async save(result: SessionResult): Promise<boolean> {
     const endedAt = new Date();
-    await this.prisma.$transaction([
-      this.prisma.game.update({
-        where: { id: result.gameId },
+    const stats = new Map(result.stats.map((s) => [s.userId, s]));
+    const saved = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.game.updateMany({
+        where: { id: result.gameId, status: 'IN_PROGRESS' },
         data: { status: 'FINISHED', endedAt },
-      }),
-      this.prisma.gamePlayer.createMany({
+      });
+      if (count === 0) return false;
+
+      await tx.gamePlayer.createMany({
         data: result.ranking.map((line) => ({
           gameId: result.gameId,
           userId: line.userId,
           score: line.score,
           correctCount: line.correctCount,
+          answeredCount: stats.get(line.userId)?.answeredCount ?? 0,
+          avgResponseMs: stats.get(line.userId)?.avgResponseMs ?? null,
           forfeit: line.forfeit,
           rank: line.rank,
           finishedAt: endedAt,
         })),
-        skipDuplicates: true,
-      }),
-      ...result.ranking.map((line) =>
+      });
+      for (const line of result.ranking) {
         // updateMany : ne plante pas si le compte a été supprimé entre-temps
-        this.prisma.user.updateMany({
+        await tx.user.updateMany({
           where: { id: line.userId },
           data: {
             totalScore: { increment: line.score },
             gamesPlayed: { increment: 1 },
           },
-        }),
-      ),
-    ]);
-    this.logger.log(
-      `Game ${result.gameId} saved (${result.ranking.length} players)`,
-    );
+        });
+      }
+      return true;
+    });
+
+    if (saved) {
+      this.logger.log(
+        `Game ${result.gameId} saved (${result.ranking.length} players)`,
+      );
+    } else {
+      this.logger.warn(
+        `Game ${result.gameId} already closed: results not saved again`,
+      );
+    }
+    return saved;
   }
 
   /** Partie arrêtée sans résultat (salon vidé, arrêt du serveur). */
