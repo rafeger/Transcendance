@@ -67,7 +67,7 @@ export class AuthController {
   @Get('42')
   @Public()
   async loginWith42(@Req() req: Request, @Res() res: Response) {
-    const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/42/callback`;
+    const redirectUri = `${req.protocol}://${req.get('host')}:8443/api/auth/42/callback`;
     const state = randomBytes(16).toString('hex');
     res.cookie('oauth_state', state, {
       httpOnly: true,
