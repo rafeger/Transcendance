@@ -32,10 +32,12 @@ class EnvVar {
 
   @IsString()
   @MinLength(32)
+  @IsNotEmpty()
   JWT_SECRET!: string;
 
   @IsString()
   @MinLength(32)
+  @IsNotEmpty()
   TWOFA_ENC_KEY!: string
 
   @IsString()
