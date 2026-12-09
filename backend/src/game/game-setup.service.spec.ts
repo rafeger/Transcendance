@@ -92,7 +92,12 @@ describe('GameSetupService.prepare', () => {
   it('crée le Game (IN_PROGRESS, titre = code, DUEL à 2) puis tire les questions', async () => {
     const { service, createData, pickQuestion } = setup();
     const prepared = await service.prepare(
-      room({ questionCount: 10, category: 9, difficulty: 'medium' }),
+      room({
+        questionCount: 10,
+        category: 9,
+        difficulty: 'medium',
+        secondsPerQuestion: 15,
+      }),
     );
 
     expect(createData()).toMatchObject({
@@ -113,7 +118,15 @@ describe('GameSetupService.prepare', () => {
   it('en Mix : pas de catégorie, difficulté null ; MULTIPLAYER au-delà de 2', async () => {
     const { service, createData } = setup();
     await service.prepare(
-      room({ questionCount: 5, category: null, difficulty: null }, 3),
+      room(
+        {
+          questionCount: 5,
+          category: null,
+          difficulty: null,
+          secondsPerQuestion: 15,
+        },
+        3,
+      ),
     );
     expect(createData()).not.toHaveProperty('category');
     expect(createData()).toMatchObject({
@@ -128,7 +141,12 @@ describe('GameSetupService.prepare', () => {
     );
     await expect(
       service.prepare(
-        room({ questionCount: 10, category: 30, difficulty: 'hard' }),
+        room({
+          questionCount: 10,
+          category: 30,
+          difficulty: 'hard',
+          secondsPerQuestion: 15,
+        }),
       ),
     ).rejects.toBeInstanceOf(NotEnoughQuestionsError);
     expect(update).toHaveBeenCalledWith({

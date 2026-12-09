@@ -18,12 +18,14 @@ export type RoomResult<T extends object = object> =
 export type CreateRoomInput = CreateRoomPayload;
 
 export type RoomContextType = {
+
   rooms: RoomSummary[];
   currentRoom: RoomState | null;
   /** Partie du salon reçue au dernier session:sync (reconnexion, F5). */
   syncedGame: GameSnapshot | null;
   isSynced: boolean;
-
+  isConnected: boolean;
+  
   createRoom: (
     input: CreateRoomInput,
   ) => Promise<RoomResult<{ room: RoomState }>>;
@@ -33,7 +35,7 @@ export type RoomContextType = {
   /** Hôte, dans le LOBBY : catégorie, difficulté, nombre de questions. */
   updateSettings: (settings: RoomSettings) => Promise<RoomResult>;
   /** Hôte : lance la partie (au moins 2 joueurs, tous prêts). */
-  startGame: () => Promise<RoomResult>;
+  //startRoom: () => Promise<RoomResult>;
   /** Hôte, après une partie : retour au LOBBY avec les mêmes joueurs. */
   rematch: () => Promise<RoomResult>;
 };

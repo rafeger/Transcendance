@@ -1,0 +1,92 @@
+import { POWER_STREAK, type PowerKind, type PowerLine, type PowerUse, type QuestionType } from "../../types/game";
+
+type PowerBarProps = {
+    /** Ma réserve et mes séries (undefined avant la 1re révélation). */
+    line: PowerLine | undefined;
+    /** Mon pouvoir utilisé sur cette question. */
+    myPower: PowerUse | null;
+    questionType: QuestionType;
+    /** Phase QUESTION, pas encore répondu, pas de pouvoir utilisé. */
+    canUse: boolean;
+    /** La révélation qui s'affiche vient de me donner un pouvoir. */
+    justEarned: boolean;
+    /** En attente de la réponse du serveur. */
+    pending: boolean;
+    /** Plus de série à suivre à la dernière question. */
+    isLastQuestion: boolean;
+    onUse: (power: PowerKind) => void;
+};
+
+const BUTTON =
+    "rounded-lg border px-3 py-1.5 font-semibold transition-colors motion-reduce:transition-none " +
+    "disabled:cursor-not-allowed disabled:opacity-40";
+
+// Pouvoirs (GAME_SPEC §1.7) : une série de 3 bonnes réponses (ou de 3 ratées)
+// en donne un, à utiliser avant de répondre : 50/50 ou gel du chrono.
+function PowerBar({ line, myPower, questionType, canUse, justEarned, pending, isLastQuestion, onUse }: PowerBarProps) {
+    let content;
+    if (myPower) {
+        content = (
+            <p className="text-cyan-200">
+                {myPower.power === "freeze"
+                    ? "❄️ Time frozen: your timer stops for 5 seconds."
+                    : "½ 50/50 used: two wrong answers are gone."}
+            </p>
+        );
+    } else if (justEarned) {
+        content = <p className="font-semibold text-yellow-200">⚡ Power earned! Use it on one of the next questions.</p>;
+    } else if (line?.available) {
+        const isTrueFalse = questionType === "boolean";
+        content = (
+            <>
+                <span className="font-semibold text-yellow-200">⚡ Power ready:</span>
+                <button type="button" onClick={() => onUse("fiftyFifty")}
+                disabled={!canUse || pending || isTrueFalse}
+                title={isTrueFalse ? "Not available on a True / False question" : "Remove two wrong answers"}
+                className={`${BUTTON} border-yellow-300/60 enabled:hover:bg-yellow-500/20`}>
+                    50/50
+                </button>
+                <button type="button" onClick={() => onUse("freeze")} disabled={!canUse || pending}
+                title="Stop your timer for 5 seconds"
+                className={`${BUTTON} border-cyan-300/60 enabled:hover:bg-cyan-500/20`}>
+                    ❄️ Freeze +5 s
+                </button>
+                {isTrueFalse && canUse && (
+                    <span className="text-xs text-slate-400">No 50/50 on True / False.</span>
+                )}
+            </>
+        );
+    } else if (!isLastQuestion) {
+        content = <StreakProgress line={line} />;
+    } else {
+        return null;
+    }
+
+    return (
+        <div className="mb-4 flex min-h-11 flex-wrap items-center gap-2 rounded-xl bg-indigo-950 px-3 py-2 text-sm">
+            {content}
+        </div>
+    );
+}
+
+// « 2/3 correct in a row » : où j'en suis de la prochaine série
+function StreakProgress({ line }: { line: PowerLine | undefined }) {
+    const correct = line?.correctStreak ?? 0;
+    const missed = line?.missedStreak ?? 0;
+    const count = Math.max(correct, missed);
+    const text = count === 0
+        ? `Next power: ${POWER_STREAK} correct (or ${POWER_STREAK} missed) answers in a row.`
+        : `Next power: ${count}/${POWER_STREAK} ${correct >= missed ? "correct" : "missed"} in a row.`;
+    return (
+        <p className="flex items-center gap-2 text-slate-300">
+            <span aria-hidden="true" className="flex gap-1">
+                {Array.from({ length: POWER_STREAK }, (_, i) => (
+                    <span key={i} className={`size-2.5 rounded-full ${i < count ? "bg-yellow-300" : "bg-white/15"}`} />
+                ))}
+            </span>
+            {text}
+        </p>
+    );
+}
+
+export default PowerBar;

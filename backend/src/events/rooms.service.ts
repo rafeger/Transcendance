@@ -63,6 +63,12 @@ export class RoomsService {
     if (this.roomOfUser.has(profile.userId)) {
       throw new RoomError('ALREADY_IN_ROOM');
     }
+    if (
+      input.mode === 'TOURNAMENT' &&
+      input.maxPlayers < TOURNAMENT_MIN_PLAYERS
+    ) {
+      throw new RoomError('NOT_ENOUGH_PLAYERS');
+    }
 
     const room: RoomState = {
       code: this.newCode(),
@@ -71,7 +77,15 @@ export class RoomsService {
       state: 'LOBBY',
       hostId: profile.userId,
       maxPlayers: input.maxPlayers,
-      settings: { ...DEFAULT_SETTINGS },
+      // réglages du formulaire de création, déjà vérifiés par la gateway
+      settings: input.settings
+        ? {
+            questionCount: input.settings.questionCount,
+            category: input.settings.category,
+            difficulty: input.settings.difficulty,
+            secondsPerQuestion: input.settings.secondsPerQuestion,
+          }
+        : { ...DEFAULT_SETTINGS },
       // the creator is connected (they just sent room:create)
       players: [{ ...profile, ready: false, connected: true }],
       mode: input.mode ?? 'CASUAL',
@@ -136,8 +150,17 @@ export class RoomsService {
     const room = this.findRoomOf(userId);
     if (!room || room.state !== 'LOBBY') throw new RoomError('INVALID_STATE');
 
-    const player = room.players.find((p) => p.userId === userId)!;
-    player.ready = ready;
+    const player = room.players.find((p) => p.userId === userId);
+    if (player) {
+      player.ready = ready;
+    }
+    
+    const allReady = room.players.length === room.maxPlayers && room.players.every((p) => p.ready);
+    if (allReady) {
+      room.state = 'PLAYING';
+      // first question + set timer quiz
+    }
+
     return this.copy(room);
   }
 
@@ -167,20 +190,20 @@ export class RoomsService {
     return room;
   }
 
-  start(userId: number): RoomState {
-    const room = this.findRoomOf(userId);
-    if (!room || room.state !== 'LOBBY') throw new RoomError('INVALID_STATE');
-    if (room.hostId !== userId) throw new RoomError('NOT_HOST');
+// took this
+  startByCode(code: string): RoomState {
+    const room = this.getRoom(code);
+    if (!room || room.state !== 'PLAYING') throw new RoomError('INVALID_STATE');
     const minPlayers =
       room.mode === 'TOURNAMENT' ? TOURNAMENT_MIN_PLAYERS : MIN_PLAYERS;
     if (
       room.players.length < minPlayers ||
-      room.players.some((p) => !p.ready)
+      room.players.some((p) => !p.ready) ||
+      room.players.length < room.maxPlayers
     ) {
       throw new RoomError('NOT_ENOUGH_PLAYERS');
     }
 
-    room.state = 'PLAYING';
     this.logger.log(`Room ${room.code} started`);
     return this.copy(room);
   }
@@ -234,6 +257,29 @@ export class RoomsService {
   getRoomOf(userId: number): RoomState | null {
     const room = this.findRoomOf(userId);
     return room ? this.copy(room) : null;
+  }
+
+  setPlayerConnected(userId: number, connected: boolean): RoomState | null  {
+    const room = this.findRoomOf(userId);
+    if (!room) return null;
+
+    const player = room.players.find((p) => p.userId === userId);
+    if (player) {
+      player.connected = connected;
+    }
+    return this.copy(room);
+  }
+
+  updatePlayerProfile(userId: number, profile: PlayerProfile): RoomState | null {
+    const room = this.findRoomOf(userId);
+    if (!room) return null;
+
+    const player = room.players.find((p) => p.userId === userId);
+    if (player) {
+      player.avatarUrl = profile.avatarUrl;
+      player.displayName = profile. displayName;
+    }
+    return this.copy(room);
   }
 
   listPublic(): RoomSummary[] {

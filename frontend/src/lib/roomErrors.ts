@@ -16,6 +16,8 @@ const MESSAGES: Record<FailedResult["code"], string> = {
     WRONG_QUESTION: "This question is over.",
     TOO_LATE: "Too late, time is up!",
     INVALID_CHOICE: "This answer does not exist.",
+    NO_POWER: "You have no power left to use.",
+    POWER_NOT_ALLOWED: "This power can't be used on this question.",
     BAD_MESSAGE: "The request was refused (invalid data).",
     UNAUTHORIZED: "You are not logged in anymore. Please log in again.",
     RATE_LIMITED: "Too many requests, slow down a little.",

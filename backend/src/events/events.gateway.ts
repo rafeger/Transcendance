@@ -37,6 +37,7 @@ import {
   type RoomLifecycleHooks,
 } from './room-lifecycle.js';
 import { UsersService } from '../users/users.service.js';
+import { withAvatarUrl } from '../users/avatar.utils.js';
 import { QuestionsService } from '../questions/questions.service.js';
 import { toDbDifficulty } from '../game/game-setup.service.js';
 import {
@@ -46,6 +47,8 @@ import {
 } from '../game/protocol.js';
 
 const LOBBY_CHANNEL = 'lobby';
+// closed tab grace period - if we are triying to reconnect 
+const _LEAVE_GRACE_MS = 30_000;
 type Timer = ReturnType<typeof setTimeout>;
 
 @WebSocketGateway(GATEWAY_OPTIONS)
@@ -194,13 +197,24 @@ export class EventsGateway
   }
 
   @SubscribeMessage('room:create')
-  handleCreateRoom(
+  async handleCreateRoom(
     @MessageBody() dto: CreateRoomDto,
     // puts the message's content here
     @ConnectedSocket() client: Socket,
     // put the socket that sent it
-  ): Ack<{ room: RoomState }> {
+  ): Promise<Ack<{ room: RoomState }>> {
     const profile = profileOf(client);
+    // settings chosen in the creation form: same check as room:settings,
+    // before the room exists (nothing is created if they are refused)
+    if (dto.settings) {
+      const available = await this.questions.countAvailable(
+        dto.settings.category,
+        toDbDifficulty(dto.settings.difficulty),
+      );
+      if (available < dto.settings.questionCount) {
+        return { ok: false, code: 'QUESTIONS_UNAVAILABLE', available };
+      }
+    }
     return this.answer(() => {
       const room = this.rooms.create(profile, dto);
       this.joinChannel(profile.userId, room.code);
@@ -235,16 +249,44 @@ export class EventsGateway
   }
 
   @SubscribeMessage('room:ready')
-  handleReady(
+  async handleReady(
     @MessageBody() dto: ReadyDto,
     @ConnectedSocket() client: Socket,
-  ): Ack {
+  ): Promise<Ack> {
     const userId = userIdOf(client);
-    return this.answer(() => {
-      const room = this.rooms.setReady(userId, dto.ready);
-      this.emitRoomState(room);
-      return {};
-    });
+    const wasLobby = this.rooms.getRoomOf(userId)?.state === 'LOBBY';
+    const room = this.rooms.setReady(userId, dto.ready);
+    this.emitRoomState(room);
+
+    if (wasLobby && room.state === 'PLAYING' && this.hooks.onAllReady) {
+      return await this.hooks.onAllReady(room.code);
+    }
+    return { ok: true };
+  }
+
+  @SubscribeMessage('profile:updated')
+  async handleProfileUpdated(@ConnectedSocket() client: Socket): Promise<void> {
+    const userId: number | undefined = client.data?.userId;
+    if (!userId) return;
+
+    const user = withAvatarUrl(await this.users.getMe(userId));
+    const profile: PlayerProfile = {
+      userId,
+      displayName: user.userName,
+      avatarUrl: user.avatarUrl,
+    };
+
+    for (const s of this.registry.getSockets(userId)) {
+      s.data.profile = profile;
+    }
+
+    const updatedRoom = this.rooms.updatePlayerProfile(userId, profile);
+    if (updatedRoom) {
+      this.emitRoomState(updatedRoom);
+      if (updatedRoom.isPublic && updatedRoom.hostId === userId) {
+        this.emitLobbyRooms();
+      }
+    }
   }
 
   // host only, in the LOBBY; everyone goes back to "not ready".
@@ -272,6 +314,7 @@ export class EventsGateway
       questionCount: dto.questionCount,
       category: dto.category,
       difficulty: dto.difficulty,
+      secondsPerQuestion: dto.secondsPerQuestion,
     });
     this.emitRoomState(room);
     return { ok: true };
@@ -286,7 +329,7 @@ export class EventsGateway
       avatarUrl: user.avatarUrl,
     };
   }
-
+    
   // you run 'action'; room-err (ex . ROOM_FULL) -> {ok: false, code}.
   private answer<T extends object>(action: () => T): Ack<T> {
     try {
@@ -361,4 +404,5 @@ export class EventsGateway
       socket.emit(event, data);
     }
   }
+
 }

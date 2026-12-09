@@ -267,22 +267,32 @@ describe('RoomsService', () => {
       expect(rooms.listPublic()[0].mode).toBe('TOURNAMENT');
     });
 
-    it('refuses to start a tournament with only 2 players', () => {
-      const room = tournamentRoom();
-      rooms.join(bob, room.code);
-      rooms.setReady(alice.userId, true);
-      rooms.setReady(bob.userId, true);
-
-      expect(() => rooms.start(alice.userId)).toThrow('NOT_ENOUGH_PLAYERS');
+    it('refuses a tournament room with fewer than 3 seats', () => {
+      expect(() =>
+        rooms.create(alice, {
+          name: 'Cup',
+          maxPlayers: 2,
+          isPublic: true,
+          mode: 'TOURNAMENT',
+        }),
+      ).toThrow('NOT_ENOUGH_PLAYERS');
     });
 
-    it('starts a tournament with 3 ready players', () => {
-      const room = tournamentRoom();
+    it('starts a tournament once all 3 seats are taken and ready', () => {
+      const room = rooms.create(alice, {
+        name: 'Cup',
+        maxPlayers: 3,
+        isPublic: true,
+        mode: 'TOURNAMENT',
+      });
       rooms.join(bob, room.code);
       rooms.join(carol, room.code);
-      for (const p of [alice, bob, carol]) rooms.setReady(p.userId, true);
+      rooms.setReady(alice.userId, true);
+      rooms.setReady(bob.userId, true);
+      expect(rooms.getRoom(room.code)!.state).toBe('LOBBY'); // carol not ready
 
-      expect(rooms.start(alice.userId).state).toBe('PLAYING');
+      expect(rooms.setReady(carol.userId, true).state).toBe('PLAYING');
+      expect(rooms.startByCode(room.code).state).toBe('PLAYING');
     });
   });
 

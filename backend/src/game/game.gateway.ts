@@ -1,5 +1,6 @@
 // Gateway du jeu (GAME_SPEC v2, §2.3 à §2.5) : lance une partie dans un
-// salon, relaie les réponses au moteur et diffuse ses messages au salon.
+// salon, relaie les réponses et les pouvoirs au moteur et diffuse ses
+// messages au salon.
 //
 // Elle partage le serveur socket.io (et donc l'authentification au
 // handshake) avec EventsGateway : un socket est déjà authentifié ici.
@@ -30,7 +31,7 @@ import { userIdOf } from '../events/socket-auth.js';
 import { SocketRegistryService } from '../events/socket-registry.services.js';
 import { WsAckExceptionFilter } from '../events/ws-ack-exception.filter.js';
 import { NotEnoughQuestionsError } from '../questions/questions.service.js';
-import { AnswerDto } from './game.dto.js';
+import { AnswerDto, UsePowerDto } from './game.dto.js';
 import { GameSetupService } from './game-setup.service.js';
 import { GameResultsService } from './game-results.service.js';
 import {
@@ -43,6 +44,7 @@ import {
   LOBBY_GRACE_MS,
   type Ack,
   type GameSnapshot,
+  type PowerUse,
   type RoomState,
 } from './protocol.js';
 
@@ -83,6 +85,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       playerLeft: (userId, room, roomDeleted) =>
         this.handlePlayerLeft(userId, room, roomDeleted),
       gameSnapshot: (userId, room) => this.snapshotFor(userId, room),
+      onAllReady: (code: string) => this.startRoom(code),
     });
   }
 
@@ -91,15 +94,15 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
    * Le salon est verrouillé (PLAYING) AVANT les accès à la base : pendant la
    * préparation, personne ne peut rejoindre ni changer son statut.
    */
-  @SubscribeMessage('room:start')
-  async handleStart(@ConnectedSocket() client: Socket): Promise<Ack> {
-    const userId = userIdOf(client);
+  // @SubscribeMessage('room:start')
+  // async handleStart(@ConnectedSocket() client: Socket): Promise<Ack> {
+  async startRoom(code: string): Promise<Ack> {
+    // const userId = userIdOf(client);
     // RoomError (NOT_HOST, NOT_ENOUGH_PLAYERS…) → accusé via le filtre
-    const locked = this.rooms.start(userId);
-    const code = locked.code;
+    const locked = this.rooms.startByCode(code);
+    // const code = locked.code;
     this.events.emitRoomState(locked);
     if (locked.isPublic) this.events.emitLobbyRooms(); // il quitte la liste
-
     let prepared;
     try {
       prepared = await this.setup.prepare(locked);
@@ -131,6 +134,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       questions: prepared.questions,
       emit,
       isConnected: (id) => this.registry.isConnected(id),
+      questionDurationMs: room.settings.secondsPerQuestion * 1000,
       onFinished: (result) => this.handleFinished(code, result),
     });
     this.sessions.set(code, session);
@@ -151,6 +155,18 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     const session = this.sessionOf(userId);
     if (!session) return { ok: false, code: 'INVALID_STATE' };
     return session.submitAnswer(userId, dto.questionIndex, dto.choiceId);
+  }
+
+  /** power:use — 50/50 ou gel sur la question en cours (§1.7). */
+  @SubscribeMessage('power:use')
+  handlePower(
+    @MessageBody() dto: UsePowerDto,
+    @ConnectedSocket() client: Socket,
+  ): Ack<{ use: PowerUse }> {
+    const userId = userIdOf(client);
+    const session = this.sessionOf(userId);
+    if (!session) return { ok: false, code: 'INVALID_STATE' };
+    return session.usePower(userId, dto.questionIndex, dto.power);
   }
 
   /** room:rematch — hôte, après une partie : retour au LOBBY, mêmes joueurs. */

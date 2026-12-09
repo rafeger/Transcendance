@@ -1,7 +1,13 @@
 import { useState, type SubmitEvent } from "react";
 import { Button, Input, Select } from "../ui";
 import type { CreateRoomInput } from "../../contexts/RoomContext";
-import { TOURNAMENT_MIN_PLAYERS, type RoomMode } from "../../types/game";
+import {
+    DEFAULT_SETTINGS,
+    TOURNAMENT_MIN_PLAYERS,
+    type RoomMode,
+    type RoomSettings,
+} from "../../types/game";
+import SettingsFields from "../room/SettingsFields";
 
 // const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 // const NAME_MAX_LENGTH = 30;
@@ -18,6 +24,9 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
     const [mode, setMode] = useState<RoomMode>("CASUAL");
     const minSeats = mode === "TOURNAMENT" ? TOURNAMENT_MIN_PLAYERS : 2;
     const [error, setError] = useState("");
+    // réglages de la partie, choisis dès maintenant (idée de Thomas, #34) ;
+    // l'hôte pourra encore les changer dans la salle d'attente
+    const [settings, setSettings] = useState<RoomSettings>({ ...DEFAULT_SETTINGS });
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -29,7 +38,7 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
             return;
         }
         setError("");
-        onCreate({ name: roomName, maxPlayers: Math.max(maxPlayers, minSeats), isPublic, mode });
+        onCreate({ name: roomName, maxPlayers: Math.max(maxPlayers, minSeats), isPublic, mode, settings });
     }
 
     return (
@@ -70,8 +79,13 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                     
                 </div>
 
-                <div className="justify-end">
-                </div>
+                <fieldset>
+                    <legend className="mb-2 font-semibold">Game settings</legend>
+                    <SettingsFields settings={settings} disabled={submitting} onChange={setSettings} />
+                    <p className="mt-2 text-xs text-slate-400">
+                        You can still change them in the waiting room.
+                    </p>
+                </fieldset>
 
                 <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" checked={isPublic}

@@ -9,7 +9,12 @@
 //   DUEL_QUESTIONS   5, 10 ou 15             (défaut : 5)
 //   DUEL_CATEGORY    opentdbId ou vide = Mix (défaut : Mix)
 //   DUEL_DIFFICULTY  easy / medium / hard ou vide = Mix
+//   DUEL_SECONDS     10, 15, 20 ou 30 s par question (défaut : 15)
 //   DUEL_USERS       "email:mdp,email:mdp"   (défaut : alice / bob du seed)
+//
+// La partie démarre toute seule quand le salon (2 places) est plein et que
+// les deux joueurs sont prêts : l'accusé du « prêt » de Bob arrive une fois
+// la partie préparée (ou refusée, ex. QUESTIONS_UNAVAILABLE).
 //
 // Alice répond toujours le premier choix, Bob le dernier : le résultat est
 // aléatoire, mais toute la mécanique (accusés, timer, points, classement)
@@ -39,6 +44,9 @@ const SETTINGS: RoomSettings = {
     : null,
   difficulty: (process.env.DUEL_DIFFICULTY ||
     null) as RoomSettings['difficulty'],
+  secondsPerQuestion: Number(
+    process.env.DUEL_SECONDS ?? 15,
+  ) as RoomSettings['secondsPerQuestion'],
 };
 const USERS = (
   process.env.DUEL_USERS ?? 'alice@example.com:alice123,bob@example.com:bob123'
@@ -126,13 +134,6 @@ async function main(): Promise<void> {
   await send(alice, 'room:settings', (s) =>
     s.emitWithAck('room:settings', SETTINGS),
   );
-  await send(alice, 'room:ready', (s) =>
-    s.emitWithAck('room:ready', { ready: true }),
-  );
-  await send(bob, 'room:ready', (s) =>
-    s.emitWithAck('room:ready', { ready: true }),
-  );
-
   const players: [GameSocket, (q: QuestionPayload) => string][] = [
     [alice, (q) => q.choices[0].id],
     [bob, (q) => q.choices[q.choices.length - 1].id],
@@ -167,7 +168,13 @@ async function main(): Promise<void> {
   const over = new Promise<GameOverPayload>((resolve) =>
     alice.once('game:over', resolve),
   );
-  await send(alice, 'room:start', (s) => s.emitWithAck('room:start'));
+  // écouteurs en place : le « prêt » de Bob remplit le salon et lance la partie
+  await send(alice, 'room:ready', (s) =>
+    s.emitWithAck('room:ready', { ready: true }),
+  );
+  await send(bob, 'room:ready', (s) =>
+    s.emitWithAck('room:ready', { ready: true }),
+  );
   const result = await over;
 
   console.log('\n🏁 Classement');

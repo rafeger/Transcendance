@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate, Navigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useRoom } from "../contexts/useRoom";
 import { useAuth } from "../contexts/useAuth";
 import { useToast } from "../components/ui";
@@ -7,29 +7,26 @@ import { roomErrorMessage } from "../lib/roomErrors";
 import PlayerCard from "../components/room/PlayerCard";
 import SettingsPanel from "../components/room/SettingsPanel";
 import GameScreen from "../components/game/GameScreen";
-import { MIN_PLAYERS, type RoomSettings } from "../types/game";
+import type { RoomSettings } from "../types/game";
 
 function Room() {
     const { code = "" } = useParams();
     const navigate = useNavigate();
     const { showToast } = useToast();
     const { user } = useAuth();
-    const { currentRoom, isSynced, joinRoom, leaveRoom, setReady, updateSettings, startGame } = useRoom();
+    const { currentRoom, isSynced, joinRoom, leaveRoom, setReady, updateSettings } = useRoom();
     // true while waiting for the server: buttons are disabled in between
     const [pending, setPending] = useState(false);
 
-    // not loaded yet (first load, refresh, recon) wait for server
-    if (!isSynced) {
+    // not loaded yet (first load, refresh): wait for the server. During a
+    // reconnection we already know the room: keep showing it (the banner
+    // of the layout says we are reconnecting) instead of a blank page
+    if (!isSynced && !currentRoom) {
         return (
             <main className="min-h-screen bg-slate-950 p-10 text-white">
                 <p>Loading…</p>
             </main>
         );
-    }
-
-    // in a room, but not the one in the URL: go to me room
-    if (currentRoom && currentRoom.code !== code.toUpperCase()) {
-        return <Navigate to={`/room/${currentRoom.code}`} replace />;
     }
 
     // im in no room: i opened an invite link, or i just left this room
@@ -74,7 +71,11 @@ function Room() {
     const readyCount = room.players.filter((player) => player.ready).length;
     const isHost = room.hostId === user?.id;
     // même règle que le serveur (RoomsService.start)
-    const canStart = room.players.length >= MIN_PLAYERS && readyCount === room.players.length;
+    //const canStart = room.players.length >= MIN_PLAYERS && readyCount === room.players.length;
+    const notReadyPlayer = room.players.filter((player) => !player.ready).map((player) => player.displayName);
+    // même règle que le serveur (RoomsService.setReady) : la partie part
+    // toute seule quand le salon est plein et que tout le monde est prêt
+    const missingPlayers = room.maxPlayers - room.players.length;
 
     async function handleLeaveRoom() {
         setPending(true);
@@ -96,21 +97,21 @@ function Room() {
         }
     }
 
-    async function handleStart() {
-        setPending(true);
-        const answer = await startGame();
-        setPending(false);
-        if (!answer.ok) {
-            showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
-        }
-    }
+    // async function handleStart() {
+    //     setPending(true);
+    //     const answer = await startGame();
+    //     setPending(false);
+    //     if (!answer.ok) {
+    //         showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
+    //     }
+    // }
 
     async function handleToggleReady() {
         setPending(true);
         const answer = await setReady(!me?.ready);
         setPending(false);
         if (!answer.ok) {
-            showToast({ variant: "error", message: roomErrorMessage(answer.code) });
+            showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
         }
     }
 
@@ -165,26 +166,32 @@ function Room() {
                         disabled={pending} onChange={handleSettings} />
                     </div>
 
-                    {/* lancement : l'hôte, quand tout le monde est prêt */}
+                    {/* lancement : l'hôte, quand tout le monde est prêt 
                     {isHost ? (
+                        */}
                         <div className="mt-8">
-                            <button onClick={handleStart} disabled={pending || !canStart}
-                            className="w-full rounded-lg bg-green-600 py-3 text-lg font-semibold hover:bg-green-500 disabled:opacity-40">
+                            {/*
+                                <button onClick={handleStart} disabled={pending || !canStart}
+                                className="w-full rounded-lg bg-green-600 py-3 text-lg font-semibold hover:bg-green-500 disabled:opacity-40">
                                 Start the game
                             </button>
-                            {!canStart && (
+                            */}
+                            {missingPlayers > 0 ? (
                                 <p className="mt-2 text-center text-sm text-slate-400">
-                                    {room.players.length < MIN_PLAYERS
-                                        ? "Waiting for at least one more player."
-                                        : "Everyone (you included) must be ready."}
+                                    Waiting for {missingPlayers} more player{missingPlayers > 1 ? "s" : ""}: the
+                                    game starts when the room is full ({room.maxPlayers} players) and everyone
+                                    is ready.
+                                </p>
+                            ) : notReadyPlayer.length > 0 ?(
+                                <p className="text-center text-slate-300">
+                                    Waiting for {notReadyPlayer.join(", ")} to be ready to start the game…
+                                </p>
+                            ) : (
+                                <p className="mt-8 text-center text-slate-300">
+                                    Starting the game...
                                 </p>
                             )}
                         </div>
-                    ) : (
-                        <p className="mt-8 text-center text-slate-300">
-                            Waiting for {host?.displayName ?? "the host"} to start the game…
-                        </p>
-                    )}
 
                     {/* leqave room */}
                     <button

@@ -24,7 +24,8 @@ function Lobby() {
         setPending(false);
 
         if (!answer.ok) {
-            showToast({ variant: 'error', message: roomErrorMessage(answer.code) });
+            // QUESTIONS_UNAVAILABLE : le message dit combien il y en a
+            showToast({ variant: 'error', message: roomErrorMessage(answer.code, answer) });
             return;
         }
         navigate(`/room/${answer.room.code}`);

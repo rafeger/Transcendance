@@ -1,6 +1,6 @@
 # Spécification du jeu — règles du quiz & protocole temps réel
 
-> Issues #7 (spécification), #20 (salons), #21 (moteur), #23 (écran de jeu)
+> Issues #7 (spécification), #20 (salons), #21 (moteur), #23 (écran de jeu), #29 (personnalisation : temps par question, pouvoirs)
 > Statut : **v2** — alignée sur le code de la branche 21 (salons d'Andrea, #20, inclus).
 > **Le serveur fait autorité.** Le client affiche, le serveur décide (timer, score, bonne réponse).
 
@@ -14,7 +14,7 @@ Dans les tableaux, la colonne **Statut** indique ce qui existe déjà :
 - **Authentification** : refus au handshake avec `connect_error` (`UNAUTHORIZED`) au lieu du code de fermeture `4001`.
 - **Plusieurs onglets** autorisés pour un même joueur (au lieu de « la nouvelle connexion remplace l'ancienne », code `4002`).
 - **Questions** : tirées de notre base (5 296 questions OpenTDB importées par #16), plus d'appel à OpenTDB pendant une partie.
-- **Réglages** : 2 à 6 joueurs ; le réglage « type de question » est retiré en v1 ; plus de boosts.
+- **Réglages** : 2 à 6 joueurs ; le réglage « type de question » est retiré en v1 ; plus de boosts (remplacés par les pouvoirs du §1.7).
 - **Règles ajoutées** : départage, tolérance de latence (300 ms), rematch dans le même salon, grâce de 5 s dans le lobby.
 - **Persistance** : sur les tables existantes `Game` / `GamePlayer`, avec un `Game` créé dès le lancement.
 - **Salons** : nom et salon public / privé (liste des salons publics) ajoutés par #20.
@@ -31,7 +31,7 @@ Dans les tableaux, la colonne **Statut** indique ce qui existe déjà :
 | Nombre de questions        | 5                 | 5 / 10 / 15                                | le lancement         |
 | Catégorie                  | Mix (`null`)      | une catégorie OpenTDB (`opentdbId`) ou Mix | le lancement         |
 | Difficulté                 | Mix (`null`)      | `easy` / `medium` / `hard` ou Mix          | le lancement         |
-| Temps par question         | 15 s              | fixe                                       | —                    |
+| Temps par question         | 15 s              | 10 / 15 / 20 / 30 s                        | le lancement         |
 | Tolérance de latence       | 300 ms            | fixe                                       | —                    |
 | Temps de révélation        | 4 s               | fixe                                       | —                    |
 | Compte à rebours de départ | 3 s               | fixe                                       | —                    |
@@ -41,8 +41,8 @@ Les types de questions (QCM à 4 choix, Vrai / Faux) sont mélangés : le régla
 
 ### 1.2 Déroulement
 
-1. Un joueur crée un salon (il en devient l'hôte) ; les autres le rejoignent par son code ou depuis la liste des salons publics.
-2. Chaque joueur, hôte compris, se déclare prêt. Quand **tous** sont prêts et qu'il y a **au moins 2 joueurs**, l'hôte peut lancer.
+1. Un joueur crée un salon (il en devient l'hôte), en choisissant s'il le veut les réglages de la partie dès la création ; les autres le rejoignent par son code ou depuis la liste des salons publics.
+2. Chaque joueur, hôte compris, se déclare prêt. La partie se lance **toute seule** quand le salon est **plein** (`maxPlayers`, 2 à 6) et que **tous** sont prêts (#35).
 3. Au lancement, le serveur crée la partie en base et tire les questions **avant** le compte à rebours. S'il n'y en a pas assez, le lancement est refusé (`QUESTIONS_UNAVAILABLE`) et le salon reste dans le `LOBBY`.
 4. Compte à rebours de 3 s.
 5. Pour chaque question :
@@ -62,6 +62,8 @@ Une bonne réponse rapporte :
 ```
 points = round( base × (0.5 + 0.5 × temps_restant / temps_total) )
 ```
+
+`temps_total` est le temps par question choisi pour la partie : le barème ne dépend donc pas de ce réglage (répondre à mi-temps rapporte 75 % de `base`, que la question dure 10 s ou 30 s).
 
 | Difficulté | `base` | Réponse instantanée | Réponse à la dernière seconde |
 | ---------- | ------ | ------------------- | ----------------------------- |
@@ -114,8 +116,25 @@ Le nombre de questions disponibles est vérifié **dès que l'hôte change les r
 - Une seule réponse par joueur et par question, même avec plusieurs onglets ; les suivantes sont rejetées (`ALREADY_ANSWERED`).
 - Réponse reçue après `deadline` + 300 ms → rejetée (`TOO_LATE`).
 - Pendant la question, les autres joueurs voient **qui** a répondu, jamais **ce qu'il** a répondu.
+- 50/50 : les choix retirés ne partent que vers le joueur qui l'utilise, et le mauvais choix gardé est tiré au hasard (retirer toujours les mêmes trahirait la bonne réponse).
 
-### 1.7 Hors périmètre v2
+### 1.7 Pouvoirs
+
+Une **série de 3 questions d'affilée** donne **un pouvoir** : 3 bonnes réponses, ou 3 ratées (réponse fausse ou pas de réponse, même déconnecté). Le joueur choisit lequel au moment de l'utiliser :
+
+| Pouvoir              | Effet                                                                                | Restriction                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `fiftyFifty` (50/50) | Retire 2 mauvais choix, pour ce joueur seulement.                                    | Pas sur une question Vrai / Faux (`POWER_NOT_ALLOWED`, le pouvoir reste en réserve) |
+| `freeze` (gel)       | Son chrono s'arrête 5 s : son échéance recule de 5 s, celle des autres ne bouge pas. | —                                                                                   |
+
+- **Un pouvoir en réserve au plus.** Une série de 3 repart de zéro, qu'elle donne un pouvoir ou non (réserve déjà pleine). Pas de pouvoir gagné à la dernière question.
+- Un pouvoir s'utilise sur la question en cours, **avant d'y répondre** (`power:use`) ; un seul par question, puisqu'on n'en a qu'un.
+- 50/50 : les choix retirés arrivent dans l'accusé ; les choisir quand même est refusé (`INVALID_CHOICE`).
+- Gel : les points comptent le chrono arrêté, `temps_restant = min(échéance − instant du gel, échéance + 5 s − réception)`. Répondre pendant le gel vaut autant que répondre au moment du gel. Le temps de réponse (départage) ne compte pas les secondes gelées. La révélation attend l'échéance la plus lointaine + 300 ms, sauf si tout le monde a répondu avant.
+- Le salon voit **qui** utilise **quel** pouvoir (`power:used`), et à la révélation qui en a gagné un.
+- Tout repart de zéro à chaque partie (rematch compris).
+
+### 1.8 Hors périmètre v2
 
 - Bot / mode solo : on garde l'idée, mais rien n'est prévu dans #21 / #23.
 - Matchmaking automatique.
@@ -169,7 +188,7 @@ if (!res.ok) showError(res.code); // ex. 'ROOM_FULL'
 ### 2.3 États d'un salon
 
 ```
-            room:start                    3 s                   tous ont répondu / timeout
+     plein + tous prêts                   3 s                   tous ont répondu / timeout
   LOBBY ───────────────▶ (COUNTDOWN) ──────────▶ (QUESTION) ─────────────────────────▶ (REVEAL)
     ▲                                                 ▲                                    │
     │ room:rematch (hôte)                             └────────── question suivante ──────┤
@@ -183,41 +202,44 @@ if (!res.ok) showError(res.code); // ex. 'ROOM_FULL'
 
 ### 2.4 Messages client → serveur
 
-| Événement       | Payload                                   | Condition                                | Effet / réponse                                                                                                                                      | Statut     |
-| --------------- | ----------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `session:sync`  | —                                         | connecté                                 | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null, currentGame: GameSnapshot \| null }`. Envoyé par le front en réponse à `session:ready`. | fait       |
-| `room:create`   | `{ name, maxPlayers, isPublic }`          | dans aucun salon                         | Crée le salon, l'émetteur devient hôte. `{ ok, room }`                                                                                               | fait       |
-| `room:join`     | `{ roomCode }`                            | dans aucun salon (ou déjà dans celui-ci) | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                                               | fait       |
-| `room:leave`    | —                                         | —                                        | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours). `{ ok }`                                                           | fait       |
-| `room:ready`    | `{ ready: boolean }`                      | `LOBBY`                                  | Change son statut « prêt ». `{ ok }`                                                                                                                 | fait       |
-| `room:settings` | `{ questionCount, category, difficulty }` | `LOBBY`, hôte                            | Modifie les réglages, remet tout le monde « non prêt ». Vérifie les questions disponibles. `{ ok }`                                                  | fait       |
-| `room:start`    | —                                         | `LOBBY`, hôte, ≥ 2 joueurs, tous prêts   | Verrouille le salon (`PLAYING`) puis lance la partie. `{ ok }`                                                                                       | fait       |
-| `answer:submit` | `{ questionIndex, choiceId }`             | phase `QUESTION`                         | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                                        | fait       |
-| `room:rematch`  | —                                         | `FINISHED`, hôte                         | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                                        | fait       |
-| `room:kick`     | `{ userId }`                              | `LOBBY`, hôte                            | Retire un joueur (bouton « Remove » du lobby).                                                                                                       | facultatif |
+| Événement       | Payload                                                       | Condition                                                   | Effet / réponse                                                                                                                                                                                                                                                                                                       | Statut     |
+| --------------- | ------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `session:sync`  | —                                                             | connecté                                                    | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null, currentGame: GameSnapshot \| null }`. Envoyé par le front en réponse à `session:ready`.                                                                                                                                                                  | fait       |
+| `room:create`   | `{ name, maxPlayers, isPublic, settings? }`                   | dans aucun salon                                            | Crée le salon, l'émetteur devient hôte. `settings` (facultatif) : réglages choisis dès la création, mêmes règles que `room:settings` ; les questions disponibles sont vérifiées **avant** de créer le salon (`QUESTIONS_UNAVAILABLE`, rien n'est créé). Sans `settings` : 5 questions, Mix, Mix, 15 s. `{ ok, room }` | fait       |
+| `room:join`     | `{ roomCode }`                                                | dans aucun salon (ou déjà dans celui-ci)                    | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                                                                                                                                                                                                                | fait       |
+| `room:leave`    | —                                                             | —                                                           | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours). `{ ok }`                                                                                                                                                                                                                            | fait       |
+| `room:ready`    | `{ ready: boolean }`                                          | `LOBBY`                                                     | Change son statut « prêt ». Si le salon est alors plein et que tous sont prêts, il passe en `PLAYING` et la partie est préparée : l'accusé de ce dernier « prêt » arrive après la préparation (`QUESTIONS_UNAVAILABLE` ou `NOT_ENOUGH_PLAYERS` possibles ; le salon revient alors au `LOBBY`). `{ ok }`               | fait       |
+| `room:settings` | `{ questionCount, category, difficulty, secondsPerQuestion }` | `LOBBY`, hôte                                               | Modifie les réglages, remet tout le monde « non prêt ». Vérifie les questions disponibles. `{ ok }`                                                                                                                                                                                                                   | fait       |
+| `room:start`    | —                                                             | —                                                           | **Retiré** (#35) : remplacé par le lancement automatique (voir `room:ready`).                                                                                                                                                                                                                                         | retiré     |
+| `answer:submit` | `{ questionIndex, choiceId }`                                 | phase `QUESTION`                                            | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                                                                                                                                                                                                         | fait       |
+| `power:use`     | `{ questionIndex, power: 'fiftyFifty' \| 'freeze' }`          | phase `QUESTION`, pas encore répondu, un pouvoir en réserve | Utilise le pouvoir (§1.7). `{ ok, use: { power, removed: choiceId[], deadline, frozenUntil \| null } }` : `removed` = choix retirés (50/50), `deadline` = mon échéance                                                                                                                                                | #29        |
+| `room:rematch`  | —                                                             | `FINISHED`, hôte                                            | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                                                                                                                                                                                                         | fait       |
+| `room:kick`     | `{ userId }`                                                  | `LOBBY`, hôte                                               | Retire un joueur (bouton « Remove » du lobby).                                                                                                                                                                                                                                                                        | facultatif |
 
 Validation des payloads :
 
 - `name` : 1 à 30 caractères (espaces de début et de fin retirés) ; `maxPlayers` : entier de 2 à 6 ; `isPublic` : booléen ;
 - `roomCode` : chaîne de 1 à 10 caractères ;
-- `questionCount` ∈ {5, 10, 15} ; `category` : `opentdbId` existant (liste : `GET /api/categories`) ou `null` ; `difficulty` ∈ {`easy`, `medium`, `hard`} ou `null`.
+- `settings` de `room:create` : facultatif, mêmes règles que `room:settings` ci-dessous ;
+- `questionCount` ∈ {5, 10, 15} ; `category` : `opentdbId` existant (liste : `GET /api/categories`) ou `null` ; `difficulty` ∈ {`easy`, `medium`, `hard`} ou `null` ; `secondsPerQuestion` ∈ {10, 15, 20, 30}. Les quatre champs sont obligatoires.
 
 ### 2.5 Messages serveur → client
 
-| Événement             | Destinataires                       | Payload                                                                                                                                             | Statut |
-| --------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `session:ready`       | le socket qui vient de se connecter | `{ userId }` — à chaque connexion ; le front répond par `session:sync`                                                                              | fait   |
-| `room:state`          | tous les sockets du salon           | `RoomState` complet, à chaque changement                                                                                                            | fait   |
-| `lobby:rooms`         | tous les sockets connectés          | `RoomSummary[]`, à chaque changement de la liste des salons publics                                                                                 | fait   |
-| `room:closed`         | tous les sockets du joueur sortant  | `{ code }` — le joueur n'est plus dans ce salon (départ ou fin du délai de grâce)                                                                   | fait   |
-| `game:countdown`      | salon                               | `{ ts, startsAt }`                                                                                                                                  | fait   |
-| `question:new`        | salon                               | `{ ts, index, total, category, difficulty, type, text, choices: [{ id, text }], deadline, durationMs }`                                             | fait   |
-| `question:progress`   | salon                               | `{ ts, index, answered: userId[] }`                                                                                                                 | fait   |
-| `question:reveal`     | salon                               | `{ ts, index, correctChoiceId, results: [{ userId, choiceId \| null, correct, points, responseMs \| null }], scores: [{ userId, score }], nextAt }` | fait   |
-| `game:over`           | salon                               | `{ ts, ranking: [{ userId, score, correctCount, totalCorrectMs, forfeit, rank }], winnerId \| null, gameId }`                                       | fait   |
-| `player:disconnected` | salon                               | `{ ts, userId, graceUntil }`                                                                                                                        | fait   |
-| `player:reconnected`  | salon                               | `{ ts, userId }`                                                                                                                                    | fait   |
-| `player:forfeit`      | salon                               | `{ ts, userId }`                                                                                                                                    | fait   |
+| Événement             | Destinataires                       | Payload                                                                                                                                                                                                                                            | Statut                |
+| --------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `session:ready`       | le socket qui vient de se connecter | `{ userId }` — à chaque connexion ; le front répond par `session:sync`                                                                                                                                                                             | fait                  |
+| `room:state`          | tous les sockets du salon           | `RoomState` complet, à chaque changement                                                                                                                                                                                                           | fait                  |
+| `lobby:rooms`         | tous les sockets connectés          | `RoomSummary[]`, à chaque changement de la liste des salons publics                                                                                                                                                                                | fait                  |
+| `room:closed`         | tous les sockets du joueur sortant  | `{ code }` — le joueur n'est plus dans ce salon (départ ou fin du délai de grâce)                                                                                                                                                                  | fait                  |
+| `game:countdown`      | salon                               | `{ ts, startsAt }`                                                                                                                                                                                                                                 | fait                  |
+| `question:new`        | salon                               | `{ ts, index, total, category, difficulty, type, text, choices: [{ id, text }], deadline, durationMs }`                                                                                                                                            | fait                  |
+| `question:progress`   | salon                               | `{ ts, index, answered: userId[] }`                                                                                                                                                                                                                | fait                  |
+| `question:reveal`     | salon                               | `{ ts, index, correctChoiceId, results: [{ userId, choiceId \| null, correct, points, responseMs \| null, powerUsed \| null, powerGranted }], scores: [{ userId, score }], powers: [{ userId, available, correctStreak, missedStreak }], nextAt }` | fait (pouvoirs : #29) |
+| `power:used`          | salon                               | `{ ts, index, userId, power, deadline }` — `deadline` : échéance de ce joueur (repoussée de 5 s par un gel)                                                                                                                                        | #29                   |
+| `game:over`           | salon                               | `{ ts, ranking: [{ userId, score, correctCount, totalCorrectMs, forfeit, rank }], winnerId \| null, gameId }`                                                                                                                                      | fait                  |
+| `player:disconnected` | salon                               | `{ ts, userId, graceUntil }`                                                                                                                                                                                                                       | fait                  |
+| `player:reconnected`  | salon                               | `{ ts, userId }`                                                                                                                                                                                                                                   | fait                  |
+| `player:forfeit`      | salon                               | `{ ts, userId }`                                                                                                                                                                                                                                   | fait                  |
 
 Dans `question:new`, `category` est le **nom** de la catégorie (pour l'affichage), `difficulty` vaut `easy` / `medium` / `hard`, `type` vaut `multiple` ou `boolean`, `text` est du **texte brut** (à afficher comme texte, jamais via `dangerouslySetInnerHTML`). `deadline` est un instant serveur (epoch ms).
 
@@ -231,7 +253,12 @@ Dans `question:new`, `category` est le **nom** de la catégorie (pour l'affichag
   "state": "LOBBY",
   "hostId": 12,
   "maxPlayers": 4,
-  "settings": { "questionCount": 5, "category": null, "difficulty": null },
+  "settings": {
+    "questionCount": 5,
+    "category": null,
+    "difficulty": null,
+    "secondsPerQuestion": 15
+  },
   "players": [
     {
       "userId": 12,
@@ -260,7 +287,7 @@ Dans `question:new`, `category` est le **nom** de la catégorie (pour l'affichag
 }
 ```
 
-**Reconnexion pendant une partie** : `session:sync` renvoie aussi `currentGame` (`GameSnapshot`) : phase, compte à rebours, question en cours (forme de `question:new`), `myAnswer`, `answered`, révélation en cours, scores, forfaits et, après la fin, `game:over`. Le client se réaffiche sans rien avoir gardé en local. L'état d'une partie terminée reste disponible jusqu'au rematch.
+**Reconnexion pendant une partie** : `session:sync` renvoie aussi `currentGame` (`GameSnapshot`) : phase, compte à rebours, question en cours (forme de `question:new`), `myAnswer`, `answered`, révélation en cours, scores, forfaits, pouvoirs (`powers`, `myPower` = mon `use` sur la question en cours, `powersUsed` = les `power:used` de la question en cours) et, après la fin, `game:over`. Le client se réaffiche sans rien avoir gardé en local. L'état d'une partie terminée reste disponible jusqu'au rematch.
 
 ### 2.6 Synchronisation du temps
 
@@ -289,8 +316,10 @@ Renvoyés dans l'accusé de réception (`{ ok: false, code }`) ; la connexion re
 | `QUESTIONS_UNAVAILABLE` | Pas assez de questions pour ces réglages ; l'accusé contient aussi `available` (nombre disponible) | fait   |
 | `ALREADY_ANSWERED`      | Deuxième réponse à la même question                                                                | fait   |
 | `WRONG_QUESTION`        | `questionIndex` différent de la question en cours                                                  | fait   |
-| `TOO_LATE`              | Réponse après `deadline` + 300 ms                                                                  | fait   |
-| `INVALID_CHOICE`        | `choiceId` qui n'existe pas pour cette question                                                    | fait   |
+| `TOO_LATE`              | Réponse (ou pouvoir) après son échéance + 300 ms ; l'échéance recule de 5 s après un gel           | fait   |
+| `INVALID_CHOICE`        | `choiceId` qui n'existe pas pour cette question, ou retiré par mon 50/50                           | fait   |
+| `NO_POWER`              | `power:use` sans pouvoir en réserve                                                                | #29    |
+| `POWER_NOT_ALLOWED`     | 50/50 sur une question Vrai / Faux (le pouvoir reste en réserve)                                   | #29    |
 | `UNAUTHORIZED`          | Socket sans identité (ne devrait pas arriver : le handshake l'aurait refusé)                       | fait   |
 | `INTERNAL_ERROR`        | Erreur inattendue côté serveur (détail dans les logs du backend, jamais envoyé au client)          | fait   |
 | `RATE_LIMITED`          | Trop de messages (> 20 / s)                                                                        | #31    |
@@ -317,11 +346,11 @@ A → room:create {name, maxPlayers:2, isPublic:true}   ← ack {ok, room:{code:
                                                        S → tous lobby:rooms [...]
 B → room:join {roomCode:"k7q2pm"}                      ← ack {ok, room}
                                                        S → A,B  room:state {players:[A,B]}
-A → room:settings {questionCount:10, category:null, difficulty:"medium"}   ← ack {ok}
+A → room:settings {questionCount:10, category:null, difficulty:"medium", secondsPerQuestion:20}   ← ack {ok}
                                                        S → A,B  room:state
 A → room:ready {ready:true}                            S → A,B  room:state
-B → room:ready {ready:true}                            S → A,B  room:state
-A → room:start                                         ← ack {ok}   (Game créé, 10 questions tirées)
+B → room:ready {ready:true}                            ← ack {ok}   (salon plein, tous prêts : Game créé, 10 questions tirées)
+                                                       S → A,B  room:state {state:"PLAYING"}
                                                        S → A,B  game:countdown {ts, startsAt}
                                                        S → A,B  question:new {index:0, choices:[a,b,c,d], deadline}
 B → answer:submit {questionIndex:0, choiceId:"c"}      ← ack {ok}
@@ -340,13 +369,23 @@ A → room:rematch                                       ← ack {ok}
 
 Les salons vivent **en mémoire** du backend (une seule instance : ne pas activer `@socket.io/cluster-adapter`). Une partie lancée est enregistrée dans les tables existantes :
 
-| Moment        | Écriture                                                                                                                                                                                                                                          | Statut |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `room:start`  | `Game` créé (statut `IN_PROGRESS`, catégorie et difficulté, `null` pour Mix ; titre = code du salon ; mode `DUEL` à 2 joueurs, `MULTIPLAYER` au-delà) + `GameQuestion` par le tirage. `Game.id` = `gameId`.                                       | fait   |
-| Fin de partie | En une transaction : `Game` passe en `FINISHED` (aussi après des forfaits : le dernier joueur gagne), `endedAt` ; une ligne `GamePlayer` par joueur (score, bonnes réponses, forfait, rang) ; `User.totalScore` et `User.gamesPlayed` mis à jour. | fait   |
+| Moment        | Écriture                                                                                                                                                                                                                                                                                                                                                                                      | Statut |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Lancement     | `Game` créé (statut `IN_PROGRESS`, catégorie et difficulté, `null` pour Mix ; titre = code du salon ; mode `DUEL` à 2 joueurs, `MULTIPLAYER` au-delà) + `GameQuestion` par le tirage. `Game.id` = `gameId`.                                                                                                                                                                                   | fait   |
+| Fin de partie | En une transaction : `Game` passe en `FINISHED` (aussi après des forfaits : le dernier joueur gagne), `endedAt` ; une ligne `GamePlayer` par joueur (score, bonnes réponses, réponses données et temps moyen de réponse, forfait, rang) ; `User.totalScore` et `User.gamesPlayed` mis à jour. **Idempotent** : seulement si la partie est encore `IN_PROGRESS`, sinon rien n'est écrit (#27). | fait   |
 
-Une partie arrêtée sans résultat (salon vidé en cours de partie, arrêt du serveur) passe en `CANCELLED`. Au démarrage, le backend clôt aussi les parties restées `IN_PROGRESS` : les salons vivent en mémoire, elles ne peuvent plus se terminer.
+Une partie arrêtée sans résultat (salon vidé en cours de partie, arrêt du serveur) passe en `CANCELLED`, et ses résultats ne peuvent plus être enregistrés ensuite. Au démarrage, le backend clôt aussi les parties restées `IN_PROGRESS` : les salons vivent en mémoire, elles ne peuvent plus se terminer.
 
 Colonnes ajoutées par la migration `game_mix_results` : `Game.categoryId` et `Game.difficulty` optionnels (Mix) ; `correctCount`, `forfeit` et `rank` dans `GamePlayer`. `Game.title` reçoit le code du salon.
 
-Ces données alimentent l'historique et les statistiques du profil (page stats, #38 : score, rang, adversaires par partie).
+Colonnes ajoutées par #27 dans `GamePlayer` : `answeredCount` (réponses données, justes ou fausses) et `avgResponseMs` (temps moyen de ces réponses en ms, secondes gelées exclues ; `null` si aucune). Pour une moyenne sur plusieurs parties, pondérer par `answeredCount`.
+
+**Pourquoi idempotent** : deux enregistrements de la même partie ne doivent pas compter deux fois les stats des joueurs. La transaction commence par `UPDATE Game … WHERE status = 'IN_PROGRESS'` ; si aucune ligne ne change (déjà `FINISHED` ou `CANCELLED`), elle s'arrête. Deux appels simultanés : Postgres verrouille la ligne du `Game`, le second attend puis ne trouve plus `IN_PROGRESS`. Testé sur une vraie base : `src/game/game-results.e2e-spec.ts` (10 parties enregistrées en même temps, deux fois chacune).
+
+Ces données alimentent l'historique et les statistiques du profil (page stats, #38 : score, rang, adversaires par partie), servies par l'API de stats (#28), réservée aux joueurs connectés :
+
+- `GET /api/users/:username/stats` : parties, victoires (rang 1, sans forfait, seul au rang 1 : une égalité est un match nul), meilleur score, total, % de bonnes réponses, temps moyen, parties par catégorie, 20 derniers scores ;
+- `GET /api/users/:username/matches?page=` : historique, 10 par page, la plus récente d'abord, avec tous les joueurs de chaque partie ;
+- `GET /api/leaderboard?page=` : classement par total des points, puis par victoires, 10 par page, et `me` (ma ligne, même hors de la page).
+
+Seules les parties `FINISHED` comptent. Formes exactes : `backend/src/stats/stats.dto.ts`.
