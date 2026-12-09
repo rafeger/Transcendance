@@ -14,7 +14,7 @@ function ChatMessageItem({ message, isOwnMessage }: ChatMessageItemProps) {
     return (
         <div className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[80%] rounded-xl px-3 py-2
-            ${isOwnMessage ? 'bg-indigo-600 text-white' : 'text-slate-700 text-white'}`}>
+            ${isOwnMessage ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-white'}`}>
                 <div className="mb-1 flex items-center justify-between gap-4">
                     <span className="text-xs font-bold">
                         {isOwnMessage ? 'Vous' : message.author}
