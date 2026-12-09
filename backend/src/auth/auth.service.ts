@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { RegisterDto, LoginDto } from './auth.dto.js';
 import { withAvatarUrl } from '../users/avatar.utils.js';
 import { ConfigService } from '@nestjs/config';
+import * as speakeasy from 'speakeasy';
 
 @Injectable()
 export class AuthService {
@@ -130,5 +131,54 @@ export class AuthService {
       }
     }
     return this.jwt.signAsync({ sub: user.id });
+  }
+  async enable2FA(userId: number): Promise<{ secret: string }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: PUBLIC_USER_SELECT,
+    });
+    if (user.twoFactorEnabled) {
+      return { secret: user.twoFactorSecret }
+    }
+    const secret = speakeasy.generateSecret().base32
+    await this.prisma.user.create({data :{twoFactorSecret: secret}})
+    return { secret }
+  }
+
+  async disable2FA(userId: number): Promise<{ message: string }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: PUBLIC_USER_SELECT,
+    });
+    if (!user.twoFactorEnabled) {
+      return { message: '2FA is already disabled' }
+    }
+    await this.prisma.user.create({data :{twoFactorEnabled: false}})
+    return { message: '2FA disabled successfully' }
+  }
+
+  async validate2FAToken(
+    userId: number,
+    token: string,
+  ): Promise<{ verified: boolean }> {
+    try {
+      const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: PUBLIC_USER_SELECT,
+    });
+      const verified = speakeasy.totp.verify({
+        secret: user.twoFactorSecret,
+        token: token,
+        encoding: 'base32',
+      })
+
+      if (!verified) {
+        return { verified: false }
+      }
+      return { verified: true }
+    } catch (error) {
+      console.debug(error)
+      throw new UnauthorizedException('Error verifying token')
+    }
   }
 }
