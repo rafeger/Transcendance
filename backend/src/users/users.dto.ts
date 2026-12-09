@@ -7,7 +7,8 @@ import {
     IsEmail,
     IsInt,
     Min,
-    Max
+    Max,
+    IsPositive,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -43,12 +44,14 @@ export class SearchUserQueryDto {
     @IsOptional()
     @Type(() => Number)
     @IsInt()
+    @IsPositive()
     @Min(1)
     page: number = 1;
 
     @IsOptional()
     @Type(() => Number)
     @IsInt()
+    @IsPositive()
     @Min(1)
     @Max(50)
     limit: number = 10;
@@ -56,6 +59,7 @@ export class SearchUserQueryDto {
 
 // Sortie
 export class PublicUserDto {
+
     id:             number;
     userName:       string;
     bio:            string | null;
@@ -71,13 +75,15 @@ export class PrivateUserDto extends PublicUserDto {
     email: string;
 }
 
+export class PaginationMetaDto {
+    total: number;
+    page:  number;
+    limit: number;
+    totalPages: number;
+}
+
 export class PaginateUsersDto {
     data: PublicUserDto[];
-    meta: {
-        total: number;
-        page:  number;
-        limit: number;
-        totalPages: number;
-    };
+    meta: PaginationMetaDto;
 }
 
