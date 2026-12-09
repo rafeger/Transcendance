@@ -1,12 +1,13 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useTheme } from "../contexts/ThemeContext";
 import { useState } from "react";
-import { IoSettingsSharp } from "react-icons/io5";
+import { IoSettingsSharp, IoMenu, IoClose } from "react-icons/io5";
 import { Button } from './ui';
 
 function Header() {
   const { isDark, toggleTheme } = useTheme();
   const [isSettingOpen, setSettingOpen] = useState(false);
+  const [isMenuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className={`border-b ${isDark ?
@@ -52,8 +53,7 @@ function Header() {
           <span className="text-blue-500">Arena</span>
         </Link>
         <nav
-          aria-label="Navigation principale"
-          className="flex items-center gap-4 md:gap-8"
+          className="hidden md:flex items-center gap-6"
         >
           <NavLink
             to="/"
@@ -129,6 +129,34 @@ function Header() {
             Connexion
           </Link>
         </nav>
+
+        <button type='button'
+        onClick={() => setMenuOpen(!isMenuOpen)}
+        className='rounded-lg p-2 text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800 md:hidden'
+        aria-label='Open the menu' aria-expanded={isMenuOpen}>
+          {isMenuOpen ? <IoClose size={26}/> : <IoMenu size={26}/>}
+        </button>
+
+        {isMenuOpen && (
+          <nav className="border-t border-slate-200 bg-white px-6 py-4 dark:border-white/10 dark:bg-slate-950 md:hidden">
+            <div className="mx-auto flex max-w-7xl flex-col gap-4">
+              {[
+                { to: "/", label: "Home" },
+                { to: "/quiz", label: "Quiz" },
+                { to: "/lobby", label: "Lobby" },
+                { to: "/ranking", label: "Ranking" },
+                { to: "/friends", label: "Friends" },
+                { to: "/profile", label: "Profile" },
+                { to: "/auth", label: "Sign in"},
+              ].map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.to === "/"}
+                onClick={() => setMenuOpen(false)}>
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          </nav>
+        )}
       </div>
     </header>
   );
