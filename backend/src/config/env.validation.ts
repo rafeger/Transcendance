@@ -39,7 +39,7 @@ class EnvVar {
   OAUTH_CLIENT_SECRET!: string;
 
   @IsString()
-  OAUTH_CLIENT_ID!: string;
+  OAUTH_CLIENT_UID!: string;
 }
 
 function formatErrors(errors: ValidationError[]): string {

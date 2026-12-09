@@ -64,6 +64,7 @@ export class AuthController {
       path: '/',
     });
   }
+
   @Get('42')
   @Public()
   async loginWith42(@Req() req: Request, @Res() res: Response) {
@@ -77,7 +78,7 @@ export class AuthController {
       path: '/',
     });
     const params = new URLSearchParams({
-      client_id: this.config.getOrThrow('OAUTH_CLIENT_ID'),
+      client_id: this.config.getOrThrow('OAUTH_CLIENT_UID'),
       redirect_uri: redirectUri,
       response_type: 'code',
       scope: 'public',
