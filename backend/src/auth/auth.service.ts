@@ -135,7 +135,7 @@ export class AuthService {
     }
     return this.jwt.signAsync({ sub: user.id });
   }
-  
+
   async enable2FA(userId: number): Promise<{ otpauthUrl: string }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -158,51 +158,75 @@ export class AuthService {
   async disable2FA(userId: number): Promise<{ message: string }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: {twoFactorEnabled: true},
+      select: { twoFactorEnabled: true },
     });
-    if (!user)
-        throw new UnauthorizedException();
+    if (!user) throw new UnauthorizedException();
     if (!user.twoFactorEnabled) {
       return { message: '2FA is already disabled' };
     }
-    await this.prisma.user.update({ where: { id: userId }, data: { twoFactorEnabled: false } });
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { twoFactorEnabled: false, twoFactorSecret: null },
+    });
     return { message: '2FA disabled successfully' };
   }
 
-  async validate2FAToken(userId: number, token: string): Promise<{ verified: boolean }> {
-  const user = await this.prisma.user.findUnique({
-    where: { id: userId },
-    select: { twoFactorSecret: true },          // le bon champ
-  });
-  if (!user?.twoFactorSecret) throw new UnauthorizedException();  // 2FA non configurée
-  const secret = this.twofaCrypto.decrypt(user.twoFactorSecret);  // déchiffre AVANT verify
-  const verified = speakeasy.totp.verify({ secret, token, encoding: 'base32', window: 1 });
-  return { verified };
-}
+  async validate2FAToken(
+    userId: number,
+    token: string,
+  ): Promise<{ verified: boolean }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { twoFactorSecret: true }, 
+    });
+    if (!user?.twoFactorSecret) throw new UnauthorizedException(); // 2FA non configurée
+    const secret = this.twofaCrypto.decrypt(user.twoFactorSecret); // déchiffre AVANT verify
+    const verified = speakeasy.totp.verify({
+      secret,
+      token,
+      encoding: 'base32',
+      window: 1,
+    });
+    return { verified };
+  }
 
-  async confirm2FA(userId: number, token: string): Promise<{ recoveryCodes: string[] }> {
-  const user = await this.prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, twoFactorEnabled: true, twoFactorSecret: true },
-  });
-  if (!user) throw new UnauthorizedException();
-  if (user.twoFactorEnabled) throw new ConflictException('2FA already enabled');
-  if (!user.twoFactorSecret) throw new ConflictException('Start setup first'); // enable2FA pas appelé
+  async confirm2FA(
+    userId: number,
+    token: string,
+  ): Promise<{ recoveryCodes: string[] }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, twoFactorEnabled: true, twoFactorSecret: true },
+    });
+    if (!user) throw new UnauthorizedException();
+    if (user.twoFactorEnabled)
+      throw new ConflictException('2FA already enabled');
+    if (!user.twoFactorSecret) throw new ConflictException('Start setup first'); // enable2FA pas appelé
 
-  const secret = this.twofaCrypto.decrypt(user.twoFactorSecret);          // déchiffre pour vérifier
-  const ok = speakeasy.totp.verify({ secret, token, encoding: 'base32', window: 1 });
-  if (!ok) throw new UnauthorizedException('Invalid code');
-  const recoveryCodes = Array.from({ length: 8 }, () => randomBytes(5).toString('hex')); // 8 codes en clair
-  const hashedRows = await Promise.all(
-    recoveryCodes.map(async (c) => ({
-      userId,
-      codeHash: await argon2.hash(c, { type: argon2.argon2id }),   // hachés (comme les mots de passe)
-    })),
-  );
-  await this.prisma.$transaction([
-    this.prisma.user.update({ where: { id: userId }, data: { twoFactorEnabled: true } }),
-    this.prisma.recoveryCode.createMany({ data: hashedRows }),
-  ]);
-  return { recoveryCodes };   // ⚠️ montrés UNE SEULE fois, en clair, au user
-}
+    const secret = this.twofaCrypto.decrypt(user.twoFactorSecret); // déchiffre pour vérifier
+    const ok = speakeasy.totp.verify({
+      secret,
+      token,
+      encoding: 'base32',
+      window: 1,
+    });
+    if (!ok) throw new UnauthorizedException('Invalid code');
+    const recoveryCodes = Array.from({ length: 8 }, () =>
+      randomBytes(5).toString('hex'),
+    ); // 8 codes en clair
+    const hashedRows = await Promise.all(
+      recoveryCodes.map(async (c) => ({
+        userId,
+        codeHash: await argon2.hash(c, { type: argon2.argon2id }), // hachés (comme les mots de passe)
+      })),
+    );
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { twoFactorEnabled: true },
+      }),
+      this.prisma.recoveryCode.createMany({ data: hashedRows }),
+    ]);
+    return { recoveryCodes }; // ⚠️ montrés UNE SEULE fois, en clair, au user
+  }
 }

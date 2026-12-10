@@ -17,7 +17,6 @@ import { randomBytes } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 
-
 @Controller('auth')
 export class AuthController {
   constructor(
