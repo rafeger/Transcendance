@@ -115,7 +115,8 @@ export type Ack<T extends object = object> = ({ ok: true } & T) | AckError;
 export type RoomStatus = 'LOBBY' | 'PLAYING' | 'FINISHED';
 export const ROOM_MODES = ['CASUAL', 'TOURNAMENT'] as const;
 export type RoomMode = (typeof ROOM_MODES)[number];
-export const TOURNAMENT_MIN_PLAYERS = 3;
+export const TOURNAMENT_MIN_PLAYERS = 4;
+export const TOURNAMENT_MAX_PLAYERS = 8;
 
 export interface PlayerProfile {
   userId: number;

@@ -48,6 +48,7 @@ import {
   type RoomState,
 } from './protocol.js';
 
+
 @WebSocketGateway(GATEWAY_OPTIONS)
 @UsePipes(createWsValidationPipe())
 @UseFilters(new WsAckExceptionFilter())
@@ -87,6 +88,15 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       gameSnapshot: (userId, room) => this.snapshotFor(userId, room),
       onAllReady: (code: string) => this.startRoom(code),
     });
+  }
+
+
+  /// need to fill in from socket events:
+
+  // TOURNAMENTS:
+
+  async onGameFinished(room, result){
+    if (isFini)
   }
 
   /**

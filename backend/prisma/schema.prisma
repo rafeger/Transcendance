@@ -95,7 +95,7 @@ model Game {
   position       Int?
 
   @@index([categoryId])
-  @@index([tournamentId, round, position])
+  @@unique([tournamentId, round, position])
   @@index([status, endedAt]) // stats : parties terminées, les plus récentes d'abord (#28)
 }
 

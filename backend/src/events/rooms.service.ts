@@ -4,6 +4,7 @@ import {
   DEFAULT_SETTINGS,
   MIN_PLAYERS,
   TOURNAMENT_MIN_PLAYERS,
+  TOURNAMENT_MAX_PLAYERS,
   type CreateRoomPayload,
   type ErrorCode,
   type PlayerProfile,
@@ -69,6 +70,14 @@ export class RoomsService {
     ) {
       throw new RoomError('NOT_ENOUGH_PLAYERS');
     }
+
+    if (
+      input.mode === 'TOURNAMENT' &&
+      input.maxPlayers > TOURNAMENT_MAX_PLAYERS
+    ) {
+      throw new RoomError('ROOM_FULL');
+    }
+
 
     const room: RoomState = {
       code: this.newCode(),

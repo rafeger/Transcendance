@@ -1,23 +1,150 @@
-// like game-session.ts
-// bracket itself is stored in room (RoomState.tournament.matches);
-
 import type { TournamentMatch } from './protocol.js';
 
 type PlayerSlots = TournamentMatch['playerIds'];
+
+const ALLOWED_PLAYER_COUNTS = [4, 8];
+
 
 export function buildBracket(
   playerIds: readonly number[],
   random: () => number = Math.random,
 ): TournamentMatch[] {
-  if (playerIds.length < 2) {
+  if (!ALLOWED_PLAYER_COUNTS.includes(playerIds.length)) {
     throw new Error(
-      `A tournament needs at least 2 players (got ${playerIds.length})`,
+      `A tournament needs 4 or 8 players (got ${playerIds.length})`,
     );
   }
   if (new Set(playerIds).size !== playerIds.length) {
     throw new Error('A player can only be in the bracket once');
   }
-  const queue = shuffle(playerIds, random);
+  const players = shuffle(playerIds, random);
   const matches: TournamentMatch[] = [];
 
+  let matchCount = players.length / 2;
+  let position = 0;
+  while (position < matchCount) {
+    const first = players[2 * position];
+    const second = players[2 * position + 1];
+    matches.push(newMatch(0, position, [first, second]));
+    position++;
+  }
+
+  let round = 1;
+  matchCount = matchCount / 2;
+  while (matchCount >= 1) {
+    position = 0;
+    while (position < matchCount) {
+      matches.push(newMatch(round, position, [null, null]));
+      position++;
+    }
+    round++;
+    matchCount = matchCount / 2;
+  }
+
+  return matches;
+}
+
+export function nextMatchIndex(
+  matches: readonly TournamentMatch[],
+): number | null {
+  const index = matches.findIndex(
+    (m) => m.status === 'PENDING' && hasBothPlayers(m),
+  );
+  if (index === -1) return null;
+  return index;
+}
+
+export function recordResult(
+  matches: readonly TournamentMatch[],
+  index: number,
+  winnerId: number,
+): TournamentMatch[] {
+  const match = matches[index];
+  if (!match) throw new Error(`No match at index ${index}`);
+  if (match.status === 'DONE') {
+    throw new Error(`Match ${index} already has a winner`);
+  }
+  if (!hasBothPlayers(match)) {
+    throw new Error(`Match ${index} doesn't have both players yet`);
+  }
+  if (!match.playerIds.includes(winnerId)) {
+    throw new Error(`Player ${winnerId} is not in match ${index}`);
+  }
+
+  const next = copyMatches(matches);
+  next[index].status = 'DONE';
+  next[index].winnerId = winnerId;
+
+  const followingIndex = next.findIndex(
+    (m) =>
+      m.round === match.round + 1 &&
+      m.position === Math.floor(match.position / 2),
+  );
+  if (followingIndex === -1) return next;
+  next[followingIndex].playerIds[match.position % 2] = winnerId;
+  return next;
+}
+
+export function recordTie(
+  matches: readonly TournamentMatch[],
+  index: number,
+): TournamentMatch[] {
+  const match = matches[index];
+  if (!match) throw new Error(`No match at index ${index}`);
+  if (match.status === 'DONE') {
+    throw new Error(`Match ${index} already has a winner`);
+  }
+  if (!hasBothPlayers(match)) {
+    throw new Error('Both players must be known to replay a match');
+  }
+
+  const next = copyMatches(matches);
+  next[index].gameId = null;
+  next[index].status = 'PENDING';
+  return next;
+}
+
+export function championOf(matches: readonly TournamentMatch[]): number | null {
+  const final = matches[matches.length - 1];
+  if (!final || final.status !== 'DONE') return null;
+  return final.winnerId;
+}
+
+function newMatch(
+  round: number,
+  position: number,
+  playerIds: PlayerSlots,
+): TournamentMatch {
+  return {
+    round,
+    position,
+    playerIds,
+    gameId: null,
+    winnerId: null,
+    status: 'PENDING',
+  };
+}
+
+function hasBothPlayers(match: TournamentMatch): boolean {
+  return match.playerIds[0] !== null && match.playerIds[1] !== null;
+}
+
+function copyMatches(matches: readonly TournamentMatch[]): TournamentMatch[] {
+  return matches.map((m) => ({
+    ...m,
+    playerIds: [...m.playerIds] as PlayerSlots,
+  }));
+}
+
+function shuffle<T>(items: readonly T[], random: () => number): T[] {
+  const result = [...items];
+  let i = result.length - 1;
+  while (i > 0) {
+    const j = Math.floor(random() * (i + 1));
+    const tmp = result[i];
+    result[i] = result[j];
+    result[j] = tmp;
+    i--;
+  }
+  return result;
 }

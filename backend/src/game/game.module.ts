@@ -4,6 +4,7 @@ import { QuestionsModule } from '../questions/questions.module.js';
 import { GameGateway } from './game.gateway.js';
 import { GameSetupService } from './game-setup.service.js';
 import { GameResultsService } from './game-results.service.js';
+import { TournamentService } from './tournament.service.js';
 // import { TournamentService } from './tournament.service.js';
 
 // Module du jeu (#21). PrismaService vient de PrismaModule (global).
@@ -11,8 +12,7 @@ import { GameResultsService } from './game-results.service.js';
 // EventsGateway ; il n'importe pas GameModule (pas d'import circulaire).
 @Module({
   imports: [EventsModule, QuestionsModule],
-  providers: [ GameSetupService, GameResultsService, GameGateway, ],
-  // TournamentService in providers 
+  providers: [ GameSetupService, GameResultsService, GameGateway, TournamentService ],
   exports: [GameSetupService],
 })
 export class GameModule {}
