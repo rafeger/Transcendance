@@ -95,9 +95,9 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
 
   // TOURNAMENTS:
 
-  async onGameFinished(room, result){
-    if (isFini)
-  }
+  // async onGameFinished(room, result){
+  //   if (isFini)
+  // }
 
   /**
    * room:start — hôte, au moins 2 joueurs, tous prêts.
