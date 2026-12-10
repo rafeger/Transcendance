@@ -134,6 +134,7 @@ export class AuthService {
     }
     return this.jwt.signAsync({ sub: user.id });
   }
+  
   async enable2FA(userId: number): Promise<{ otpauthUrl: string }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -147,7 +148,6 @@ export class AuthService {
       name: `Transcendance (${userId})`,
     });
     await this.prisma.user.update({
-      // update, PAS create
       where: { id: userId },
       data: { twoFactorSecret: this.twofaCrypto.encrypt(secret.base32) }, // CHIFFRÉ
     });
@@ -157,12 +157,14 @@ export class AuthService {
   async disable2FA(userId: number): Promise<{ message: string }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: twoFactorEnabled,
+      select: {twoFactorEnabled: true},
     });
+    if (!user)
+        throw new UnauthorizedException();
     if (!user.twoFactorEnabled) {
       return { message: '2FA is already disabled' };
     }
-    await this.prisma.user.update({ data: { twoFactorEnabled: false } });
+    await this.prisma.user.update({ where: { id: userId }, data: { twoFactorEnabled: false } });
     return { message: '2FA disabled successfully' };
   }
 
@@ -173,8 +175,10 @@ export class AuthService {
     try {
       const user = await this.prisma.user.findUnique({
         where: { id: userId },
-        select: twoFactorSecret,
+        select: {twoFactorEnabled: true},
       });
+      if (!user)
+        throw new UnauthorizedException();
       const verified = speakeasy.totp.verify({
         secret: user.twoFactorSecret,
         token: token,
