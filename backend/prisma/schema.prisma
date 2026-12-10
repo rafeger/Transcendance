@@ -73,6 +73,7 @@ model User {
   gamesPlayed  Int    @default(0)
   hostedTournaments   Tournament[] @relation("TournamentHost")
   tournaments         Tournament[] @relation("TournamentPlayers")
+  wonTournaments      Tournament[] @relation("TournamentWinner")
 }
 
 model Game {
@@ -94,7 +95,7 @@ model Game {
   position       Int?
 
   @@index([categoryId])
-  @@unique([tournamentId, round, position])
+  @@index([tournamentId, round, position])
   @@index([status, endedAt]) // stats : parties terminées, les plus récentes d'abord (#28)
 }
 
@@ -170,6 +171,8 @@ model Tournament {
   host       User     @relation("TournamentHost", fields: [hostId], references: [id], onDelete: Cascade)
   players    User[]   @relation("TournamentPlayers")
   games      Game[]
+  winnerId   Int?
+  winner     User?    @relation("TournamentWinner", fields: [winnerId], references: [id], onDelete: SetNull)
 
   @@index([roomCode])
 }
