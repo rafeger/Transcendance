@@ -1,22 +1,32 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
-import { crypto} from 'node:crypto';
+import { randomBytes, createCipheriv, createDecipheriv } from 'node:crypto';
 
-@Injectable
-export class twofa-crypto {
+@Injectable()
+export class twoFactorCrypto {
+	private readonly key: Buffer;
+	constructor(config: ConfigService){
+	this.key = Buffer.from(this.config.getOrThrow('TWOFA_ENC_KEY'), 'base64');
+	if (Buffer.length !== 32){
+		throw new Error ('TWOFA_ENC_KEY must be 32 bit long (openssl rand -base64 32');}
+	}
 
-async encrypt (): Promise<string>{
+	encrypt (plaintext: string): string {
+		const iv = randomBytes(12);
+		const cipher = createCipheriv('aes-256-gcm', this.key, iv);
+		const cipherText = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+		const tag = cipher.getAuthTag();
+		return [iv, tag, cipherText].map((b)=>b.toString('hex')).join(':');
+	}
+	
+	decrypt (stored: string): string {
 
-	const algorithm = 'aes-256-cbc';
-	const key = 'TWOFA_ENC_KEY';
-	const iv = crypto.randomBytes(12);
+		const [ivHex, tagHex, cipherHex] = stored.split(':');
+		const decipher = createDecipheriv('aes-256-gcm', this.key, Buffer.from(ivHex, 'hex'));
+		decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+		const cipherBuf = Buffer.from(cipherHex. 'hex');
+		return Buffer.concat([decipher.update(cipherBuf). decipher.final()]).toString('utf8');
 
-	const cipher = crypto.createCipheriv(algorithm, key, iv);
-	let encrypted = cipher.update('secret data', 'utf8', 'hex');
-	encrypted += cipher.final('hex');
-
-		const decipher = crypto.createDecipheriv(algorithm, key, iv);
-		let decrypted = decipher.update(encrypted, 'hex', 'utf8');
-		decrypted += decipher.final('utf8');
 	}
 }
