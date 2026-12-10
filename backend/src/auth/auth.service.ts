@@ -11,7 +11,7 @@ import { RegisterDto, LoginDto } from './auth.dto.js';
 import { withAvatarUrl } from '../users/avatar.utils.js';
 import { ConfigService } from '@nestjs/config';
 import * as speakeasy from 'speakeasy';
-import {TwoFactorCrypto} from './twofa-crypto.js'
+import { TwoFactorCrypto } from './twofa-crypto.js';
 
 @Injectable()
 export class AuthService {
@@ -19,7 +19,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
-    private readonly twofaCrypto : TwoFactorCrypto,
+    private readonly twofaCrypto: TwoFactorCrypto,
   ) {}
   private readonly dummyHash = argon2.hash(
     'fauxpassHash+pour+simuler_lememetempsdereponse',
@@ -93,7 +93,7 @@ export class AuthService {
       body,
     });
     if (!tokenRes.ok) {
-        throw new UnauthorizedException('Failed to obtain access token from 42');
+      throw new UnauthorizedException('Failed to obtain access token from 42');
     }
     const tokenData = await tokenRes.json();
     const accessToken = tokenData.access_token;
@@ -123,32 +123,36 @@ export class AuthService {
         if (await this.prisma.user.findUnique({ where: { userName: login } })) {
           login = `${login}_${fortytwoId}`; // si le pseudo est déjà pris, on ajoute l'id 42 pour le rendre unique
         }
-          user = await this.prisma.user.create({
-            data: {
-              fortytwoId,
-              userName: login,
-              email,
-            },
-          });
+        user = await this.prisma.user.create({
+          data: {
+            fortytwoId,
+            userName: login,
+            email,
+          },
+        });
       }
     }
     return this.jwt.signAsync({ sub: user.id });
   }
   async enable2FA(userId: number): Promise<{ otpauthUrl: string }> {
-  const user = await this.prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, twoFactorEnabled: true },
-  });
-  if (!user) throw new UnauthorizedException();
-  if (user.twoFactorEnabled) throw new ConflictException('2FA is already enabled');
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, twoFactorEnabled: true },
+    });
+    if (!user) throw new UnauthorizedException();
+    if (user.twoFactorEnabled)
+      throw new ConflictException('2FA is already enabled');
 
-  const secret = speakeasy.generateSecret({ name: `Transcendance (${userId})` });
-  await this.prisma.user.update({                       // update, PAS create
-    where: { id: userId },
-    data: { twoFactorSecret: this.twofaCrypto.encrypt(secret.base32) },  // CHIFFRÉ
-  });
-  return { otpauthUrl: secret.otpauth_url };            // le front en fait le QR
-}
+    const secret = speakeasy.generateSecret({
+      name: `Transcendance (${userId})`,
+    });
+    await this.prisma.user.update({
+      // update, PAS create
+      where: { id: userId },
+      data: { twoFactorSecret: this.twofaCrypto.encrypt(secret.base32) }, // CHIFFRÉ
+    });
+    return { otpauthUrl: secret.otpauth_url }; // le front en fait le QR
+  }
 
   async disable2FA(userId: number): Promise<{ message: string }> {
     const user = await this.prisma.user.findUnique({
@@ -156,10 +160,10 @@ export class AuthService {
       select: twoFactorEnabled,
     });
     if (!user.twoFactorEnabled) {
-      return { message: '2FA is already disabled' }
+      return { message: '2FA is already disabled' };
     }
-    await this.prisma.user.update({data :{twoFactorEnabled: false}})
-    return { message: '2FA disabled successfully' }
+    await this.prisma.user.update({ data: { twoFactorEnabled: false } });
+    return { message: '2FA disabled successfully' };
   }
 
   async validate2FAToken(
@@ -168,22 +172,22 @@ export class AuthService {
   ): Promise<{ verified: boolean }> {
     try {
       const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: twoFactorSecret,
-    });
+        where: { id: userId },
+        select: twoFactorSecret,
+      });
       const verified = speakeasy.totp.verify({
         secret: user.twoFactorSecret,
         token: token,
         encoding: 'base32',
-      })
+      });
 
       if (!verified) {
-        return { verified: false }
+        return { verified: false };
       }
-      return { verified: true }
+      return { verified: true };
     } catch (error) {
-      console.debug(error)
-      throw new UnauthorizedException('Error verifying token')
+      console.debug(error);
+      throw new UnauthorizedException('Error verifying token');
     }
   }
 }
