@@ -152,6 +152,8 @@ export class AuthService {
       where: { id: userId },
       data: { twoFactorSecret: this.twofaCrypto.encrypt(secret.base32) }, // CHIFFRÉ
     });
+    if (!secret.otpauth_url)
+        throw new Error('speakeasy did not return on otpauth_url');
     return { otpauthUrl: secret.otpauth_url }; // le front en fait le QR
   }
 
