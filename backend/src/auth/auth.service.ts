@@ -134,18 +134,21 @@ export class AuthService {
     }
     return this.jwt.signAsync({ sub: user.id });
   }
-  async enable2FA(userId: number): Promise<{ secret: string }> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: twoFactorSecret, twoFactorEnabled,
-    });
-    if (user.twoFactorEnabled) {
-      return { secret: user.twoFactorSecret }
-    }
-    const secret = speakeasy.generateSecret().base32
-    await this.prisma.user.update({data :{twoFactorSecret: secret}})
-    return { secret }
-  }
+  async enable2FA(userId: number): Promise<{ otpauthUrl: string }> {
+  const user = await this.prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, twoFactorEnabled: true },
+  });
+  if (!user) throw new UnauthorizedException();
+  if (user.twoFactorEnabled) throw new ConflictException('2FA is already enabled');
+
+  const secret = speakeasy.generateSecret({ name: `Transcendance (${userId})` });
+  await this.prisma.user.update({                       // update, PAS create
+    where: { id: userId },
+    data: { twoFactorSecret: this.twofaCrypto.encrypt(secret.base32) },  // CHIFFRÉ
+  });
+  return { otpauthUrl: secret.otpauth_url };            // le front en fait le QR
+}
 
   async disable2FA(userId: number): Promise<{ message: string }> {
     const user = await this.prisma.user.findUnique({
