@@ -11,7 +11,7 @@ import { RegisterDto, LoginDto } from './auth.dto.js';
 import { withAvatarUrl } from '../users/avatar.utils.js';
 import { ConfigService } from '@nestjs/config';
 import * as speakeasy from 'speakeasy';
-import {twoFactorCrypto} from './twofa-crypto.js'
+import {TwoFactorCrypto} from './twofa-crypto.js'
 
 @Injectable()
 export class AuthService {
@@ -19,7 +19,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
-    private readonly twofaCrypto : twoFactorCrypto,
+    private readonly twofaCrypto : TwoFactorCrypto,
   ) {}
   private readonly dummyHash = argon2.hash(
     'fauxpassHash+pour+simuler_lememetempsdereponse',

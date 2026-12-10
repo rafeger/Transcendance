@@ -4,11 +4,11 @@ import { ConfigService } from '@nestjs/config';
 import { randomBytes, createCipheriv, createDecipheriv } from 'node:crypto';
 
 @Injectable()
-export class twoFactorCrypto {
+export class TwoFactorCrypto {
 	private readonly key: Buffer;
 	constructor(config: ConfigService){
-	this.key = Buffer.from(this.config.getOrThrow('TWOFA_ENC_KEY'), 'base64');
-	if (Buffer.length !== 32){
+	this.key = Buffer.from(config.getOrThrow('TWOFA_ENC_KEY'), 'base64');
+	if (this.key.length !== 32){
 		throw new Error ('TWOFA_ENC_KEY must be 32 bit long (openssl rand -base64 32');}
 	}
 
@@ -25,8 +25,8 @@ export class twoFactorCrypto {
 		const [ivHex, tagHex, cipherHex] = stored.split(':');
 		const decipher = createDecipheriv('aes-256-gcm', this.key, Buffer.from(ivHex, 'hex'));
 		decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
-		const cipherBuf = Buffer.from(cipherHex. 'hex');
-		return Buffer.concat([decipher.update(cipherBuf). decipher.final()]).toString('utf8');
+		const cipherBuf = Buffer.from(cipherHex, 'hex');
+		return Buffer.concat([decipher.update(cipherBuf), decipher.final()]).toString('utf8');
 
 	}
 }
