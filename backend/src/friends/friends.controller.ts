@@ -60,10 +60,6 @@ export class FriendsController {
     return this.friendsService.allFriends(req.user.sub);
   }
 
-  @Get('non-friend')
-  getListOfNonFriends(@Req() req: Request & { user: JwtPayload }): Promise<PublicUserDto[]> {
-    return this.friendsService.listOfNonFriends(req.user.sub);
-  }
 
   @Delete(':friendId')
   removeFriend(
@@ -72,4 +68,5 @@ export class FriendsController {
     return this.friendsService.removeFriend(req.user.sub, friendId);
   }
   
-  }
+  
+}

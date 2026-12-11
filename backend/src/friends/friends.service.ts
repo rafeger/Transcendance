@@ -116,7 +116,9 @@ export class FriendsService {
             throw new BadRequestException;
         }
         const existingFriend = await this.prisma.friendship.findFirst({
-            where: {OR:[ { userId: userId, friendId: friendId }, {
+            where: {
+                status: "ACCEPTED",
+                OR:[ { userId: userId, friendId: friendId }, {
                 userId: friendId, friendId: userId }],
             }
         });
@@ -124,20 +126,56 @@ export class FriendsService {
             throw new NotFoundException('Friend not found');
         }
 
-        const remove = await this.prisma.friendship.delete({
+        await this.prisma.friendship.delete({
             where: { id: existingFriend.id},
         });
         // message: `${friend.displayName} has been removed from your list`
         return {  deleted: true };
         
     }
-    
-    async allFriends(userId: number) {
-        const user = (await this.usersService.getUserbyId(userId));
-        return (await user.populate('friends')).friends;
+
+    async getReceivedRequests(userId: number): Promise<FriendshipDto[]> {
+        const findRequest = await this.prisma.friendship.findMany({
+                where: { 
+                    friendId: userId,
+                    status: 'PENDING',
+                },
+                orderBy: { createdAt: 'desc'},//affiche plus recent first
+                include: FRIENDSHIP_INCLUDE,
+            });
+
+        return findRequest.map(this.formatFriendship.bind(this));
     }
-    
-    
+
+    async getSentRequests(userId: number): Promise<FriendshipDto[]> {
+        const findRequest = await this.prisma.friendship.findMany({
+                where: { 
+                    userId: userId,
+                    status: 'PENDING',
+                },
+                orderBy: { createdAt: 'desc'},
+                include: FRIENDSHIP_INCLUDE,
+            });
+
+        return findRequest.map(this.formatFriendship.bind(this));
+    }
+
+    async allFriends(userId: number): Promise<PublicUserDto[]> {
+
+        const demand = await this.prisma.friendship.findMany({
+            where: {
+                status: "ACCEPTED",
+                OR:[ { userId: userId }, { friendId: userId }],
+            },
+            include: FRIENDSHIP_INCLUDE,
+            orderBy: { createdAt: 'desc'},
+        });
+
+        return demand.map(
+            (f) => withAvatarUrl(f.userId === userId ? f.friend : f.user)
+            );    
+    }
+
     private formatFriendship(friendship: Prisma.FriendshipGetPayload<{include: typeof FRIENDSHIP_INCLUDE}>): FriendshipDto{
         return {...friendship,
             user: withAvatarUrl(friendship.user),
