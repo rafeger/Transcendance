@@ -142,7 +142,12 @@
         "play_again": "Play again",
         "waiting_rematch": "Waiting for {{host}} to start a new game…",
         "the_host": "the host",
-        "leave_room": "Leave room"
+        "leave_room": "Leave room",
+        "quiz_finished": "Quiz finished!",
+        "your_score": "Your score: {{score}}/{{total}}",
+        "question_progress": "Question: {{current}} / {{total}}",
+        "finish_quiz": "Finish Quiz",
+        "next_question": "Next Question"
     },
     "avatar": {
         "change": "Change avatar",

@@ -142,7 +142,12 @@
         "play_again": "Rejouer",
         "waiting_rematch": "En attente que {{host}} lance une nouvelle partie…",
         "the_host": "l'hôte",
-        "leave_room": "Quitter le salon"
+        "leave_room": "Quitter le salon",
+        "quiz_finished": "Quiz terminé !",
+        "your_score": "Votre score : {{score}}/{{total}}",
+        "question_progress": "Question : {{current}} / {{total}}",
+        "finish_quiz": "Terminer le quiz",
+        "next_question": "Question suivante"
     },
     "avatar": {
         "change": "Changer l'avatar",

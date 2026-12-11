@@ -142,7 +142,12 @@
         "play_again": "بازی دوباره",
         "waiting_rematch": "در انتظار شروع بازی جدید توسط {{host}}…",
         "the_host": "میزبان",
-        "leave_room": "خروج از اتاق"
+        "leave_room": "خروج از اتاق",
+        "quiz_finished": "آزمون تمام شد!",
+        "your_score": "امتیاز شما: {{score}}/{{total}}",
+        "question_progress": "سؤال: {{current}} / {{total}}",
+        "finish_quiz": "پایان آزمون",
+        "next_question": "سؤال بعدی"
     },
     "avatar": {
         "change": "تغییر آواتار",

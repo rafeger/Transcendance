@@ -142,7 +142,12 @@
     "play_again": "다시 하기",
     "waiting_rematch": "{{host}} 님이 새 게임을 시작하기를 기다리는 중…",
     "the_host": "방장",
-    "leave_room": "방 나가기"
+    "leave_room": "방 나가기",
+    "quiz_finished": "퀴즈 종료!",
+    "your_score": "점수: {{score}}/{{total}}",
+    "question_progress": "문제: {{current}} / {{total}}",
+    "finish_quiz": "퀴즈 완료",
+    "next_question": "다음 문제"
   },
   "avatar": {
     "change": "아바타 변경",
