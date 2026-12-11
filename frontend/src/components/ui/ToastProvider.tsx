@@ -70,7 +70,7 @@ function Toast({
         size="sm"
         aria-label="Fermer la notification"
         onClick={() => onDismiss(id)}
-        className="-mt-1 -mr-2"
+        className="-mt-1 -me-2"
       >
         <X className="size-4" aria-hidden="true" />
       </Button>
@@ -100,7 +100,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {/* Zone toujours présente : tout ce qui y apparaît est lu par les lecteurs d'écran. */}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3"
+        className="pointer-events-none fixed end-4 bottom-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3"
       >
         {toasts.map((toast) => (
           <Toast key={toast.id} toast={toast} onDismiss={dismiss} />

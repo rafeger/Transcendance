@@ -10,7 +10,7 @@ function AnswerButton({answer, index, selectedAnswer, onSelect,}: AnswerButtonPr
 
     return (
         <button onClick={() => onSelect(index)}
-        className={`w-full rounded-xl border p-4 text-left transition ${
+        className={`w-full rounded-xl border p-4 text-start transition ${
             isSelected ? "border-blue-400 bg-blue-600"
             : "border-white/20 bg-indigo-950 hover:bg-indigo-800"
         }`}>{answer}</button>

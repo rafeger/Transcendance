@@ -81,7 +81,7 @@ export function Modal({
             size="sm"
             aria-label="Fermer"
             onClick={onClose}
-            className="-mt-1 -mr-2"
+            className="-mt-1 -me-2"
           >
             <X className="size-4" aria-hidden="true" />
           </Button>

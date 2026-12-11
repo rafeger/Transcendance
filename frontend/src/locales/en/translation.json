@@ -49,6 +49,9 @@
         "cancel": "Cancel",
         "no_info": "No information",
         "stats": "Stats",
+        "informations": "Informations",
+        "stats_error": "Could not load your stats.",
+        "loading": "Loading…",
 
         "progress_bar": {
             "level": "Level",
@@ -58,7 +61,12 @@
         "stats_cards": {
             "games_played": "Games played",
             "games_won": "Games won",
-            "win_rate": "Win rate"
+            "win_rate": "Win rate",
+            "best_score": "Best score",
+            "correct_answers": "Correct answers",
+            "avg_time": "Average answer time",
+            "total_points": "Total points",
+            "favorite_category": "Favorite category"
         },
 
         "score_chart": {
@@ -83,6 +91,12 @@
         "leaderboard": "Leaderboard",
         "ranking_text": "Your ranking",
         "pts": "pts",
+        "games": "games",
+        "won": "won",
+        "finish_to_rank": "Finish a game to be ranked.",
+        "no_finished": "No finished game yet.",
+        "you": "(You)",
+        "loading": "Loading…",
         "unavailable": "Ranking unavailable",
         "global": "Global ranking",
         "previous": "Previous",
@@ -105,6 +119,9 @@
     },
     "header": {
         "settings": "Settings",
+        "light": "Light",
+        "dark": "Dark",
+        "open_menu": "Open the menu",
         "theme": "Theme",
         "language": "Language",
         "home": "Home",
@@ -113,6 +130,30 @@
         "profile": "Profile",
         "friends": "Friends",
         "ranking": "Ranking"
+    },
+    "game": {
+        "draw": "It's a draw!",
+        "winner": "{{name}} wins!",
+        "you_finished": "You finished #{{rank}} with {{score}} points ({{correct}} correct).",
+        "podium": "Podium",
+        "final_ranking": "Final ranking",
+        "correct": "{{count}} correct",
+        "left": "left",
+        "play_again": "Play again",
+        "waiting_rematch": "Waiting for {{host}} to start a new game…",
+        "the_host": "the host",
+        "leave_room": "Leave room"
+    },
+    "avatar": {
+        "change": "Change avatar",
+        "remove": "Remove",
+        "save": "Save",
+        "cancel": "Cancel",
+        "preview_hint": "Preview: check the crop before saving.",
+        "formats_hint": "PNG, JPEG or WebP — cropped to a square.",
+        "err_format": "Accepted formats: PNG, JPEG or WebP.",
+        "err_too_large": "Image too large (10 MB maximum).",
+        "err_unreadable": "Could not read this image."
     },
     "footer": {
         "right": "All rights reserved.",

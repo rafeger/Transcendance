@@ -13,7 +13,7 @@ function ScoreChart({ scores }: Props) {
     }));
 
     if (scores.length === 0) {
-        return <p className="mt-6">No game played yet.</p>;
+        return <p className="mt-6">{t('profile.score_chart.no_data')}</p>;
     }
 
     return (

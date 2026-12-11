@@ -77,7 +77,7 @@ function Privacy() {
 
         <Section title="2. Données collectées">
           <div className="overflow-x-auto rounded-lg border border-slate-800">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="bg-slate-900 text-slate-200">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Donnée</th>
@@ -107,7 +107,7 @@ function Privacy() {
         </Section>
 
         <Section title="3. Finalités et base légale">
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               <strong className="text-white">
                 Créer et gérer votre compte, vous authentifier
@@ -134,7 +134,7 @@ function Privacy() {
         </Section>
 
         <Section title="4. Durée de conservation">
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               <strong className="text-white">
                 Compte et données de profil
@@ -166,7 +166,7 @@ function Privacy() {
             Le site utilise un seul cookie, indispensable à son fonctionnement :
             le cookie d’authentification, qui vous maintient connecté.
           </p>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               Il est marqué <strong className="text-white">HttpOnly</strong> :
               il n’est pas lisible par le code JavaScript de la page, ce qui
@@ -201,7 +201,7 @@ function Privacy() {
             Conformément au RGPD, vous disposez des droits suivants sur vos
             données :
           </p>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               <strong className="text-white">Droit d’accès</strong> : obtenir
               une copie des données que nous détenons sur vous.

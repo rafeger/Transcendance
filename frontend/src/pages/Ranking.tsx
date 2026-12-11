@@ -32,7 +32,7 @@ function Ranking() {
                                     {me.userName}
                                 </p>
                                 <p className="text-sm text-muted">
-                                    {me.score} pts · {me.gamesPlayed} games · {me.wins} won
+                                    {me.score} {t('ranking.pts')} · {me.gamesPlayed} {t('ranking.games')} · {me.wins} {t('ranking.won')}
                                 </p>
                             </div>
 
@@ -41,14 +41,14 @@ function Ranking() {
                             </p>
                         </div>
                     ) : (
-                        <p>{data ? "Finish a game to be ranked." : isError ? t('ranking.unavailable') : "Loading…"}</p>
+                        <p>{data ? t('ranking.finish_to_rank') : isError ? t('ranking.unavailable') : t('ranking.loading')}</p>
                     )}
                 </Card>
 
                 <Card padding="md" className='bg-surface'>
-                    <h2 className="mb-6 text-xl font-semibold">Global ranking</h2>
+                    <h2 className="mb-6 text-xl font-semibold">{t('ranking.global')}</h2>
                     {data && data.data.length === 0 && (
-                        <p className="text-center text-muted">No finished game yet.</p>
+                        <p className="text-center text-muted">{t('ranking.no_finished')}</p>
                     )}
                     <div className="space-y-3">
                         {data?.data.map((player) => {
@@ -64,14 +64,14 @@ function Ranking() {
                                 <img src={player.avatarUrl} alt="" className="size-8 rounded-full object-cover" />
                                 <span className="truncate font-medium">{player.userName}
                                     {isMe && (
-                                        <span className="ml-2 text-sm text-primary">(You)</span>
+                                        <span className="ms-2 text-sm text-primary">{t('ranking.you')}</span>
                                     )}
                                 </span>
                             </div>
 
-                            <span className="shrink-0 text-right font-semibold">{player.score} pts
+                            <span className="shrink-0 text-end font-semibold">{player.score} {t('ranking.pts')}
                                 <span className="block text-xs font-normal text-muted">
-                                    {player.gamesPlayed} games · {player.wins} won
+                                    {player.gamesPlayed} {t('ranking.games')} · {player.wins} {t('ranking.won')}
                                 </span>
                             </span>
                         </div>

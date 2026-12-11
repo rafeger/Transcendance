@@ -67,7 +67,7 @@ function CGU() {
         </Section>
 
         <Section title="2. Compte">
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               La création d’un compte est réservée aux personnes âgées d’au
               moins 15 ans.
@@ -90,7 +90,7 @@ function CGU() {
 
         <Section title="3. Règles de conduite">
           <p>En utilisant le site, vous vous engagez à ne pas :</p>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               choisir un pseudo ou un avatar injurieux, haineux, à caractère
               sexuel ou portant atteinte aux droits d’un tiers ;
@@ -121,7 +121,7 @@ function CGU() {
             En cas de non-respect de ces règles, l’équipe peut, selon la gravité
             des faits :
           </p>
-          <ol className="list-decimal pl-6 space-y-2">
+          <ol className="list-decimal ps-6 space-y-2">
             <li>adresser un avertissement ;</li>
             <li>modifier ou supprimer un pseudo ou un avatar non conforme ;</li>
             <li>

@@ -39,7 +39,7 @@ function AnswerGrid({ choices, myAnswer, correctChoiceId, canAnswer, onAnswer, r
                     onClick={() => onAnswer(choice.id)}
                     aria-pressed={isMine}
                     aria-keyshortcuts={String(i + 1)}
-                    className={`flex min-h-16 items-center gap-3 rounded-xl border-2 p-4 text-left text-lg
+                    className={`flex min-h-16 items-center gap-3 rounded-xl border-2 p-4 text-start text-lg
                         transition-colors motion-reduce:transition-none disabled:cursor-default
                         ${choiceStyle(choice.id, { myAnswer, correctChoiceId }, isRemoved)}`}>
                         <span aria-hidden="true"

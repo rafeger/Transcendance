@@ -84,7 +84,7 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
                         {game.phase === "REVEAL" && row.gained !== null && row.gained > 0 && (
                             <span className="text-sm text-green-300">+{row.gained}</span>
                         )}
-                        <span className="w-12 text-right font-mono tabular-nums">{row.score}</span>
+                        <span className="w-12 text-end font-mono tabular-nums">{row.score}</span>
                     </li>
                 );
             })}

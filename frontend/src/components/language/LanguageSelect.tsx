@@ -9,6 +9,7 @@ function LanguageSelector() {
                 <option value='fr'>Français</option>
                 <option value='en'>English</option>
                 <option value='ko'>한국어</option>
+                <option value='fa'>فارسی</option>
         </select>
     );
 }

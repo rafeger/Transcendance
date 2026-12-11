@@ -29,7 +29,7 @@ function ProgressBar({ level, currentXP, requiredXP }: ProgressBarProps) {
                 style={{ width: `${progress}%` }} />
             </div>
 
-            <p className="mt-6 text-right text-xs text-muted">
+            <p className="mt-6 text-end text-xs text-muted">
                 {requiredXP - currentXP} {t('profile.progress_bar.until')}
             </p>
         </div>
