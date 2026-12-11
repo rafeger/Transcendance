@@ -267,31 +267,31 @@ describe('RoomsService', () => {
       expect(rooms.listPublic()[0].mode).toBe('TOURNAMENT');
     });
 
-    it('refuses a tournament room with fewer than 3 seats', () => {
+    it('refuses a tournament room with fewer than 4 seats', () => {
       expect(() =>
         rooms.create(alice, {
           name: 'Cup',
-          maxPlayers: 2,
+          maxPlayers: 3,
           isPublic: true,
           mode: 'TOURNAMENT',
         }),
       ).toThrow('NOT_ENOUGH_PLAYERS');
     });
 
-    it('starts a tournament once all 3 seats are taken and ready', () => {
+    it('starts a tournament once all 4 seats are taken and ready', () => {
       const room = rooms.create(alice, {
         name: 'Cup',
-        maxPlayers: 3,
+        maxPlayers: 4,
         isPublic: true,
         mode: 'TOURNAMENT',
       });
       rooms.join(bob, room.code);
       rooms.join(carol, room.code);
-      rooms.setReady(alice.userId, true);
-      rooms.setReady(bob.userId, true);
-      expect(rooms.getRoom(room.code)!.state).toBe('LOBBY'); // carol not ready
+      rooms.join(dave, room.code);
+      for (const p of [alice, bob, carol]) rooms.setReady(p.userId, true);
+      expect(rooms.getRoom(room.code)!.state).toBe('LOBBY'); // dave not ready
 
-      expect(rooms.setReady(carol.userId, true).state).toBe('PLAYING');
+      expect(rooms.setReady(dave.userId, true).state).toBe('PLAYING');
       expect(rooms.startByCode(room.code).state).toBe('PLAYING');
     });
   });
