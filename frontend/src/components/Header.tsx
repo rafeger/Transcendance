@@ -39,12 +39,12 @@ function Header() {
             </h2>
       
             <div className="mt-4 flex items-center justify-between gap-4">
-              <span>Theme</span>
+              <span>{t('header.theme')}</span>
       
               <Button type="button" onClick={toggleTheme}
               className="text-white transition hover:bg-blue-500"
               >
-                {isDark ? "Light" : "Dark"}
+                {isDark ? t('header.light') : t('header.dark')}
               </Button>
             </div>
 

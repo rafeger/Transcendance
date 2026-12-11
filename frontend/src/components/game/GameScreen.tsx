@@ -13,6 +13,7 @@ import Podium from "./Podium";
 import PowerBar from "./PowerBar";
 import Scoreboard from "./Scoreboard";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../../contexts/ThemeContext";
 
 const DIFFICULTY_STYLE = {
     easy: "bg-green-600/30 text-green-200",
@@ -24,6 +25,7 @@ const DIFFICULTY_STYLE = {
 // dans le LOBBY. Tout vient du serveur via useGame() ; cet écran ne fait
 // qu'afficher et envoyer les réponses.
 function GameScreen({ room }: { room: RoomState }) {
+    const { isDark } = useTheme();
     const { t } = useTranslation();
     const { game, submitAnswer, activatePower } = useGame();
     const { user } = useAuth();
@@ -83,12 +85,12 @@ function GameScreen({ room }: { room: RoomState }) {
             if (announced.current.has(key)) continue;
             announced.current.add(key);
             if (used.userId === myId || serverNow - used.ts > 2_000) continue;
-            const name = game.players[used.userId]?.displayName ?? "A player";
+            const name = game.players[used.userId]?.displayName ?? t('game_screen.a_player');
             showToast({
                 variant: "info",
                 message: used.power === "freeze"
-                    ? `❄️ ${name} froze their timer (+5 s).`
-                    : `½ ${name} used a 50/50.`,
+                    ? `❄️ ${name} ${t('game_screen.message_froze')} (+5 s).`
+                    : `½ ${name} ${t('game_screen.message_used')} 50/50.`,
             });
         }
     }, [game.powersUsed, game.players, game.offset, myId, showToast]);
@@ -112,13 +114,15 @@ function GameScreen({ room }: { room: RoomState }) {
     }
 
     return (
-        <main className="min-h-screen bg-slate-950 px-4 py-8 text-white sm:py-12">
+        <main className={`min-h-screen px-4 py-8 text-white sm:py-12 ${isDark ?
+    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
+    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
             <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_18rem]">
                 <div className="min-w-0">
                     <header className="mb-6 flex flex-wrap items-center justify-between gap-2">
                         <h1 className="text-2xl font-bold">{room.name}</h1>
                         {question && game.phase !== "FINISHED" && (
-                            <p className="text-slate-300">
+                            <p className="text-slate-400">
                                 Question {question.index + 1} / {question.total}
                             </p>
                         )}
@@ -142,7 +146,7 @@ function GameScreen({ room }: { room: RoomState }) {
                     <Scoreboard game={game} playerIds={room.players.map((p) => p.userId)} myId={myId} />
                     {game.phase !== "FINISHED" && (
                         <button onClick={handleLeave} disabled={pending}
-                        className="mt-4 w-full rounded-lg border border-white/20 py-2 text-sm text-slate-300 hover:bg-red-600 disabled:opacity-40">
+                        className="mt-4 w-full rounded-lg border border-black/80 py-2 text-sm text-black hover:bg-red-600 disabled:opacity-40">
                             {t('game_screen.leave')}
                         </button>
                     )}
@@ -203,7 +207,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: Q
 
             {reveal ? (
                 <p className="mb-4 text-slate-300">
-                    {isLast ? t('game_screen.final_result') : t('game_screen.next_question')} in {Math.ceil(nextIn / 1000)}s
+                    {isLast ? t('game_screen.final_result') : t('game_screen.next_question')} {Math.ceil(nextIn / 1000)}s
                 </p>
             ) : (
                 <div className="mb-4">

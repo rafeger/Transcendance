@@ -44,7 +44,7 @@ function History({ matches, userName, page, totalPages, onPageChange }: Props) {
 
                             <div className="text-right">
                                 <p>Score: {match.score} - {bestOpponent}</p>
-                                <p>{resultOf(match)} · {match.correctCount}/{match.questionCount} correct</p>
+                                <p>{resultOf(match)} · {match.correctCount}/{match.questionCount} {t('profile.history.correct')}</p>
                             </div>
                         </div>
                     </Card>

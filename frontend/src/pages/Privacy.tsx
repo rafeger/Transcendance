@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useTheme } from '../contexts/ThemeContext';
 
 // À compléter avant la mise en ligne
 const SITE_NAME = 'QuizArena';
@@ -7,26 +9,26 @@ const LAST_UPDATED = 'JJ/MM/AAAA';
 const COOKIE_DURATION = '7 jours';
 
 const collectedData = [
-  { data: 'Adresse email', origin: 'Saisie à l’inscription', isPublic: false },
+  { data: 'email', origin: 'email_origin', isPublic: false },
   {
-    data: 'Mot de passe',
-    origin: 'Saisi à l’inscription, stocké uniquement sous forme hachée',
+    data: 'password',
+    origin: 'password_origin',
     isPublic: false,
   },
-  { data: 'Pseudo', origin: 'Saisi à l’inscription', isPublic: true },
+  { data: 'username', origin: 'username_origin', isPublic: true },
   {
-    data: 'Avatar',
-    origin: 'Image envoyée par vous (facultatif)',
+    data: 'avatar',
+    origin: 'avatar_origin',
     isPublic: true,
   },
   {
-    data: 'Historique des parties (date, catégorie, score, adversaires)',
-    origin: 'Généré par votre utilisation du jeu',
+    data: 'history',
+    origin: 'history_origin',
     isPublic: true,
   },
   {
-    data: 'Statistiques (victoires, défaites, taux de bonnes réponses, classement)',
-    origin: 'Calculées à partir des parties',
+    data: 'statistics',
+    origin: 'statistics_origin',
     isPublic: true,
   },
 ];
@@ -34,8 +36,8 @@ const collectedData = [
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="text-xl font-semibold text-white mb-3">{title}</h2>
-      <div className="space-y-3 text-slate-300 leading-relaxed">{children}</div>
+      <h2 className="text-xl font-semibold mb-3">{title}</h2>
+      <div className="space-y-3 leading-relaxed">{children}</div>
     </section>
   );
 }
@@ -52,48 +54,48 @@ function Mail() {
 }
 
 function Privacy() {
+  const { isDark } = useTheme();
+  const { t } = useTranslation();
   return (
-    <main className="min-h-screen bg-slate-950 text-white px-4 py-16">
+    <main className={`min-h-screen px-4 py-16 ${isDark ?
+    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
+    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
       <article className="max-w-3xl mx-auto">
-        <h1 className="text-3xl font-bold">Politique de confidentialité</h1>
+        <h1 className="text-3xl font-bold">{t('policy.title')}</h1>
         <p className="mt-2 text-sm text-slate-400">
-          Dernière mise à jour : {LAST_UPDATED}
+          {t('policy.last_update')} {LAST_UPDATED}
         </p>
 
-        <p className="mt-6 text-slate-300 leading-relaxed">
-          {SITE_NAME} est un site de quiz développé dans le cadre d’un projet
-          pédagogique à l’école 42 Paris. Cette page explique quelles données
-          nous collectons, pourquoi, combien de temps nous les gardons et
-          comment exercer vos droits, conformément au Règlement général sur la
-          protection des données (RGPD).
+        <p className="mt-6 leading-relaxed">
+          {SITE_NAME} {t('policy.title_text')}
         </p>
 
-        <Section title="1. Responsable du traitement">
+        <Section title={t('policy.title_1')}>
           <p>
-            Le traitement est assuré par l’équipe étudiante du projet{' '}
-            {SITE_NAME}. Pour toute question relative à vos données : <Mail />.
+            {t('policy.text_1_1')}{' '}
+            {SITE_NAME}{t('policy.text_1_2')} <Mail />.
           </p>
         </Section>
 
-        <Section title="2. Données collectées">
+        <Section title={t('policy.title_2')}>
           <div className="overflow-x-auto rounded-lg border border-slate-800">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-900 text-slate-200">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Donnée</th>
-                  <th className="px-4 py-3 font-semibold">Origine</th>
+                  <th className="px-4 py-3 font-semibold">{t('policy.data')}</th>
+                  <th className="px-4 py-3 font-semibold">{t('policy.origin')}</th>
                   <th className="px-4 py-3 font-semibold">
-                    Visible par les autres joueurs
+                    {t('policy.visible')}
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
                 {collectedData.map((row) => (
                   <tr key={row.data}>
-                    <td className="px-4 py-3 text-white">{row.data}</td>
-                    <td className="px-4 py-3">{row.origin}</td>
+                    <td className="px-4 py-3">{t(`policy.collected.${row.data}`)}</td>
+                    <td className="px-4 py-3">{t(`policy.collected.${row.origin}`)}</td>
                     <td className="px-4 py-3">
-                      {row.isPublic ? 'Oui' : 'Non'}
+                      {row.isPublic ? t('policy.yes') : t('policy.no')}
                     </td>
                   </tr>
                 ))}
@@ -101,149 +103,127 @@ function Privacy() {
             </table>
           </div>
           <p>
-            Nous ne collectons aucune donnée sensible, aucune donnée de paiement
-            et aucune donnée de géolocalisation.
+            {t('policy.text_2')}
           </p>
         </Section>
 
-        <Section title="3. Finalités et base légale">
+        <Section title={t('policy.title_3')}>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong className="text-white">
-                Créer et gérer votre compte, vous authentifier
+              <strong className="">
+                {t('policy.text_3_1')}
               </strong>{' '}
-              : exécution du service que vous demandez (art. 6.1.b RGPD).
+              {t('policy.text_3_2')}
             </li>
             <li>
-              <strong className="text-white">Faire fonctionner le jeu</strong>{' '}
-              (parties, classements, profils publics) : exécution du service
-              (art. 6.1.b RGPD).
+              <strong className="">{t('policy.text_3_3')}</strong>{' '}
+              {t('policy.text_3_4')}
             </li>
             <li>
-              <strong className="text-white">
-                Assurer la sécurité du site
+              <strong className="">
+                {t('policy.text_3_5')}
               </strong>{' '}
-              (prévention des abus et de la triche) : intérêt légitime (art.
-              6.1.f RGPD).
+              {t('policy.text_3_6')}
             </li>
           </ul>
           <p>
-            Vos données ne sont jamais vendues, ni utilisées à des fins
-            publicitaires, ni transmises à des tiers.
+            {t('policy.text_3_7')}
           </p>
         </Section>
 
-        <Section title="4. Durée de conservation">
+        <Section title={t('policy.title_4')}>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong className="text-white">
-                Compte et données de profil
+              <strong className="">
+                {t('policy.text_4_1')}
               </strong>{' '}
-              : tant que le compte est actif. Un compte sans connexion pendant 3
-              ans est supprimé.
+              {t('policy.text_4_2')}
             </li>
             <li>
-              <strong className="text-white">Parties et statistiques</strong> :
-              supprimées en même temps que le compte. Les parties jouées contre
-              d’autres joueurs sont conservées sous forme anonymisée (« joueur
-              supprimé ») pour ne pas fausser leur historique.
+              <strong className="">{t('policy.text_4_3')}</strong>
+              {t('policy.text_4_4')}
             </li>
             <li>
-              <strong className="text-white">
-                Après une demande de suppression
+              <strong className="">
+                {t('policy.text_4_5')}
               </strong>{' '}
-              : effacement définitif sous 30 jours au plus.
+              {t('policy.text_4_6')}
             </li>
             <li>
-              <strong className="text-white">Cookie d’authentification</strong>{' '}
-              : {COOKIE_DURATION}, ou jusqu’à la déconnexion.
+              <strong className="">{t('policy.text_4_7')}</strong>{' '}
+              : {COOKIE_DURATION}{t('policy.text_4_8')}
             </li>
           </ul>
         </Section>
 
-        <Section title="5. Cookies">
+        <Section title={t('policy.title_5')}>
           <p>
-            Le site utilise un seul cookie, indispensable à son fonctionnement :
-            le cookie d’authentification, qui vous maintient connecté.
+            {t('policy.text_5_1')}
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              Il est marqué <strong className="text-white">HttpOnly</strong> :
-              il n’est pas lisible par le code JavaScript de la page, ce qui
-              limite les risques de vol de session.
+              {t('policy.text_5_2')}<strong className="">HttpOnly</strong>
+              {t('policy.text_5_4')}
             </li>
             <li>
-              Il ne contient aucune information publicitaire et ne sert pas à
-              vous suivre sur d’autres sites.
+              {t('policy.text_5_5')}
             </li>
           </ul>
           <p>
-            Nous n’utilisons{' '}
-            <strong className="text-white">aucun traceur</strong> : pas de
-            cookie publicitaire, pas d’outil de mesure d’audience, pas de réseau
-            social intégré. Ce cookie étant strictement nécessaire au service,
-            il ne requiert pas votre consentement préalable (article 82 de la
-            loi Informatique et Libertés) ; c’est pourquoi aucun bandeau cookies
-            n’est affiché.
+            {t('policy.text_5_6')}{' '}
+            <strong className="">{t('policy.text_5_7')}</strong> 
+            {t('policy.text_5_8')}
           </p>
         </Section>
 
-        <Section title="6. Sécurité">
+        <Section title={t('policy.title_6')}>
           <p>
-            Les mots de passe sont hachés et ne sont jamais stockés en clair.
-            Les échanges avec le site sont chiffrés (HTTPS). L’accès à la base
-            de données est limité aux membres de l’équipe du projet.
+            {t('policy.text_6')}
           </p>
         </Section>
 
-        <Section title="7. Vos droits">
+        <Section title={t('policy.title_7')}>
           <p>
-            Conformément au RGPD, vous disposez des droits suivants sur vos
-            données :
+            {t('policy.text_7_1')}
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong className="text-white">Droit d’accès</strong> : obtenir
-              une copie des données que nous détenons sur vous.
+              <strong className="">{t('policy.text_7_2')}</strong>
+               {t('policy.text_7_3')}
             </li>
             <li>
-              <strong className="text-white">Droit de rectification</strong> :
-              corriger vos données. Le pseudo, l’email et l’avatar sont
-              modifiables directement depuis la page de profil.
+              <strong className="">{t('policy.text_7_4')}</strong> 
+              {t('policy.text_7_5')}
             </li>
             <li>
-              <strong className="text-white">Droit à l’effacement</strong> :
-              supprimer votre compte et les données associées, depuis la page de
-              profil ou sur simple demande.
+              <strong className="">{t('policy.text_7_6')}</strong> 
+              {t('policy.text_7_7')}
             </li>
           </ul>
           <p>
-            Vous disposez également d’un droit d’opposition, de limitation et de
-            portabilité. Pour exercer l’un de ces droits, écrivez à <Mail />{' '}
-            depuis l’adresse liée à votre compte ; nous répondons sous un mois
-            au plus.
+            {t('policy.text_7_8')}<Mail />{' '}
+            {t('policy.text_7_9')}
           </p>
           <p>
-            Si vous estimez que vos droits ne sont pas respectés, vous pouvez
-            introduire une réclamation auprès de la{' '}
+            {t('policy.text_7_10')}{' '}
             <a
               href="https://www.cnil.fr"
               target="_blank"
               rel="noopener noreferrer"
               className="text-sky-400 hover:underline"
             >
-              CNIL
+              {t('policy.cnil')}
             </a>
             .
           </p>
         </Section>
 
-        <Section title="8. Contact">
+        <Section title={t('policy.title_8')}>
           <p>
-            Pour toute question sur cette politique ou sur vos données :{' '}
-            <Mail />. Les règles d’utilisation du site sont décrites dans les{' '}
+            {t('policy.text_7_11')}{' '}
+            <Mail />{t('policy.text_7_12')}{' '}
             <a href="/terms" className="text-sky-400 hover:underline">
-              Conditions générales d’utilisation
+              {t('policy.cgu')}
             </a>
             .
           </p>
