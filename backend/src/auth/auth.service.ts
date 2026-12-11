@@ -13,6 +13,7 @@ import { ConfigService } from '@nestjs/config';
 import * as speakeasy from 'speakeasy';
 import { TwoFactorCrypto } from './twofa-crypto.js';
 import { randomBytes } from 'node:crypto';
+import { JwtPayload } from './jwt-auth.guard.js';
 
 @Injectable()
 export class AuthService {
@@ -57,7 +58,15 @@ export class AuthService {
     if (!user || !isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
-    return this.jwt.signAsync({ sub: user.id });
+    if (user.twoFactorEnabled) {
+      const intermediateToken = await this.jwt.signAsync(
+        { sub: user.id, twofa: 'pending' }, // marque distinctive
+        { expiresIn: '5m' }, // court
+      );
+      return { twofaRequired: true as const, intermediateToken };
+    }
+    const accessToken = await this.jwt.signAsync({ sub: user.id });
+    return { twofaRequired: false as const, accessToken };
   }
 
   async me(userId: number) {
@@ -69,6 +78,7 @@ export class AuthService {
         userName: true,
         createdAt: true,
         avatarUrl: true,
+        twoFactorEnabled: true,
       },
     });
     if (!user) {
@@ -153,23 +163,40 @@ export class AuthService {
       data: { twoFactorSecret: this.twofaCrypto.encrypt(secret.base32) }, // CHIFFRÉ
     });
     if (!secret.otpauth_url)
-        throw new Error('speakeasy did not return on otpauth_url');
+      throw new Error('speakeasy did not return on otpauth_url');
     return { otpauthUrl: secret.otpauth_url }; // le front en fait le QR
   }
 
-  async disable2FA(userId: number): Promise<{ message: string }> {
+  async disable2FA(
+    userId: number,
+    password: string,
+    code: string,
+  ): Promise<{ message: string }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { twoFactorEnabled: true },
+      select: { twoFactorEnabled: true, passHash: true },
     });
     if (!user) throw new UnauthorizedException();
-    if (!user.twoFactorEnabled) {
-      return { message: '2FA is already disabled' };
+    if (!user.twoFactorEnabled)
+      throw new ConflictException('2FA is not enabled');
+
+    // 1) ré-auth : mot de passe
+    if (!user.passHash) throw new UnauthorizedException(); // compte OAuth sans mdp (cas limite)
+    if (!(await argon2.verify(user.passHash, password))) {
+      throw new UnauthorizedException('Invalid credentials');
     }
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: { twoFactorEnabled: false, twoFactorSecret: null },
-    });
+    // 2) ré-auth : code TOTP (déchiffre + vérifie en interne)
+    const { verified } = await this.validate2FAToken(userId, code);
+    if (!verified) throw new UnauthorizedException('Invalid code');
+
+    // 3) désactiver proprement : effacer le secret + couper enabled + supprimer les codes (atomique)
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { twoFactorEnabled: false, twoFactorSecret: null },
+      }),
+      this.prisma.recoveryCode.deleteMany({ where: { userId } }),
+    ]);
     return { message: '2FA disabled successfully' };
   }
 
@@ -179,7 +206,7 @@ export class AuthService {
   ): Promise<{ verified: boolean }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { twoFactorSecret: true }, 
+      select: { twoFactorSecret: true },
     });
     if (!user?.twoFactorSecret) throw new UnauthorizedException(); // 2FA non configurée
     const secret = this.twofaCrypto.decrypt(user.twoFactorSecret); // déchiffre AVANT verify
@@ -230,5 +257,18 @@ export class AuthService {
       this.prisma.recoveryCode.createMany({ data: hashedRows }),
     ]);
     return { recoveryCodes }; // ⚠️ montrés UNE SEULE fois, en clair, au user
+  }
+
+  async loginSecondStep(pendingToken: string, code: string): Promise<string> {
+    let payload: JwtPayload;
+    try {
+      payload = await this.jwt.verifyAsync<JwtPayload>(pendingToken); // signature + expiration
+    } catch {
+      throw new UnauthorizedException('Invalid or expired 2FA token');
+    }
+    if (payload.twofa !== 'pending') throw new UnauthorizedException(); // doit être un token d'étape 2
+    const { verified } = await this.validate2FAToken(payload.sub, code);
+    if (!verified) throw new UnauthorizedException('Invalid code');
+    return this.jwt.signAsync({ sub: payload.sub }); // vraie session — SANS le claim twofa
   }
 }

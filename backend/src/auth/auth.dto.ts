@@ -47,3 +47,18 @@ export class LoginDto {
   @IsNotEmpty()
   password!: string;
 }
+
+export class Confirm2faDto {
+  @IsString()
+  @Length(6, 6)
+  token: string;
+}
+
+export class Disable2faDto {
+  @IsString()
+  password: string;
+
+  @IsString()
+  @Length(6, 6)
+  token: string; // le code TOTP courant
+}

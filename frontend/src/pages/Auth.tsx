@@ -3,13 +3,14 @@ import { FaRegEye, FaRegEyeSlash } from 'react-icons/fa6';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { 
-  loginSchema, 
+import {
+  loginSchema,
   registerSchema
 } from '../schemas/auth.ts';
 import { useAuth } from '../contexts/useAuth';
 import { useTheme } from '../contexts/ThemeContext.tsx';
 import { Input, Button } from '../components/ui';
+import { apiFetch } from '../lib/api';
 
 type AuthFormData = {
   email:    string;
@@ -26,8 +27,9 @@ function Auth() {
   const [isRegister, setRegister] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-    
-            
+  const [twofaPending, setTwofaPending] = useState(false);
+  const [code, setCode] = useState('');
+
   const currentSchema = isRegister ? registerSchema : loginSchema;
 
   const {
@@ -47,35 +49,33 @@ function Auth() {
   }
 
   const onSubmit = async (data: AuthFormData) => {
-      //  console.log(data);
     setServerError(null);
     try {
-      
       const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login';
-      const body = isRegister 
-      ? { email: data.email, userName: data.username, password: data.password } 
+      const body = isRegister
+      ? { email: data.email, userName: data.username, password: data.password }
       : { email: data.email, password: data.password };
-      
+
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json'},
-        credentials: 'include', //to save jwt in the front 
+        credentials: 'include', //to save jwt in the front
         body: JSON.stringify(body),
       });
-      
+
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.message || 'Authentification failed');
       }
-      
-      if (isRegister) {
-        toggleMode(false);
-        alert('Account created! Please sign in.');
+
+      if (isRegister) { toggleMode(false); alert('Account created! Please sign in.'); return; }
+
+      const result = await response.json();          // { twofaRequired: boolean }
+      if (result.twofaRequired) {
+        setTwofaPending(true);                        // on affiche l'écran « entre ton code », PAS de checkAuth/navigate ici
         return;
       }
-	  
       await checkAuth();
-
       navigate(from, { replace: true });
     }
     catch (err: unknown) {
@@ -87,122 +87,161 @@ function Auth() {
       }
     }
   };
-          
+
+  const onSubmit2fa = async () => {
+    setServerError(null);
+    try {
+      await apiFetch('/auth/2fa/login', {
+        method: 'POST',
+        body: JSON.stringify({ token: code }),
+      });
+      await checkAuth();                          // la vraie session est posée → on recharge l'utilisateur
+      navigate(from, { replace: true });
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : 'An error occurred');
+    }
+  };
+
   return (
   <main className={`min-h-screen px-4 py-16 ${isDark ?
     "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
     "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
     <div className="mx-auto max-w-md text-center">
       <h1 className="mb-6 text-3xl font-bold">
-        {isRegister ? 'Create an account' : 'Welcome!'}
+        {twofaPending ? 'Two-factor authentication' : isRegister ? 'Create an account' : 'Welcome!'}
       </h1>
     </div>
 
-    {/* Onglets  SIgn IN/ Regiter*/}
-    <div className="mt-6 grid grid-cols-2 gap-2 rounded-lg bg-indigo-950
-    p-1 w-150 mx-auto max-w-md">
-      <Button
-        type="button" variant='ghost'
-         /*onClick={() => setRegister(false)}*/
-        onClick={() => toggleMode(false)}
-        className={`rounded-md px-4 py-2 font-medium transition ${
-          !isRegister
-            ? 'bg-purple-400 text-white hover:bg-purple-400'
-            : 'text-white hover:text-white'
-        }`}
-      >
-        Sign in
-      </Button>
-      <Button
-        type="button" variant='ghost'
-        onClick={() => toggleMode(true)}
-        className={`rounded-md px-4 py-2 font-medium transition ${
-          isRegister
-            ? 'bg-purple-400 text-white hover:bg-purple-400'
-            : 'text-white hover:text-white'
-        }`}
-      >
-        Register
-      </Button>
-    </div>
-   <div className="mt-4 mx-auto max-w-md">
-  <Button
-    type="button"
-    variant="ghost"
-    onClick={() => {
-      window.location.href = '/api/auth/42';
-    }}
-    className="w-full rounded-md px-4 py-2 font-medium transition
-      bg-purple-400 text-white hover:bg-purple-500"
-  >
-    Se connecter avec 42
-  </Button>
-</div>
-    {/* Affichage erreur serveur */}
     {serverError && (
       <div className="mx-auto mt-4 max-w-md rounded-lg border border-red-500/50 bg-red-500/10 p-3 text-center text-sm text-red-400">
-          {serverError}
-        </div>
-      )}
-
-    <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-5 text-center">
-    {isRegister && (
-      <div className='mx-auto w-50'>
-        <Input { ... register('username')}
-          label='Username'
-          type="text"
-          placeholder="Your username"
-        />
-        {errors.username && (
-        <p className="mt-1 text-xs text-red-400">{errors.username.message}</p>
-        )}
+        {serverError}
       </div>
     )}
 
-      <div className='mx-auto w-50'>
-        <Input 
-        { ... register('email')}
-        label='Email'
-        id="email"
-        type="text"
-        placeholder="Your email"
+    {twofaPending ? (
+      /* ----- Étape 2 du login : saisie du code TOTP ----- */
+      <form onSubmit={(e) => { e.preventDefault(); onSubmit2fa(); }} className="mt-6 mx-auto max-w-md space-y-5 text-center">
+        <p className="text-sm text-white/90">Entre le code à 6 chiffres de ton application d'authentification.</p>
+        <input
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          inputMode="numeric"
+          maxLength={6}
+          autoFocus
+          placeholder="123456"
+          className="mx-auto block w-40 rounded-md border px-3 py-2 text-center text-lg tracking-widest text-black"
         />
-        {errors.email && (
-          <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>
-      )}
-      </div>
+        <div className="flex justify-center gap-3">
+          <Button type="submit" variant="primary" className="mt-2">Vérifier</Button>
+          <Button type="button" variant="ghost" className="mt-2"
+            onClick={() => { setTwofaPending(false); setCode(''); setServerError(null); }}>
+            Annuler
+          </Button>
+        </div>
+      </form>
+    ) : (
+      /* ----- Login / Register classique ----- */
+      <>
+        {/* Onglets  Sign In / Register */}
+        <div className="mt-6 grid grid-cols-2 gap-2 rounded-lg bg-indigo-950
+        p-1 w-150 mx-auto max-w-md">
+          <Button
+            type="button" variant='ghost'
+            onClick={() => toggleMode(false)}
+            className={`rounded-md px-4 py-2 font-medium transition ${
+              !isRegister
+                ? 'bg-purple-400 text-white hover:bg-purple-400'
+                : 'text-white hover:text-white'
+            }`}
+          >
+            Sign in
+          </Button>
+          <Button
+            type="button" variant='ghost'
+            onClick={() => toggleMode(true)}
+            className={`rounded-md px-4 py-2 font-medium transition ${
+              isRegister
+                ? 'bg-purple-400 text-white hover:bg-purple-400'
+                : 'text-white hover:text-white'
+            }`}
+          >
+            Register
+          </Button>
+        </div>
 
-      <div className='mx-auto w-120 flex pl-35'>
-        <Input 
-        { ... register('password')}
-        label='Password'
-        id="password"
-        type={showPassword ? 'text' : 'password'}
-   
-        placeholder="Your password" 
-        />
-        <Button
-          type="button" variant='ghost'
-          onClick={() => setShowPassword((visible) => !visible)}
-          className='mt-7 text-xl pl-3'
-        >
-          {showPassword ? <FaRegEyeSlash /> : <FaRegEye />}
-        </Button>
-          {errors.password && (
-            <p className="mt-1 text-xs text-red-400">{errors.password.message}</p>
+        <div className="mt-4 mx-auto max-w-md">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              window.location.href = '/api/auth/42';
+            }}
+            className="w-full rounded-md px-4 py-2 font-medium transition
+              bg-purple-400 text-white hover:bg-purple-500"
+          >
+            Se connecter avec 42
+          </Button>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-5 text-center">
+        {isRegister && (
+          <div className='mx-auto w-50'>
+            <Input { ... register('username')}
+              label='Username'
+              type="text"
+              placeholder="Your username"
+            />
+            {errors.username && (
+            <p className="mt-1 text-xs text-red-400">{errors.username.message}</p>
+            )}
+          </div>
         )}
-      </div>
 
-      <Button
-         type="submit" variant='primary'
-         disabled={isSubmitting}
-         className='mt-4'
-      >
-        {isSubmitting
-        ? 'Loading...'
-        : isRegister ? 'Create an account' : 'Login'}
-      </Button>
-    </form>
+          <div className='mx-auto w-50'>
+            <Input
+            { ... register('email')}
+            label='Email'
+            id="email"
+            type="text"
+            placeholder="Your email"
+            />
+            {errors.email && (
+              <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>
+          )}
+          </div>
+
+          <div className='mx-auto w-120 flex pl-35'>
+            <Input
+            { ... register('password')}
+            label='Password'
+            id="password"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="Your password"
+            />
+            <Button
+              type="button" variant='ghost'
+              onClick={() => setShowPassword((visible) => !visible)}
+              className='mt-7 text-xl pl-3'
+            >
+              {showPassword ? <FaRegEyeSlash /> : <FaRegEye />}
+            </Button>
+              {errors.password && (
+                <p className="mt-1 text-xs text-red-400">{errors.password.message}</p>
+            )}
+          </div>
+
+          <Button
+             type="submit" variant='primary'
+             disabled={isSubmitting}
+             className='mt-4'
+          >
+            {isSubmitting
+            ? 'Loading...'
+            : isRegister ? 'Create an account' : 'Login'}
+          </Button>
+        </form>
+      </>
+    )}
   </main>
   );
 }

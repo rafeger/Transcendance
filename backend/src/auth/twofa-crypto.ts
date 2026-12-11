@@ -7,7 +7,10 @@ import { randomBytes, createCipheriv, createDecipheriv } from 'node:crypto';
 export class TwoFactorCrypto {
   private readonly key: Buffer;
   constructor(config: ConfigService) {
-    this.key = Buffer.from(config.getOrThrow<string>('TWOFA_ENC_KEY'), 'base64');
+    this.key = Buffer.from(
+      config.getOrThrow<string>('TWOFA_ENC_KEY'),
+      'base64',
+    );
     if (this.key.length !== 32) {
       throw new Error(
         'TWOFA_ENC_KEY must be 32 bit long (openssl rand -base64 32',
