@@ -42,7 +42,7 @@ function History({ matches, userName, page, totalPages, onPageChange }: Props) {
                                 <p>{t('profile.history.opponents')}: {opponents.map((p) => p.userName).join(", ") || "—"}</p>
                             </div>
 
-                            <div className="text-right">
+                            <div className="text-end">
                                 <p>Score: {match.score} - {bestOpponent}</p>
                                 <p>{resultOf(match)} · {match.correctCount}/{match.questionCount} correct</p>
                             </div>

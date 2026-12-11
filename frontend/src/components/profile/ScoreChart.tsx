@@ -1,6 +1,6 @@
 import { CartesianGrid, Line, XAxis, YAxis,
     ResponsiveContainer, LineChart, Tooltip } from 'recharts';
-import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     /** Scores des dernières parties, de la plus ancienne à la plus récente. */
@@ -8,12 +8,13 @@ type Props = {
 };
 
 function ScoreChart({ scores }: Props) {
+    const { t } = useTranslation();
     const chartData = scores.map((game, index) => ({
         match: `Game ${index + 1}`, score: game.score,
     }));
 
     if (scores.length === 0) {
-        return <p className="mt-6">No game played yet.</p>;
+        return <p className="mt-6">{t('profile.score_chart.no_data')}</p>;
     }
 
     return (

@@ -4,30 +4,58 @@ import { initReactI18next } from 'react-i18next';
 import enLang from './locales/en/translation.json';
 import frLang from './locales/fr/translation.json';
 import koLang from './locales/ko/translation.json';
+import faLang from './locales/fa/translation.json';
 
-// the translations (the next section moves them into files)
 const resources = {
-  en: {
-    translation: enLang
-  },
-  fr: {
-    translation: frLang
-  },
-  ko: {
-    translation: koLang
-  }
+  en: { translation: enLang },
+  fr: { translation: frLang },
+  ko: { translation: koLang },
+  fa: { translation: faLang },
 };
+
+// Langues écrites de droite à gauche (ici le persan).
+const RTL_LANGS = ['fa'];
+
+// Langue mémorisée par l'utilisateur (sinon 'en'). localStorage peut être
+// indisponible (navigation privée) → try/catch.
+function savedLang(): string {
+  try {
+    return localStorage.getItem('lang') ?? 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+// Applique la direction du document : rtl pour le persan, ltr sinon.
+// (Le navigateur fait alors l'essentiel du miroir ; les classes logiques
+//  Tailwind — ps-/pe-, text-start/end… — s'inversent avec cette direction.)
+function applyDir(lng: string): void {
+  document.documentElement.dir = RTL_LANGS.includes(lng) ? 'rtl' : 'ltr';
+  document.documentElement.lang = lng;
+}
 
 i18n
   .use(initReactI18next) // passes i18n down to react-i18next
   .init({
     resources,
-    lng: 'en', // if you're using a language detector, do not define lng
+    lng: savedLang(),
+    fallbackLng: 'en',
     interpolation: {
       // React escapes what it renders; escape t() output yourself
       // before dangerouslySetInnerHTML
-      escapeValue: false
-    }
+      escapeValue: false,
+    },
   });
+
+applyDir(i18n.language); // au démarrage (restaure la langue + la direction)
+
+i18n.on('languageChanged', (lng: string) => {
+  try {
+    localStorage.setItem('lang', lng); // mémorise le choix
+  } catch {
+    /* storage indisponible : on ignore */
+  }
+  applyDir(lng); // bascule la direction (RTL/LTR) à chaque changement
+});
 
 export default i18n;

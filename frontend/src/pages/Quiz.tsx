@@ -2,9 +2,11 @@ import { useState } from "react";
 import { questions } from "../data/questions";
 import QuestionCard from "../components/quiz/QuestionCard";
 import { useTheme } from "../contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 
 function Quiz() {
     const { isDark } = useTheme();
+    const { t } = useTranslation();
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
     const [score,setScore] = useState(0);
@@ -43,12 +45,12 @@ function Quiz() {
     "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
                 <div className="mx-auto max-w-2xl rounded-2xl bg-indigo-900
                 p-8 text-center">
-                    <h1 className="text-4xl font-bold">Quiz finished!</h1>
-                    <p className="mt-6 text-2xl">Your score: {score}/{questions.length}</p>
+                    <h1 className="text-4xl font-bold">{t('game.quiz_finished')}</h1>
+                    <p className="mt-6 text-2xl">{t('game.your_score', { score, total: questions.length })}</p>
 
                     <button onClick={handleRestart}
                     className="mt-8 rounded-lg bg-blue-600 px-6 py-3 hover:bg-blue-500">
-                        Play again
+                        {t('game.play_again')}
                     </button>
                 </div>
             </main>
@@ -62,7 +64,7 @@ function Quiz() {
             <div className="mx-auto max-w-3xl">
                 <h1 className="text-center text-bold text-4xl">Quiz Arena</h1>
                 <p className="mt-4 text-center text-slate-400">
-                    Question: {currentQuestionIndex + 1} / {questions.length}
+                    {t('game.question_progress', { current: currentQuestionIndex + 1, total: questions.length })}
                 </p>
                 <div className="mt-8 text-white">
                     <QuestionCard question={currentQuestion} selectedAnswer={selectedAnswer}
@@ -72,7 +74,7 @@ function Quiz() {
                 <button onClick={handleNextQuestion} disabled={selectedAnswer === null}
                 className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-semibold
                 hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40">
-                    {currentQuestionIndex === questions.length - 1 ? "Finish Quiz" : "Next Question"}
+                    {currentQuestionIndex === questions.length - 1 ? t('game.finish_quiz') : t('game.next_question')}
                 </button>
             </div>
         </main>

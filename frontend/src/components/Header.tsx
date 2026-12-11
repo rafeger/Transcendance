@@ -39,12 +39,12 @@ function Header() {
             </h2>
       
             <div className="mt-4 flex items-center justify-between gap-4">
-              <span>Theme</span>
-      
+              <span>{t('header.theme')}</span>
+
               <Button type="button" onClick={toggleTheme}
               className="text-white transition hover:bg-blue-500"
               >
-                {isDark ? "Light" : "Dark"}
+                {isDark ? t('header.light') : t('header.dark')}
               </Button>
             </div>
 
@@ -134,14 +134,14 @@ function Header() {
             to="/auth"
             className="rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-400"
           >
-            Connexion
+            {t('auth.login')}
           </Link>
         </nav>
 
         <button type='button'
         onClick={() => setMenuOpen(!isMenuOpen)}
         className='rounded-lg p-2 text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800 md:hidden'
-        aria-label='Open the menu' aria-expanded={isMenuOpen}>
+        aria-label={t('header.open_menu')} aria-expanded={isMenuOpen}>
           {isMenuOpen ? <IoClose size={26}/> : <IoMenu size={26}/>}
         </button>
 
@@ -149,17 +149,17 @@ function Header() {
           <nav className="border-t border-slate-200 bg-white px-6 py-4 dark:border-white/10 dark:bg-slate-950 md:hidden">
             <div className="mx-auto flex max-w-7xl flex-col gap-4">
               {[
-                { to: "/", label: "Home" },
-                { to: "/quiz", label: "Quiz" },
-                { to: "/lobby", label: "Lobby" },
-                { to: "/ranking", label: "Ranking" },
-                { to: "/friends", label: "Friends" },
-                { to: "/profile", label: "Profile" },
-                { to: "/auth", label: "Sign in"},
+                { to: "/", label: "header.home" },
+                { to: "/quiz", label: "header.quiz" },
+                { to: "/lobby", label: "header.lobby" },
+                { to: "/ranking", label: "header.ranking" },
+                { to: "/friends", label: "header.friends" },
+                { to: "/profile", label: "header.profile" },
+                { to: "/auth", label: "auth.button_sign_in" },
               ].map((item) => (
                 <NavLink key={item.to} to={item.to} end={item.to === "/"}
                 onClick={() => setMenuOpen(false)}>
-                  {item.label}
+                  {t(item.label)}
                 </NavLink>
               ))}
             </div>

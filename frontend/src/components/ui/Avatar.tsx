@@ -78,7 +78,7 @@ export function Avatar({
       {status && (
         <span
           aria-hidden="true"
-          className={`absolute right-0 bottom-0 ${statusSizes[size]} rounded-full ring-2 ring-bg ${
+          className={`absolute end-0 bottom-0 ${statusSizes[size]} rounded-full ring-2 ring-bg ${
             status === 'online' ? 'bg-success' : 'bg-muted'
           }`}
         />

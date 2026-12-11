@@ -49,6 +49,9 @@
         "cancel": "Annuler",
         "no_info": "Aucune information",
         "stats": "Statistiques",
+        "informations": "Informations",
+        "stats_error": "Impossible de charger vos stats.",
+        "loading": "Chargement…",
 
         "progress_bar": {
             "level": "Niveau",
@@ -58,7 +61,12 @@
         "stats_cards": {
             "games_played": "Parties jouées",
             "games_won": "Parties gagnées",
-            "win_rate": "Ratio de victoires"
+            "win_rate": "Ratio de victoires",
+            "best_score": "Meilleur score",
+            "correct_answers": "Bonnes réponses",
+            "avg_time": "Temps de réponse moyen",
+            "total_points": "Points totaux",
+            "favorite_category": "Catégorie préférée"
         },
 
         "score_chart": {
@@ -83,6 +91,12 @@
         "leaderboard": "Classement",
         "ranking_text": "Votre classement",
         "pts": "points",
+        "games": "parties",
+        "won": "gagnées",
+        "finish_to_rank": "Terminez une partie pour être classé.",
+        "no_finished": "Aucune partie terminée pour l'instant.",
+        "you": "(Vous)",
+        "loading": "Chargement…",
         "unavailable": "Classement indisponible",
         "global": "Classement global",
         "previous": "Précédent",
@@ -105,6 +119,9 @@
     },
     "header": {
         "settings": "Paramètres",
+        "light": "Clair",
+        "dark": "Sombre",
+        "open_menu": "Ouvrir le menu",
         "theme": "Thème",
         "language": "Langue",
         "home": "Accueil",
@@ -113,6 +130,35 @@
         "profile": "Profil",
         "friends": "Amis",
         "ranking": "Classement"
+    },
+    "game": {
+        "draw": "Match nul !",
+        "winner": "{{name}} gagne !",
+        "you_finished": "Vous avez terminé #{{rank}} avec {{score}} points ({{correct}} bonnes réponses).",
+        "podium": "Podium",
+        "final_ranking": "Classement final",
+        "correct": "{{count}} bonnes",
+        "left": "parti",
+        "play_again": "Rejouer",
+        "waiting_rematch": "En attente que {{host}} lance une nouvelle partie…",
+        "the_host": "l'hôte",
+        "leave_room": "Quitter le salon",
+        "quiz_finished": "Quiz terminé !",
+        "your_score": "Votre score : {{score}}/{{total}}",
+        "question_progress": "Question : {{current}} / {{total}}",
+        "finish_quiz": "Terminer le quiz",
+        "next_question": "Question suivante"
+    },
+    "avatar": {
+        "change": "Changer l'avatar",
+        "remove": "Retirer",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "preview_hint": "Aperçu : vérifiez le recadrage avant d'enregistrer.",
+        "formats_hint": "PNG, JPEG ou WebP — recadrée en carré.",
+        "err_format": "Formats acceptés : PNG, JPEG ou WebP.",
+        "err_too_large": "Image trop lourde (10 Mo maximum).",
+        "err_unreadable": "Impossible de lire cette image."
     },
     "footer": {
         "right": "Tous droits réservés.",

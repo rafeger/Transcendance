@@ -2,7 +2,6 @@
 // unlike app.controllers, room needs no other service(no prisma bc then need await and then
 // cant be atomic; also rooms live in mem) so no testing module
 
-
 // ex: for one test: npx vitest run src/events/rooms.service.spec.ts -t "last seat"
 
 import { RoomsService } from './rooms.service.js';
@@ -129,7 +128,7 @@ describe('RoomsService', () => {
       const result = rooms.leave(alice.userId);
       //check
       expect(result!.deleted).toBe(false);
-      expect(result!.room.hostId).toBe(bob.userId); 
+      expect(result!.room.hostId).toBe(bob.userId);
       expect(result!.room.players.map((p) => p.userId)).toEqual([
         bob.userId,
         carol.userId,
