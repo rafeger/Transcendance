@@ -29,10 +29,6 @@ const CODE_LENGTH = 6;
 // no await here or it's not atomic!!!!
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-// just to create for answering user requseting room 
-// want to create list of rules for rooms (room code to room w name ,host players, max playas)
-// roomOfUser - smth for user id and code of room they are 
-
 
 export type RoomErrorCode = Extract<
   ErrorCode,
@@ -55,9 +51,9 @@ export type CreateRoomInput = CreateRoomPayload;
 @Injectable()
 export class RoomsService {
   private readonly logger = new Logger(RoomsService.name);
-  private readonly rooms = new Map<string, RoomState>(); 
+  private readonly rooms = new Map<string, RoomState>();
   // code --->>> room
-  private readonly roomOfUser = new Map<number, string>(); 
+  private readonly roomOfUser = new Map<number, string>();
   // userId --->>>>> code
 
   create(profile: PlayerProfile, input: CreateRoomInput): RoomState {
@@ -77,7 +73,6 @@ export class RoomsService {
     ) {
       throw new RoomError('ROOM_FULL');
     }
-
 
     const room: RoomState = {
       code: this.newCode(),
@@ -133,7 +128,7 @@ export class RoomsService {
   }
 
   // return the room after leaving; null if user had no room
-  // deleted is T if user was last guy there 
+  // deleted is T if user was last guy there
   leave(userId: number): { room: RoomState; deleted: boolean } | null {
     const code = this.roomOfUser.get(userId);
     if (!code) return null;
@@ -163,8 +158,12 @@ export class RoomsService {
     if (player) {
       player.ready = ready;
     }
-    
-    const allReady = room.players.length === room.maxPlayers && room.players.every((p) => p.ready);
+
+    // tournament: the organiser starts it, not "allReady"
+    const allReady =
+      room.mode !== 'TOURNAMENT' &&
+      room.players.length === room.maxPlayers &&
+      room.players.every((p) => p.ready);
     if (allReady) {
       room.state = 'PLAYING';
       // first question + set timer quiz
@@ -199,7 +198,24 @@ export class RoomsService {
     return room;
   }
 
-// took this
+  // tournament:start - host only, room full and everyone ready
+  startTournament(userId: number): RoomState {
+    const room = this.findRoomOf(userId);
+    if (!room || room.mode !== 'TOURNAMENT' || room.state !== 'LOBBY') {
+      throw new RoomError('INVALID_STATE');
+    }
+    if (room.hostId !== userId) throw new RoomError('NOT_HOST');
+    if (
+      room.players.length < room.maxPlayers ||
+      room.players.some((p) => !p.ready)
+    ) {
+      throw new RoomError('NOT_ENOUGH_PLAYERS');
+    }
+    room.state = 'PLAYING';
+    this.logger.log(`Room ${room.code}: tournament started by user=${userId}`);
+    return this.copy(room);
+  }
+
   startByCode(code: string): RoomState {
     const room = this.getRoom(code);
     if (!room || room.state !== 'PLAYING') throw new RoomError('INVALID_STATE');
@@ -249,7 +265,8 @@ export class RoomsService {
   // same players, everyone "not ready"
   rematch(userId: number): RoomState {
     const room = this.findRoomOf(userId);
-    if (!room || room.state !== 'FINISHED') throw new RoomError('INVALID_STATE');
+    if (!room || room.state !== 'FINISHED')
+      throw new RoomError('INVALID_STATE');
     if (room.hostId !== userId) throw new RoomError('NOT_HOST');
     room.state = 'LOBBY';
     for (const player of room.players) player.ready = false;
@@ -268,7 +285,7 @@ export class RoomsService {
     return room ? this.copy(room) : null;
   }
 
-  setPlayerConnected(userId: number, connected: boolean): RoomState | null  {
+  setPlayerConnected(userId: number, connected: boolean): RoomState | null {
     const room = this.findRoomOf(userId);
     if (!room) return null;
 
@@ -279,14 +296,17 @@ export class RoomsService {
     return this.copy(room);
   }
 
-  updatePlayerProfile(userId: number, profile: PlayerProfile): RoomState | null {
+  updatePlayerProfile(
+    userId: number,
+    profile: PlayerProfile,
+  ): RoomState | null {
     const room = this.findRoomOf(userId);
     if (!room) return null;
 
     const player = room.players.find((p) => p.userId === userId);
     if (player) {
       player.avatarUrl = profile.avatarUrl;
-      player.displayName = profile. displayName;
+      player.displayName = profile.displayName;
     }
     return this.copy(room);
   }

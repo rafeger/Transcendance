@@ -14,7 +14,7 @@ function Room() {
     const navigate = useNavigate();
     const { showToast } = useToast();
     const { user } = useAuth();
-    const { currentRoom, isSynced, joinRoom, leaveRoom, setReady, updateSettings } = useRoom();
+    const { currentRoom, isSynced, joinRoom, leaveRoom, setReady, startTournament, updateSettings } = useRoom();
     // true while waiting for the server: buttons are disabled in between
     const [pending, setPending] = useState(false);
 
@@ -76,6 +76,10 @@ function Room() {
     // même règle que le serveur (RoomsService.setReady) : la partie part
     // toute seule quand le salon est plein et que tout le monde est prêt
     const missingPlayers = room.maxPlayers - room.players.length;
+    // tournament: no auto-start, the organiser launches it (tournament:start),
+    // same rule as the server (RoomsService.startTournament)
+    const isTournament = room.mode === "TOURNAMENT";
+    const canStartTournament = missingPlayers === 0 && notReadyPlayer.length === 0;
 
     async function handleLeaveRoom() {
         setPending(true);
@@ -105,6 +109,15 @@ function Room() {
     //         showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
     //     }
     // }
+
+    async function handleStartTournament() {
+        setPending(true);
+        const answer = await startTournament();
+        setPending(false);
+        if (!answer.ok) {
+            showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
+        }
+    }
 
     async function handleToggleReady() {
         setPending(true);
@@ -186,11 +199,22 @@ function Room() {
                                 <p className="text-center text-slate-300">
                                     Waiting for {notReadyPlayer.join(", ")} to be ready to start the game…
                                 </p>
-                            ) : (
+                            ) : isTournament ? null : (
                                 <p className="mt-8 text-center text-slate-300">
                                     Starting the game...
                                 </p>
                             )}
+                            {/* tournament: the organiser launches it */}
+                            {isTournament && (isHost ? (
+                                <button onClick={handleStartTournament} disabled={pending || !canStartTournament}
+                                className="mt-4 w-full rounded-lg bg-green-600 py-3 text-lg font-semibold hover:bg-green-500 disabled:opacity-40">
+                                    Start tournament
+                                </button>
+                            ) : canStartTournament && (
+                                <p className="mt-4 text-center text-slate-300">
+                                    Waiting for {host?.displayName} to start the tournament…
+                                </p>
+                            ))}
                         </div>
 
                     {/* leqave room */}

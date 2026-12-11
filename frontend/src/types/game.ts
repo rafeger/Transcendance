@@ -115,7 +115,7 @@ export type RoomStatus = 'LOBBY' | 'PLAYING' | 'FINISHED';
 export const ROOM_MODES = ['CASUAL', 'TOURNAMENT'] as const;
 export type RoomMode = (typeof ROOM_MODES)[number];
 export const TOURNAMENT_MIN_PLAYERS = 4;
-export const TOURNAMENT_MAX_PLAYERS = 8;
+export const TOURNAMENT_MAX_PLAYERS = 4;
 
 export interface PlayerProfile {
   userId: number;
@@ -377,6 +377,7 @@ export interface ClientToServerEvents {
   'room:leave': (ack: AckFn) => void;
   'room:ready': (payload: ReadyPayload, ack: AckFn) => void;
   'room:settings': (payload: SettingsPayload, ack: AckFn) => void;
+  'tournament:start': (ack: AckFn) => void;
   // 'room:start': (ack: AckFn) => void;
   'answer:submit': (payload: AnswerPayload, ack: AckFn) => void;
   'power:use': (

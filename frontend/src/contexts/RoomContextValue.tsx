@@ -120,6 +120,10 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     return request('room:settings', settings);
   }
 
+  function startTournament() {
+    return request('tournament:start');
+  }
+
   // function startGame() {
   //   return request('room:start');
   // }
@@ -139,6 +143,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         joinRoom,
         leaveRoom,
         setReady,
+        startTournament,
         // removePlayer,
         // startRoom,
         // getRoom,

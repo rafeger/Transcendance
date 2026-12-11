@@ -48,7 +48,6 @@ import {
   type RoomState,
 } from './protocol.js';
 
-
 @WebSocketGateway(GATEWAY_OPTIONS)
 @UsePipes(createWsValidationPipe())
 @UseFilters(new WsAckExceptionFilter())
@@ -89,7 +88,6 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       onAllReady: (code: string) => this.startRoom(code),
     });
   }
-
 
   /// need to fill in from socket events:
 
@@ -177,6 +175,15 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     const session = this.sessionOf(userId);
     if (!session) return { ok: false, code: 'INVALID_STATE' };
     return session.usePower(userId, dto.questionIndex, dto.power);
+  }
+
+  @SubscribeMessage('tournament:start')
+  handleTournamentStart(@ConnectedSocket() client: Socket): Ack {
+    const room = this.rooms.startTournament(userIdOf(client)); // for the organisateur part that is in ticket
+    this.events.emitRoomState(room);
+    if (room.isPublic) this.events.emitLobbyRooms();
+    // TODO : build the bracket - launch the first duel
+    return { ok: true };
   }
 
   /** room:rematch — hôte, après une partie : retour au LOBBY, mêmes joueurs. */
