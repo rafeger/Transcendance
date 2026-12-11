@@ -12,9 +12,12 @@ import {
 import {
   ANSWER_GRACE_MS,
   COUNTDOWN_MS,
+  FREEZE_MS,
   QUESTION_DURATION_MS,
   REVEAL_DURATION_MS,
+  type ChoiceId,
   type GameOverPayload,
+  type PowerUsedPayload,
   type ProgressPayload,
   type QuestionPayload,
   type RevealPayload,
@@ -61,6 +64,8 @@ function setup(
     players?: number[];
     questions?: SessionQuestion[];
     connected?: Set<number>;
+    questionDurationMs?: number;
+    random?: () => number;
   } = {},
 ) {
   const sent: Sent[] = [];
@@ -74,6 +79,8 @@ function setup(
     emit,
     onFinished: (r) => results.push(r),
     isConnected: connected ? (id) => connected.has(id) : undefined,
+    questionDurationMs: options.questionDurationMs,
+    random: options.random,
   });
   const last = <T>(event: string): T =>
     sent.filter((s) => s.event === event).at(-1)?.payload as T;
@@ -85,6 +92,27 @@ function setup(
 function startToFirstQuestion(game: ReturnType<typeof setup>) {
   game.session.start();
   vi.advanceTimersByTime(COUNTDOWN_MS);
+}
+
+/**
+ * Joue la question `index` : chacun répond (null = pas de réponse), on attend
+ * la fin du temps si besoin, puis on passe à la question suivante. Renvoie
+ * la révélation.
+ */
+function playQuestion(
+  game: ReturnType<typeof setup>,
+  index: number,
+  answers: Record<number, ChoiceId | null>,
+): RevealPayload {
+  for (const [userId, choice] of Object.entries(answers)) {
+    if (choice) game.session.submitAnswer(Number(userId), index, choice);
+  }
+  if (game.session.currentPhase === 'QUESTION') {
+    vi.advanceTimersByTime(QUESTION_DURATION_MS + ANSWER_GRACE_MS);
+  }
+  const reveal = game.last<RevealPayload>('question:reveal');
+  vi.advanceTimersByTime(REVEAL_DURATION_MS);
+  return reveal;
 }
 
 beforeEach(() => {
@@ -314,6 +342,34 @@ describe('GameSession', () => {
     });
   });
 
+  describe('temps par question (réglage du salon)', () => {
+    it('15 s par défaut', () => {
+      const game = setup();
+      startToFirstQuestion(game);
+      const q = game.last<QuestionPayload>('question:new');
+      expect(q.durationMs).toBe(QUESTION_DURATION_MS);
+      expect(q.deadline - q.ts).toBe(QUESTION_DURATION_MS);
+    });
+
+    it('applique la durée choisie : échéance, fermeture de la question et points', () => {
+      const game = setup({ questionDurationMs: 10_000 });
+      startToFirstQuestion(game);
+      const q = game.last<QuestionPayload>('question:new');
+      expect(q.durationMs).toBe(10_000);
+      expect(q.deadline - q.ts).toBe(10_000);
+
+      vi.advanceTimersByTime(5_000);
+      game.session.submitAnswer(ALICE, 0, 'b'); // juste, 5 s restantes sur 10
+      // Bob ne répond pas : la question se ferme à 10 s (+ tolérance), pas à 15 s
+      vi.advanceTimersByTime(5_000 + ANSWER_GRACE_MS - 1);
+      expect(game.count('question:reveal')).toBe(0);
+      vi.advanceTimersByTime(1);
+      const reveal = game.last<RevealPayload>('question:reveal');
+      // capitals est « easy » : 100 × (0,5 + 0,5 × 5/10) = 75
+      expect(reveal.results.find((r) => r.userId === ALICE)?.points).toBe(75);
+    });
+  });
+
   describe('révélation et points', () => {
     it('donne correct / points / temps de réponse, et cumule les scores', () => {
       const game = setup();
@@ -332,6 +388,8 @@ describe('GameSession', () => {
           correct: true,
           points: 90,
           responseMs: 3_000,
+          powerUsed: null,
+          powerGranted: false,
         },
         {
           userId: BOB,
@@ -339,6 +397,8 @@ describe('GameSession', () => {
           correct: false,
           points: 0,
           responseMs: 4_000,
+          powerUsed: null,
+          powerGranted: false,
         },
       ]);
       expect(reveal.scores).toEqual([
@@ -357,6 +417,8 @@ describe('GameSession', () => {
         correct: false,
         points: 0,
         responseMs: null,
+        powerUsed: null,
+        powerGranted: false,
       });
       expect(second.scores).toEqual([
         { userId: ALICE, score: 90 },
@@ -400,6 +462,39 @@ describe('GameSession', () => {
         gameId: 42,
         winnerId: BOB,
         endedEarly: false,
+      });
+    });
+  });
+
+  describe('statistiques enregistrées (#27)', () => {
+    it('réponses données et temps moyen par joueur, justes ou fausses', () => {
+      const game = setup(); // capitals puis trueFalse
+      startToFirstQuestion(game);
+      vi.advanceTimersByTime(3_000);
+      game.session.submitAnswer(ALICE, 0, 'b'); // juste, 3 s
+      vi.advanceTimersByTime(1_000);
+      game.session.submitAnswer(BOB, 0, 'a'); // faux, 4 s
+      vi.advanceTimersByTime(REVEAL_DURATION_MS + 1_000);
+      game.session.submitAnswer(ALICE, 1, 'b'); // faux, 1 s ; bob ne répond pas
+      vi.advanceTimersByTime(QUESTION_DURATION_MS + REVEAL_DURATION_MS);
+
+      expect(game.results[0].stats).toEqual([
+        { userId: ALICE, answeredCount: 2, avgResponseMs: 2_000 },
+        { userId: BOB, answeredCount: 1, avgResponseMs: 4_000 },
+      ]);
+    });
+
+    it('aucune réponse : temps moyen null', () => {
+      const game = setup({ questions: [capitals] });
+      startToFirstQuestion(game);
+      game.session.submitAnswer(ALICE, 0, 'b');
+      vi.advanceTimersByTime(
+        QUESTION_DURATION_MS + ANSWER_GRACE_MS + REVEAL_DURATION_MS,
+      );
+      expect(game.results[0].stats[1]).toEqual({
+        userId: BOB,
+        answeredCount: 0,
+        avgResponseMs: null,
       });
     });
   });
@@ -503,6 +598,243 @@ describe('GameSession', () => {
       startToFirstQuestion(game);
       game.session.forfeit(CAROL);
       expect(game.session.snapshot(ALICE).forfeits).toEqual([CAROL]);
+    });
+  });
+
+  describe('pouvoirs (§1.7)', () => {
+    const series = (n: number) => Array.from({ length: n }, () => capitals);
+
+    /** Alice et Bob répondent juste aux 3 premières questions : 1 pouvoir chacun. */
+    function earnPowers(game: ReturnType<typeof setup>) {
+      startToFirstQuestion(game);
+      for (const index of [0, 1, 2]) {
+        playQuestion(game, index, { [ALICE]: 'b', [BOB]: 'b' });
+      }
+      expect(game.session.currentIndex).toBe(3);
+    }
+
+    it('3 bonnes réponses ou 3 ratées d’affilée donnent un pouvoir, puis la série repart de zéro', () => {
+      const game = setup({ questions: series(5) });
+      startToFirstQuestion(game);
+      const first = playQuestion(game, 0, { [ALICE]: 'b', [BOB]: 'a' });
+      expect(first.powers).toEqual([
+        { userId: ALICE, available: false, correctStreak: 1, missedStreak: 0 },
+        { userId: BOB, available: false, correctStreak: 0, missedStreak: 1 },
+      ]);
+      playQuestion(game, 1, { [ALICE]: 'b', [BOB]: 'a' });
+      const third = playQuestion(game, 2, { [ALICE]: 'b', [BOB]: 'a' });
+      expect(third.results.map((r) => r.powerGranted)).toEqual([true, true]);
+      expect(third.powers).toEqual([
+        { userId: ALICE, available: true, correctStreak: 0, missedStreak: 0 },
+        { userId: BOB, available: true, correctStreak: 0, missedStreak: 0 },
+      ]);
+    });
+
+    it('une absence de réponse compte comme ratée ; une bonne réponse coupe la série', () => {
+      const game = setup({ questions: series(4) });
+      startToFirstQuestion(game);
+      playQuestion(game, 0, { [ALICE]: null, [BOB]: 'a' });
+      playQuestion(game, 1, { [ALICE]: 'a', [BOB]: 'b' });
+      const third = playQuestion(game, 2, { [ALICE]: null, [BOB]: 'a' });
+      expect(third.results[0].powerGranted).toBe(true); // raté, faux, raté
+      expect(third.results[1].powerGranted).toBe(false);
+      expect(third.powers[1]).toMatchObject({
+        available: false,
+        correctStreak: 0,
+        missedStreak: 1,
+      });
+    });
+
+    it("jamais plus d'un pouvoir en réserve, et aucun à la dernière question", () => {
+      const game = setup({ questions: series(7) });
+      startToFirstQuestion(game);
+      const reveals = [0, 1, 2, 3, 4, 5, 6].map((index) =>
+        playQuestion(game, index, {
+          [ALICE]: 'b',
+          [BOB]: index < 4 ? 'a' : 'b',
+        }),
+      );
+      // alice : pouvoir à la 3e ; à la 6e elle en a déjà un, la série repart de 0
+      expect(reveals[2].results[0].powerGranted).toBe(true);
+      expect(reveals[5].results[0].powerGranted).toBe(false);
+      expect(reveals[5].powers[0]).toMatchObject({
+        available: true,
+        correctStreak: 0,
+      });
+      // bob : 3 justes aux questions 5 à 7, mais la 7e est la dernière
+      expect(reveals[6].results[1].powerGranted).toBe(false);
+      expect(reveals[6].powers[1].available).toBe(true); // celui des 3 erreurs
+      expect(game.count('game:over')).toBe(1);
+    });
+
+    it('sans pouvoir en réserve : NO_POWER', () => {
+      const game = setup();
+      startToFirstQuestion(game);
+      expect(game.session.usePower(ALICE, 0, 'freeze')).toEqual({
+        ok: false,
+        code: 'NO_POWER',
+      });
+      expect(game.count('power:used')).toBe(0);
+    });
+
+    it('50/50 : retire 2 mauvais choix pour moi seul, le salon sait seulement qui', () => {
+      const game = setup({ questions: series(5), random: () => 0 });
+      earnPowers(game);
+      const question = game.last<QuestionPayload>('question:new');
+
+      // mauvais choix : a, c, d ; random 0 → on garde « a », on retire c et d
+      expect(game.session.usePower(ALICE, 3, 'fiftyFifty')).toEqual({
+        ok: true,
+        use: {
+          power: 'fiftyFifty',
+          removed: ['c', 'd'],
+          deadline: question.deadline,
+          frozenUntil: null,
+        },
+      });
+      const used = game.last<PowerUsedPayload>('power:used');
+      expect(used).toEqual({
+        ts: Date.now(),
+        index: 3,
+        userId: ALICE,
+        power: 'fiftyFifty',
+        deadline: question.deadline,
+      });
+      expect(JSON.stringify(used)).not.toContain('removed');
+
+      expect(game.session.usePower(ALICE, 3, 'freeze').ok).toBe(false); // déjà utilisé
+      expect(game.session.submitAnswer(ALICE, 3, 'c')).toEqual({
+        ok: false,
+        code: 'INVALID_CHOICE',
+      });
+      expect(game.session.submitAnswer(ALICE, 3, 'b')).toEqual({ ok: true });
+      game.session.submitAnswer(BOB, 3, 'b');
+      expect(
+        game.last<RevealPayload>('question:reveal').results[0],
+      ).toMatchObject({
+        correct: true,
+        powerUsed: 'fiftyFifty',
+      });
+    });
+
+    it('50/50 : le mauvais choix gardé est tiré au hasard', () => {
+      const game = setup({ questions: series(5), random: () => 0.99 });
+      earnPowers(game);
+      const res = game.session.usePower(BOB, 3, 'fiftyFifty');
+      expect(res.ok && res.use.removed).toEqual(['a', 'c']); // garde « d »
+    });
+
+    it('50/50 refusé sur une question Vrai / Faux : le pouvoir est gardé', () => {
+      const game = setup({ questions: [...series(3), trueFalse, capitals] });
+      earnPowers(game);
+      expect(game.session.usePower(ALICE, 3, 'fiftyFifty')).toEqual({
+        ok: false,
+        code: 'POWER_NOT_ALLOWED',
+      });
+      expect(game.session.usePower(ALICE, 3, 'freeze').ok).toBe(true);
+    });
+
+    it('gel : mon échéance recule de 5 s, pas celle des autres, et la révélation m’attend', () => {
+      const game = setup({ questions: series(5) });
+      earnPowers(game);
+      const { deadline } = game.last<QuestionPayload>('question:new');
+      vi.advanceTimersByTime(6_000); // 9 s restantes
+
+      const res = game.session.usePower(ALICE, 3, 'freeze');
+      expect(res).toEqual({
+        ok: true,
+        use: {
+          power: 'freeze',
+          removed: [],
+          deadline: deadline + FREEZE_MS,
+          frozenUntil: Date.now() + FREEZE_MS,
+        },
+      });
+      expect(game.last<PowerUsedPayload>('power:used').deadline).toBe(
+        deadline + FREEZE_MS,
+      );
+
+      // l'échéance commune passe : bob est en retard, alice non
+      vi.advanceTimersByTime(deadline + ANSWER_GRACE_MS + 1 - Date.now());
+      expect(game.session.currentPhase).toBe('QUESTION');
+      expect(game.session.submitAnswer(BOB, 3, 'b')).toEqual({
+        ok: false,
+        code: 'TOO_LATE',
+      });
+
+      // révélation à l'échéance d'alice + tolérance, pas avant
+      vi.advanceTimersByTime(FREEZE_MS - 2);
+      expect(game.session.currentPhase).toBe('QUESTION');
+      vi.advanceTimersByTime(1);
+      expect(game.session.currentPhase).toBe('REVEAL');
+    });
+
+    it('gel : les points et le temps de réponse comptent le chrono arrêté', () => {
+      // réponse pendant le gel : comme si elle était donnée au moment du gel
+      const during = setup({ questions: series(5) });
+      earnPowers(during);
+      vi.advanceTimersByTime(6_000);
+      during.session.usePower(ALICE, 3, 'freeze');
+      vi.advanceTimersByTime(3_000);
+      during.session.submitAnswer(ALICE, 3, 'b');
+      during.session.submitAnswer(BOB, 3, 'a');
+      expect(
+        during.last<RevealPayload>('question:reveal').results[0],
+      ).toMatchObject({
+        points: 80, // 9 s restantes sur 15
+        responseMs: 6_000,
+        powerUsed: 'freeze',
+      });
+
+      // réponse après le gel : le chrono a repris 5 s plus tard
+      const after = setup({ questions: series(5) });
+      earnPowers(after);
+      vi.advanceTimersByTime(6_000);
+      after.session.usePower(ALICE, 3, 'freeze');
+      after.session.submitAnswer(BOB, 3, 'a');
+      vi.advanceTimersByTime(11_000); // 17 s après le début de la question
+      after.session.submitAnswer(ALICE, 3, 'b');
+      expect(
+        after.last<RevealPayload>('question:reveal').results[0],
+      ).toMatchObject({
+        points: 60, // 3 s restantes sur 15
+        responseMs: 12_000, // 17 s moins les 5 s gelées
+      });
+    });
+
+    it('refusé sur une autre question, après avoir répondu, pendant la révélation', () => {
+      const game = setup({ questions: series(5) });
+      earnPowers(game);
+      expect(game.session.usePower(ALICE, 2, 'freeze')).toEqual({
+        ok: false,
+        code: 'WRONG_QUESTION',
+      });
+      game.session.submitAnswer(ALICE, 3, 'b');
+      expect(game.session.usePower(ALICE, 3, 'freeze')).toEqual({
+        ok: false,
+        code: 'ALREADY_ANSWERED',
+      });
+      game.session.submitAnswer(BOB, 3, 'b');
+      expect(game.session.usePower(BOB, 3, 'freeze')).toEqual({
+        ok: false,
+        code: 'TOO_LATE',
+      });
+      expect(game.session.snapshot(ALICE).powers[0].available).toBe(true);
+    });
+
+    it('snapshot : mon pouvoir et ceux des autres, pour se réafficher après un F5', () => {
+      const game = setup({ questions: series(5), random: () => 0 });
+      earnPowers(game);
+      game.session.usePower(ALICE, 3, 'fiftyFifty');
+      const forAlice = game.session.snapshot(ALICE);
+      expect(forAlice.myPower).toMatchObject({ removed: ['c', 'd'] });
+      expect(forAlice.powers[0].available).toBe(false);
+      const forBob = game.session.snapshot(BOB);
+      expect(forBob.myPower).toBeNull();
+      expect(forBob.powersUsed).toEqual([
+        game.last<PowerUsedPayload>('power:used'),
+      ]);
+      expect(JSON.stringify(forBob)).not.toContain('removed');
     });
   });
 

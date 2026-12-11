@@ -12,6 +12,7 @@ import {
   AVATAR_URL_PREFIX,
   DEFAULT_AVATAR_DIR,
 } from './users/avatar.utils.js';
+import helmet from 'helmet';
 
 // En-têtes des images servies : le navigateur ne doit jamais les interpréter
 // comme autre chose qu'une image (pas de HTML, pas de script).
@@ -29,7 +30,9 @@ async function bootstrap() {
     }),
   });
   app.set('trust proxy', 1);
+  app.use(helmet({contentSecurityPolicy: false})); // pour éviter les erreurs de CSP avec le front en dev (vite)
   app.use(cookieParser()); // le guard (jwt-auth.guard.ts) qui lit le cookie. Le contrôleur, lui, le pose, avec res.cookie(), qui n'a pas besoin de cookie-parser.
+  app.useBodyParser('json', { limit: '100kb' });
   app.setGlobalPrefix('api');
 
   // Avatars envoyés : nom aléatoire jamais réutilisé → cache navigateur d'un an.

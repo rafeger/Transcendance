@@ -11,6 +11,7 @@ const HARD_10: RoomSettings = {
   questionCount: 10,
   category: 9,
   difficulty: 'hard',
+  secondsPerQuestion: 20,
 };
 
 describe('RoomsService — réglages et lancement', () => {

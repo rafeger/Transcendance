@@ -12,6 +12,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { GameModule } from './game/game.module.js';
 import { FriendsModule } from './friends/friends.module.js';
+import { StatsModule } from './stats/stats.module.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { FriendsModule } from './friends/friends.module.js';
     UsersModule,
     GameModule,
     FriendsModule,
+    StatsModule,
   ], // loads .env file and we cna use config mod in other places
   controllers: [AppController],
   providers: [AppService],

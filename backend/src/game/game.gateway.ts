@@ -1,5 +1,6 @@
 // Gateway du jeu (GAME_SPEC v2, §2.3 à §2.5) : lance une partie dans un
-// salon, relaie les réponses au moteur et diffuse ses messages au salon.
+// salon, relaie les réponses et les pouvoirs au moteur et diffuse ses
+// messages au salon.
 //
 // Elle partage le serveur socket.io (et donc l'authentification au
 // handshake) avec EventsGateway : un socket est déjà authentifié ici.
@@ -30,7 +31,7 @@ import { userIdOf } from '../events/socket-auth.js';
 import { SocketRegistryService } from '../events/socket-registry.services.js';
 import { WsAckExceptionFilter } from '../events/ws-ack-exception.filter.js';
 import { NotEnoughQuestionsError } from '../questions/questions.service.js';
-import { AnswerDto } from './game.dto.js';
+import { AnswerDto, UsePowerDto } from './game.dto.js';
 import { GameSetupService } from './game-setup.service.js';
 import { GameResultsService } from './game-results.service.js';
 import {
@@ -43,9 +44,12 @@ import {
   LOBBY_GRACE_MS,
   type Ack,
   type GameSnapshot,
+  type PowerUse,
   type RoomState,
 } from './protocol.js';
+import { SkipThrottle } from '@nestjs/throttler';
 
+@SkipThrottle()
 @WebSocketGateway(GATEWAY_OPTIONS)
 @UsePipes(createWsValidationPipe())
 @UseFilters(new WsAckExceptionFilter())
@@ -132,6 +136,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       questions: prepared.questions,
       emit,
       isConnected: (id) => this.registry.isConnected(id),
+      questionDurationMs: room.settings.secondsPerQuestion * 1000,
       onFinished: (result) => this.handleFinished(code, result),
     });
     this.sessions.set(code, session);
@@ -152,6 +157,18 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     const session = this.sessionOf(userId);
     if (!session) return { ok: false, code: 'INVALID_STATE' };
     return session.submitAnswer(userId, dto.questionIndex, dto.choiceId);
+  }
+
+  /** power:use — 50/50 ou gel sur la question en cours (§1.7). */
+  @SubscribeMessage('power:use')
+  handlePower(
+    @MessageBody() dto: UsePowerDto,
+    @ConnectedSocket() client: Socket,
+  ): Ack<{ use: PowerUse }> {
+    const userId = userIdOf(client);
+    const session = this.sessionOf(userId);
+    if (!session) return { ok: false, code: 'INVALID_STATE' };
+    return session.usePower(userId, dto.questionIndex, dto.power);
   }
 
   /** room:rematch — hôte, après une partie : retour au LOBBY, mêmes joueurs. */
