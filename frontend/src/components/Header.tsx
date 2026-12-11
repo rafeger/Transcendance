@@ -149,12 +149,12 @@ function Header() {
           <nav className="border-t border-slate-200 bg-white px-6 py-4 dark:border-white/10 dark:bg-slate-950 md:hidden">
             <div className="mx-auto flex max-w-7xl flex-col gap-4">
               {[
-                { to: "/", label: "Home" },
-                { to: "/quiz", label: "Quiz" },
-                { to: "/lobby", label: "Lobby" },
-                { to: "/ranking", label: "Ranking" },
-                { to: "/friends", label: "Friends" },
-                { to: "/profile", label: "Profile" },
+                { to: "/", label: t('header.home') },
+                { to: "/quiz", label: t('header.quiz') },
+                { to: "/lobby", label: t('header.lobby') },
+                { to: "/ranking", label: t('header.ranking') },
+                { to: "/friends", label: t('header.friends') },
+                { to: "/profile", label: t('header.profile') },
                 { to: "/auth", label: "Sign in"},
               ].map((item) => (
                 <NavLink key={item.to} to={item.to} end={item.to === "/"}
