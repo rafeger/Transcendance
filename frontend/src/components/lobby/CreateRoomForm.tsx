@@ -68,10 +68,10 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 </div>
 
                 <fieldset>
-                    <legend className="mb-2 font-semibold">Game settings</legend>
+                    <legend className="mb-2 font-semibold">{t('create_room.game_settings')}</legend>
                     <SettingsFields settings={settings} disabled={submitting} onChange={setSettings} />
                     <p className="mt-2 text-xs text-slate-400">
-                        You can still change them in the waiting room.
+                        {t('create_room.change')}
                     </p>
                 </fieldset>
 

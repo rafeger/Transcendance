@@ -20,7 +20,36 @@
         "placeholder_name": "Entrer un nom de salon",
         "label_max_players": "Nombre maximal de joueurs",
         "players": "{{count}} joueurs",
-        "checkbox": "Salon public (indiqué dans le lobby). Sinon, seules les personnes disposant du code peuvent rejoindre."
+        "checkbox": "Salon public (indiqué dans le lobby). Sinon, seules les personnes disposant du code peuvent rejoindre.",
+        "game_settings": "Paramètres de jeu",
+        "change": "Vous pouvez encore les modifier dans la salle d'attente.",
+        "set_fields": {
+            "category": "Catégorie",
+            "difficulty": "Difficulté",
+            "questions": "Questions",
+            "time": "Temps par question",
+            "mix": "Mix",
+            "all_cat": "toutes catégories",
+            "second": "secondes",
+            "error_load": "Impossible de charger les catégories.",
+            "available": "questions disponibles avec ces paramètres."
+        }
+    },
+    "waiting_room": {
+        "title": "Salon d'attente",
+        "code": "Code du salon",
+        "private": "(privé : partagez ce code pour inviter des amis)",
+        "ready": "Prêt",
+        "not_ready": "Pas prêt",
+        "host": "Hôte",
+        "players": "Joueurs",
+        "waiting": "En attente de",
+        "more": "joueur(s) supplémentaire",
+        "starts": "la partie commence lorsque le salon est complète",
+        "everyone": "et que tout le monde est prêt.",
+        "to_be_ready": "pour être prêt à commencer la partie…",
+        "starting": "Lancement du jeu...",
+        "leave": "Quitter le salon"
     },
     "join_room": {
         "title": "Rejoindre un salon",
@@ -36,6 +65,12 @@
         "public": "Salons publics",
         "available": "salon(s) disponible(s)",
         "no_public": "Aucun salon public pour le moment. Créez-en un !"
+    },
+    "player_card": {
+        "you": "(Vous)",
+        "online": "En ligne",
+        "disconnected": "Déconnecté",
+        "remove": "Retirer le joueur"
     },
     "profile": {
         "add_friend": "Ajouter un ami",
@@ -58,7 +93,14 @@
         "stats_cards": {
             "games_played": "Parties jouées",
             "games_won": "Parties gagnées",
-            "win_rate": "Ratio de victoires"
+            "win_rate": "Ratio de victoires",
+            "error_stats": "Impossible de charger vos statistiques.",
+            "loading_stats": "Chargement...",
+            "best_score": "Meilleur score",
+            "correct_answers": "Réponses correctes",
+            "average": "Temps de réponse moyen",
+            "total_pts": "Points totaux",
+            "favorite_category": "Catégorie préférée"
         },
 
         "score_chart": {
@@ -82,9 +124,14 @@
     "ranking": {
         "leaderboard": "Classement",
         "ranking_text": "Votre classement",
+        "finish_game": "Terminez une partie pour être classé.",
         "pts": "points",
+        "games": "parties",
+        "won": "gagnées",
         "unavailable": "Classement indisponible",
+        "loading": "Chargement…",
         "global": "Classement global",
+        "no_finish": "Pas encore de partie terminée.",
         "previous": "Précédent",
         "next": "Suivant"
     },
@@ -118,5 +165,19 @@
         "right": "Tous droits réservés.",
         "privacy": "Politique de confidentialité",
         "terms": "Conditions d'utilisation"
+    },
+    "game_screen": {
+        "leave": "Quitter la partie",
+        "get_ready": "Soyez prêts…",
+        "final_result": "Résultats finaux",
+        "next_question": "Question suivante",
+        "froze": "stoppe le chronomètre: résultats dans",
+        "correct": "Correcte!",
+        "pts": "points",
+        "wrong": "Mauvaise réponse.",
+        "time_up": "Le temps est écoulé, pas de réponse.",
+        "power": " Vous avez obtenu un pouvoir!",
+        "locked": "Réponse verrouillée, en attente des autres…",
+        "click": "Appuyez sur une touche de 1 à 4 ou cliquez sur une réponse."
     }
 }

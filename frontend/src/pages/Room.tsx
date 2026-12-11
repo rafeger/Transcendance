@@ -8,8 +8,12 @@ import PlayerCard from "../components/room/PlayerCard";
 import SettingsPanel from "../components/room/SettingsPanel";
 import GameScreen from "../components/game/GameScreen";
 import type { RoomSettings } from "../types/game";
+import { useTheme } from "../contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 
 function Room() {
+    const { t } = useTranslation();
+    const { isDark } = useTheme();
     const { code = "" } = useParams();
     const navigate = useNavigate();
     const { showToast } = useToast();
@@ -116,16 +120,18 @@ function Room() {
     }
 
     return (
-        <main className="min-h-screen bg-slate-950 px-4 py-16 text-white">
+        <main className={`min-h-screen px-4 py-16 text-white ${isDark ?
+        "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
+        "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
             <div className="mx-auto max-w-3xl">
 
                 <h1 className="text-center text-4xl font-bold">
-                    Waiting Room
+                    {t('waiting_room.title')}
                 </h1>
 
                 <p className="mt-4 text-center text-slate-400">
-                    Room code: {room.code}
-                    {!room.isPublic && " (private: share this code to invite friends)"}
+                    {t('waiting_room.code')}: {room.code}
+                    {!room.isPublic && ` ${t('waiting_room.private')}`}
                 </p>
 
                 <section className="mt-10 rounded-2xl bg-indigo-900 p-6">
@@ -137,18 +143,18 @@ function Room() {
                         </h2>
 
                         <span className="text-green-400">
-                            {readyCount}/{room.players.length} ready
+                            {readyCount}/{room.players.length} {t('waiting_room.ready')}
                         </span>
                     </div>
 
                     {/* chqnges by itself when the host leaves (host transfer) */}
                     <p className="mt-4 text-slate-300">
-                        Host: {host?.displayName}
+                        {t('waiting_room.host')}: {host?.displayName}
                     </p>
 
                     {/* plyrs list, in order */}
                     <h3 className="mt-8 text-xl font-semibold">
-                        Players ({room.players.length}/{room.maxPlayers})
+                        {t('waiting_room.players')} ({room.players.length}/{room.maxPlayers})
                     </h3>
 
                     <div className="mt-5 space-y-3">
@@ -160,7 +166,7 @@ function Room() {
                     </div>
 
                     {/* réglages de la partie : l'hôte les change, les autres les voient */}
-                    <h3 className="mt-8 text-xl font-semibold">Game settings</h3>
+                    <h3 className="mt-8 text-xl font-semibold">{t('create_room.game_settings')}</h3>
                     <div className="mt-4">
                         <SettingsPanel settings={room.settings} isHost={isHost}
                         disabled={pending} onChange={handleSettings} />
@@ -178,17 +184,15 @@ function Room() {
                             */}
                             {missingPlayers > 0 ? (
                                 <p className="mt-2 text-center text-sm text-slate-400">
-                                    Waiting for {missingPlayers} more player{missingPlayers > 1 ? "s" : ""}: the
-                                    game starts when the room is full ({room.maxPlayers} players) and everyone
-                                    is ready.
+                                    {t('waiting_room.waiting')} {missingPlayers} {t('waiting_room.more')}{missingPlayers > 1 ? "s" : ""}: {t('waiting_room.starts')} ({room.maxPlayers} players) {t('waiting_room.everyone')}
                                 </p>
                             ) : notReadyPlayer.length > 0 ?(
                                 <p className="text-center text-slate-300">
-                                    Waiting for {notReadyPlayer.join(", ")} to be ready to start the game…
+                                    {t('waiting_room.waiting')} {notReadyPlayer.join(", ")} {t('waiting_room.to_be_ready')}
                                 </p>
                             ) : (
                                 <p className="mt-8 text-center text-slate-300">
-                                    Starting the game...
+                                    {t('waiting_room.starting')}
                                 </p>
                             )}
                         </div>
@@ -199,12 +203,12 @@ function Room() {
                         disabled={pending}
                         className="mt-8 w-full rounded-lg border border-white/20 py-3 hover:bg-red-600 disabled:opacity-40"
                     >
-                        Leave Room
+                        {t('waiting_room.leave')}
                     </button>
 
                     <button onClick={handleToggleReady} disabled={pending}
                     className="mt-6 rounded-lg bg-blue-600 px-2 py-3 hover:bg-blue-500 disabled:opacity-40">
-                        {me?.ready ? "Not ready" : "Ready"}
+                        {me?.ready ? t('waiting_room.not_ready') : t('waiting_room.ready')}
                     </button>
                 </section>
             </div>

@@ -12,6 +12,7 @@ import GameTimer from "./GameTimer";
 import Podium from "./Podium";
 import PowerBar from "./PowerBar";
 import Scoreboard from "./Scoreboard";
+import { useTranslation } from "react-i18next";
 
 const DIFFICULTY_STYLE = {
     easy: "bg-green-600/30 text-green-200",
@@ -23,6 +24,7 @@ const DIFFICULTY_STYLE = {
 // dans le LOBBY. Tout vient du serveur via useGame() ; cet écran ne fait
 // qu'afficher et envoyer les réponses.
 function GameScreen({ room }: { room: RoomState }) {
+    const { t } = useTranslation();
     const { game, submitAnswer, activatePower } = useGame();
     const { user } = useAuth();
     const { rematch, leaveRoom } = useRoom();
@@ -141,7 +143,7 @@ function GameScreen({ room }: { room: RoomState }) {
                     {game.phase !== "FINISHED" && (
                         <button onClick={handleLeave} disabled={pending}
                         className="mt-4 w-full rounded-lg border border-white/20 py-2 text-sm text-slate-300 hover:bg-red-600 disabled:opacity-40">
-                            Leave the game
+                            {t('game_screen.leave')}
                         </button>
                     )}
                 </aside>
@@ -152,10 +154,11 @@ function GameScreen({ room }: { room: RoomState }) {
 
 function CountdownView({ countdownAt, offset }: { countdownAt: number | null; offset: number }) {
     const remaining = useRemainingMs(countdownAt, offset);
+    const { t } = useTranslation();
     return (
         <section className="flex min-h-64 flex-col items-center justify-center rounded-2xl bg-indigo-900 p-8"
         aria-live="polite">
-            <p className="text-slate-300">Get ready…</p>
+            <p className="text-slate-300">{t('game_screen.get_ready')}</p>
             <p className="mt-4 text-7xl font-bold tabular-nums">
                 {countdownAt === null ? "…" : Math.max(1, Math.ceil(remaining / 1000))}
             </p>
@@ -187,6 +190,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: Q
     const latestFrozen = othersFrozen.length ? Math.max(...othersFrozen.map((u) => u.deadline)) : null;
     const frozenWait = useRemainingMs(reveal ? null : latestFrozen, game.offset);
     const frozenNames = othersFrozen.map((u) => game.players[u.userId]?.displayName ?? "A player").join(", ");
+    const { t } = useTranslation();
 
     return (
         <section className="rounded-2xl bg-indigo-900 p-5 sm:p-6">
@@ -199,7 +203,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: Q
 
             {reveal ? (
                 <p className="mb-4 text-slate-300">
-                    {isLast ? "Final results" : "Next question"} in {Math.ceil(nextIn / 1000)}s
+                    {isLast ? t('game_screen.final_result') : t('game_screen.next_question')} in {Math.ceil(nextIn / 1000)}s
                 </p>
             ) : (
                 <div className="mb-4">
@@ -207,7 +211,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: Q
                     frozenUntil={game.myPower?.frozenUntil ?? null} />
                     {myTimeLeft === 0 && frozenWait > 0 && (
                         <p className="mt-2 text-sm text-cyan-200">
-                            ❄️ {frozenNames} froze the timer: results in {Math.ceil(frozenWait / 1000)}s
+                            ❄️ {frozenNames} {t('game_screen.froze')} {Math.ceil(frozenWait / 1000)}s
                         </p>
                     )}
                 </div>
@@ -228,13 +232,13 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: Q
             <p className="mt-4 min-h-6 text-center" aria-live="polite">
                 {reveal
                     ? (myResult?.correct
-                        ? `Correct! +${myResult.points} points`
+                        ? `${t('game_screen.correct')} +${myResult.points} ${t('game_screen.pts')}`
                         : myResult?.choiceId
-                          ? "Wrong answer."
-                          : "Time is up, no answer.") + (myResult?.powerGranted ? " You earned a power!" : "")
+                          ? t('game_screen.wrong')
+                          : t('game_screen.time_up')) + (myResult?.powerGranted ? t('game_screen.power') : "")
                     : game.myAnswer
-                      ? "Answer locked, waiting for the others…"
-                      : "Press 1 to 4 or click an answer."}
+                      ? t('game_screen.locked')
+                      : t('game_screen.click')}
             </p>
         </section>
     );

@@ -214,40 +214,40 @@ function Profile() {
                         error={errors.bio?.message} />
 
                         <Button type="submit" variant="secondary"
-                        size="md" className="mr-2">Submit</Button>
+                        size="md" className="mr-2">{t('profile.submit')}</Button>
 
                         <Button type="button" onClick={handleCancel}
-                        variant="danger" size="md">Cancel</Button>
+                        variant="danger" size="md">{t('profile.cancel')}</Button>
                     </form>
                 ) : (
                     <div className="mt-6 space-y-4 p-2">
-                        <p>Username: {profile.username || t('profile.no_info')}</p>
-                        <p>Biography: {profile.bio || t('profile.no_info')}</p>
+                        <p>{t('profile.label_username')}: {profile.username || t('profile.no_info')}</p>
+                        <p>{t('profile.bio')}: {profile.bio || t('profile.no_info')}</p>
                     </div>
                 )}
             </section>
 
             <section className="mt-10">
                 <div className="flex items-center justify-between border-b border-white/20 pb-2">
-                    <h2 className="text-2xl font-bold">Stats</h2>
+                    <h2 className="text-2xl font-bold">{t('profile.stats')}</h2>
                 </div>
 
                 {statsError ? (
-                    <p className="mt-4 text-error">Could not load your stats.</p>
+                    <p className="mt-4 text-error">{t('profile.stats_cards.error_stats')}</p>
                 ) : !stats ? (
-                    <p className="mt-4">Loading…</p>
+                    <p className="mt-4">{t('profile.stats_cards.loading')}</p>
                 ) : (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 mt-4">
                         <StatCard title={t('profile.stats_cards.games_played')} value={stats.gamesPlayed} />
                         <StatCard title={t('profile.stats_cards.games_won')} value={stats.wins} />
                         <StatCard title={t('profile.stats_cards.win_rate')} value={winRate} />
-                        <StatCard title="Best score" value={stats.bestScore} />
-                        <StatCard title="Correct answers"
+                        <StatCard title={t('profile.stats_cards.best_score')} value={stats.bestScore} />
+                        <StatCard title={t('profile.stats_cards.correct_answers')}
                         value={stats.correctRate === null ? "—" : `${stats.correctRate}%`} />
-                        <StatCard title="Average answer time"
+                        <StatCard title={t('profile.stats_cards.average')}
                         value={stats.avgResponseMs === null ? "—" : `${(stats.avgResponseMs / 1000).toFixed(1)} s`} />
-                        <StatCard title="Total points" value={stats.totalScore} />
-                        <StatCard title="Favorite category" value={stats.favoriteCategory ?? "—"} />
+                        <StatCard title={t('profile.stats_cards.total_pts')} value={stats.totalScore} />
+                        <StatCard title={t('profile.stats_cards.favorite_category')} value={stats.favoriteCategory ?? "—"} />
                     </div>
                 )}
             </section>

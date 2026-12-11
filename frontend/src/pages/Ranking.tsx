@@ -32,7 +32,7 @@ function Ranking() {
                                     {me.userName}
                                 </p>
                                 <p className="text-sm text-muted">
-                                    {me.score} pts · {me.gamesPlayed} games · {me.wins} won
+                                    {me.score} {t('ranking.pts')} · {me.gamesPlayed} {t('ranking.games')} · {me.wins} {t('ranking.won')}
                                 </p>
                             </div>
 
@@ -41,14 +41,14 @@ function Ranking() {
                             </p>
                         </div>
                     ) : (
-                        <p>{data ? "Finish a game to be ranked." : isError ? t('ranking.unavailable') : "Loading…"}</p>
+                        <p>{data ? t('ranking.finish_game') : isError ? t('ranking.unavailable') : "Loading…"}</p>
                     )}
                 </Card>
 
                 <Card padding="md" className='bg-surface'>
-                    <h2 className="mb-6 text-xl font-semibold">Global ranking</h2>
+                    <h2 className="mb-6 text-xl font-semibold">{t('ranking.global')}</h2>
                     {data && data.data.length === 0 && (
-                        <p className="text-center text-muted">No finished game yet.</p>
+                        <p className="text-center text-muted">{t('ranking.no_finish')}</p>
                     )}
                     <div className="space-y-3">
                         {data?.data.map((player) => {
@@ -69,9 +69,9 @@ function Ranking() {
                                 </span>
                             </div>
 
-                            <span className="shrink-0 text-right font-semibold">{player.score} pts
+                            <span className="shrink-0 text-right font-semibold">{player.score} {t('ranking.pts')}
                                 <span className="block text-xs font-normal text-muted">
-                                    {player.gamesPlayed} games · {player.wins} won
+                                    {player.gamesPlayed} {t('ranking.games')} · {player.wins} {t('ranking.won')}
                                 </span>
                             </span>
                         </div>

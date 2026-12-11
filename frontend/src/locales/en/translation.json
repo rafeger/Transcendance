@@ -20,7 +20,36 @@
         "placeholder_name": "Enter a room name",
         "label_max_players": "Maximum players",
         "players": "{{count}} players",
-        "checkbox": "Public room (listed in the lobby). Otherwise, only people with the code can join."
+        "checkbox": "Public room (listed in the lobby). Otherwise, only people with the code can join.",
+        "game_settings": "Game settings",
+        "change": "You can still change them in the waiting room.",
+        "set_fields": {
+            "category": "Category",
+            "difficulty": "Difficulty",
+            "questions": "Questions",
+            "time": "Time per question",
+            "mix": "Mix",
+            "all_cat": "all categories",
+            "second": "seconds",
+            "error_load": "Could not load the categories.",
+            "available": "questions available with these settings."
+        }
+    },
+    "waiting_room": {
+        "title": "Waiting room",
+        "code": "Room code",
+        "private": "(private: share this code to invite friends)",
+        "ready": "Ready",
+        "not_ready": "Not ready",
+        "host": "Host",
+        "players": "Players",
+        "waiting": "Waiting for",
+        "more": "more player",
+        "starts": "the game starts when the room is full",
+        "everyone": "and everyone is ready.",
+        "to_be_ready": "to be ready to start the game…",
+        "starting": "Starting the game...",
+        "leave": "Leave room"
     },
     "join_room": {
         "title": "Join a room",
@@ -36,6 +65,12 @@
         "public": "Public rooms",
         "available": "room(s) available",
         "no_public": "No public room yet. Create one!"
+    },
+    "player_card": {
+        "you": "(You)",
+        "online": "Online",
+        "disconnected": "Disconnected",
+        "remove": "Remove player"
     },
     "profile": {
         "add_friend": "Add a friend",
@@ -58,7 +93,14 @@
         "stats_cards": {
             "games_played": "Games played",
             "games_won": "Games won",
-            "win_rate": "Win rate"
+            "win_rate": "Win rate",
+            "error_stats": "Could not load your stats.",
+            "loading_stats": "Loading...",
+            "best_score": "Best score",
+            "correct_answers": "Correct answers",
+            "average": "Average answer time",
+            "total_pts": "Total points",
+            "favorite_category": "Favorite category"
         },
 
         "score_chart": {
@@ -82,9 +124,14 @@
     "ranking": {
         "leaderboard": "Leaderboard",
         "ranking_text": "Your ranking",
+        "finish_game": "Finish a game to be ranked.",
         "pts": "pts",
+        "games": "games",
+        "won": "won",
         "unavailable": "Ranking unavailable",
+        "loading": "Loading…",
         "global": "Global ranking",
+        "no_finish": "No finished game yet.",
         "previous": "Previous",
         "next": "Next"
     },
@@ -118,5 +165,19 @@
         "right": "All rights reserved.",
         "privacy": "Privacy policy",
         "terms": "Terms of use"
+    },
+    "game_screen": {
+        "leave": "Leave the game",
+        "get_ready": "Get ready…",
+        "final_result": "Final results",
+        "next_question": "Next question",
+        "froze": "froze the timer: results in",
+        "correct": "Correct!",
+        "pts": "pts",
+        "wrong": "Wrong answer.",
+        "time_up": "Time is up, no answer.",
+        "power": " You earned a power!",
+        "locked": "Answer locked, waiting for the others…",
+        "click": "Press 1 to 4 or click an answer."
     }
 }
