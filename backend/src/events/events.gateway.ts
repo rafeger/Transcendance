@@ -46,8 +46,9 @@ import {
   type RoomState,
 } from '../game/protocol.js';
 import { SkipThrottle } from '@nestjs/throttler';
+import { randomUUID } from 'node:crypto';
 const LOBBY_CHANNEL = 'lobby';
-// closed tab grace period - if we are triying to reconnect 
+// closed tab grace period - if we are triying to reconnect
 const _LEAVE_GRACE_MS = 30_000;
 type Timer = ReturnType<typeof setTimeout>;
 
@@ -165,13 +166,20 @@ export class EventsGateway
     @MessageBody() dto: ChatMessageDto,
     @ConnectedSocket() client: Socket,
   ): void {
-    const userId = userIdOf(client);
-    this.logger.log(`Message from user=${userId} : "${dto.content}"`);
-    this.server.emit('chatMessage', {
+    type ChatMessage = { id: string; roomCode: string; from: number; author: string; content: string; at: string };
+    const userId = userIdOf(client); // identité = socket, JAMAIS le message
+    const room = this.rooms.getRoomOf(userId); // doit être DANS un salon
+    if (!room) return; // pas dans un salon → on ignore
+    const profile = client.data.profile; // { userId, displayName, avatarUrl } (déjà posé)
+    const message: ChatMessage = {
+      id: randomUUID(),
+      roomCode: room.code,
       from: userId,
+      author: profile?.displayName ?? '???',
       content: dto.content,
       at: new Date().toISOString(),
-    });
+    };
+    this.server.to(roomChannel(room.code)).emit('chatMessage', message); // AU SALON, pas global
   }
 
   //     ROOMS:
@@ -330,7 +338,7 @@ export class EventsGateway
       avatarUrl: user.avatarUrl,
     };
   }
-    
+
   // you run 'action'; room-err (ex . ROOM_FULL) -> {ok: false, code}.
   private answer<T extends object>(action: () => T): Ack<T> {
     try {
@@ -405,5 +413,4 @@ export class EventsGateway
       socket.emit(event, data);
     }
   }
-
 }

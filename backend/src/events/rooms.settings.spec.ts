@@ -88,7 +88,7 @@ describe('RoomsService — réglages et lancement', () => {
   });
 
   describe('setReady et startByCode', () => {
-    it("verrouille en PLAYING et autorise startByCode quand maxPlayers joueurs sont prêts", () => {
+    it('verrouille en PLAYING et autorise startByCode quand maxPlayers joueurs sont prêts', () => {
       everyoneReady();
       expect(rooms.getRoom(code)?.state).toBe('PLAYING');
       expect(rooms.startByCode(code).state).toBe('PLAYING');
@@ -122,12 +122,12 @@ describe('RoomsService — réglages et lancement', () => {
       expect(() => rooms.setReady(bob.userId, false)).toThrow('INVALID_STATE');
       expect(rooms.listPublic()).toHaveLength(0);
     });
-//
+    //
     //it("refuse si quelqu'un n'est pas prêt (hôte compris)", () => {
     //  rooms.setReady(bob.userId, true);
     //  expect(() => rooms.startByCode(code)).toThrow('NOT_ENOUGH_PLAYERS');
     //});
-//
+    //
     //it("refuse s'il n'y a qu'un joueur", () => {
     //  rooms.leave(bob.userId);
     //  rooms.setReady(alice.userId, true);
