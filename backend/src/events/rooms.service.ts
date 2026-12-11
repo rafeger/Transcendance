@@ -11,6 +11,7 @@ import {
   type RoomSettings,
   type RoomState,
   type RoomSummary,
+  type TournamentState,
 } from '../game/protocol.js';
 
 // Types et constantes déplacés dans game/protocol.ts (contrat partagé avec
@@ -28,7 +29,6 @@ const CODE_LENGTH = 6;
 // everyone cna read -- revoir avec equi[e]
 // no await here or it's not atomic!!!!
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-
 
 export type RoomErrorCode = Extract<
   ErrorCode,
@@ -233,6 +233,16 @@ export class RoomsService {
     return this.copy(room);
   }
 
+  setTournament(
+    code: string,
+    tournament: TournamentState | null,
+  ): RoomState | null {
+    const room = this.rooms.get(code);
+    if (!room) return null;
+    room.tournament = tournament;
+    return this.copy(room);
+  }
+
   // end of a game (FINISHED) - the players stay in the room
   finish(code: string): RoomState | null {
     const room = this.rooms.get(code);
@@ -247,6 +257,7 @@ export class RoomsService {
     const room = this.rooms.get(code);
     if (!room) return null;
     room.state = 'LOBBY';
+    room.tournament = null;
     for (const player of room.players) player.ready = false;
     return this.copy(room);
   }
@@ -269,6 +280,7 @@ export class RoomsService {
       throw new RoomError('INVALID_STATE');
     if (room.hostId !== userId) throw new RoomError('NOT_HOST');
     room.state = 'LOBBY';
+    room.tournament = null;
     for (const player of room.players) player.ready = false;
     this.logger.log(`Room ${room.code}: rematch`);
     return this.copy(room);

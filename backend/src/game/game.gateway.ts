@@ -34,18 +34,32 @@ import { NotEnoughQuestionsError } from '../questions/questions.service.js';
 import { AnswerDto, UsePowerDto } from './game.dto.js';
 import { GameSetupService } from './game-setup.service.js';
 import { GameResultsService } from './game-results.service.js';
+import { TournamentService } from './tournament.service.js';
+import {
+  buildBracket,
+  championOf,
+  markLive,
+  nextMatchIndex,
+  recordResult,
+  recordTie,
+  walkoverWinner,
+} from './tournament-bracket.js';
 import {
   GameSession,
   type SessionEmit,
   type SessionResult,
 } from './game-session.js';
+import type { PreparedGame } from './game-setup.service.js';
 import {
   GAME_GRACE_MS,
   LOBBY_GRACE_MS,
+  TOURNAMENT_PAUSE_MS,
   type Ack,
   type GameSnapshot,
   type PowerUse,
   type RoomState,
+  type TournamentState,
+  type YourTurnPayload,
 } from './protocol.js';
 import { SkipThrottle } from '@nestjs/throttler';
 
@@ -59,6 +73,11 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
   // code du salon -> partie en cours, ou terminée (gardée pour l'écran de
   // fin après un F5) jusqu'au rematch ou à la suppression du salon
   private readonly sessions = new Map<string, GameSession>();
+  // code du salon -> pause avant le prochain duel du tournoi
+  private readonly tournamentTimers = new Map<
+    string,
+    ReturnType<typeof setTimeout>
+  >();
 
   @WebSocketServer()
   server: Server;
@@ -69,6 +88,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     private readonly events: EventsGateway,
     private readonly setup: GameSetupService,
     private readonly results: GameResultsService,
+    private readonly tournaments: TournamentService,
   ) {}
 
   // Branche le jeu sur les événements des salons (voir room-lifecycle.ts),
@@ -90,14 +110,6 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       onAllReady: (code: string) => this.startRoom(code),
     });
   }
-
-  /// need to fill in from socket events:
-
-  // TOURNAMENTS:
-
-  // async onGameFinished(room, result){
-  //   if (isFini)
-  // }
 
   /**
    * room:start — hôte, au moins 2 joueurs, tous prêts.
@@ -135,24 +147,42 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       return { ok: false, code: 'NOT_ENOUGH_PLAYERS' };
     }
 
+    this.startSession(
+      room,
+      prepared,
+      room.players.map((p) => p.userId),
+      (result) => this.handleFinished(code, result),
+    );
+    return { ok: true };
+  }
+
+  // a game in the room: its messages go to
+  // the whole room, so the other players of a tournament watch the duel
+  private startSession(
+    room: RoomState,
+    prepared: PreparedGame,
+    players: number[],
+    onFinished: (result: SessionResult) => void,
+  ): void {
+    const { code } = room;
     const emit: SessionEmit = (event, payload) => {
       this.server.to(roomChannel(code)).emit(event, payload);
     };
+    this.sessions.get(code)?.dispose(); // previous duel
     const session = new GameSession({
       gameId: prepared.gameId,
-      players: room.players.map((p) => p.userId),
+      players,
       questions: prepared.questions,
       emit,
       isConnected: (id) => this.registry.isConnected(id),
       questionDurationMs: room.settings.secondsPerQuestion * 1000,
-      onFinished: (result) => this.handleFinished(code, result),
+      onFinished,
     });
     this.sessions.set(code, session);
     this.logger.log(
-      `Room ${code}: game ${prepared.gameId} started (${room.players.length} players, ${prepared.questions.length} questions)`,
+      `Room ${code}: game ${prepared.gameId} started (${players.length} players, ${prepared.questions.length} questions)`,
     );
     session.start();
-    return { ok: true };
   }
 
   /** answer:submit — relayé au moteur de la partie du joueur. */
@@ -180,12 +210,231 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
   }
 
   @SubscribeMessage('tournament:start')
-  handleTournamentStart(@ConnectedSocket() client: Socket): Ack {
+  async handleTournamentStart(@ConnectedSocket() client: Socket): Promise<Ack> {
     const room = this.rooms.startTournament(userIdOf(client)); // for the organisateur part that is in ticket
     this.events.emitRoomState(room);
     if (room.isPublic) this.events.emitLobbyRooms();
-    // TODO : build the bracket - launch the first duel
+
+    let tournamentId: number;
+    try {
+      tournamentId = await this.tournaments.create(room);
+    } catch (error) {
+      this.reopen(room.code);
+      throw error; // INTERNAL_ERROR
+    }
+    const bracket: TournamentState = {
+      tournamentId,
+      matches: buildBracket(room.players.map((p) => p.userId)),
+      currentMatch: null,
+      winnerId: null,
+    };
+    if (!this.updateTournament(room.code, bracket)) {
+      void this.cancelTournamentInDb(tournamentId); // room deleted meanwhile
+      return { ok: false, code: 'INVALID_STATE' };
+    }
+    return this.startNextMatch(room.code);
+  }
+
+  // next duel of the bracket
+  private async startNextMatch(code: string): Promise<Ack> {
+    const room = this.rooms.getRoom(code);
+    const tournament = room?.tournament;
+    if (!room || room.state !== 'PLAYING' || !tournament) {
+      return { ok: false, code: 'INVALID_STATE' };
+    }
+    const index = nextMatchIndex(tournament.matches);
+    if (index === null) return { ok: false, code: 'INVALID_STATE' };
+    const playerIds = tournament.matches[index].playerIds as number[];
+
+    const walkover = this.walkoverIn(room, playerIds);
+    if (walkover !== null) {
+      this.endMatch(code, index, walkover);
+      return { ok: true };
+    }
+
+    let prepared: PreparedGame;
+    try {
+      prepared = await this.setup.prepare({
+        ...room,
+        players: room.players.filter((p) => playerIds.includes(p.userId)),
+      });
+    } catch (error) {
+      this.cancelTournament(code, tournament.tournamentId);
+      if (error instanceof NotEnoughQuestionsError) {
+        return {
+          ok: false,
+          code: 'QUESTIONS_UNAVAILABLE',
+          available: error.available,
+        };
+      }
+      throw error;
+    }
+
+    const current = this.rooms.getRoom(code);
+    if (!current?.tournament || current.state !== 'PLAYING') {
+      void this.cancelInDb(prepared.gameId);
+      return { ok: false, code: 'INVALID_STATE' };
+    }
+    const lateWalkover = this.walkoverIn(current, playerIds);
+    if (lateWalkover !== null) {
+      void this.cancelInDb(prepared.gameId);
+      this.endMatch(code, index, lateWalkover);
+      return { ok: true };
+    }
+
+    const match = current.tournament.matches[index];
+    this.tournaments
+      .linkGame(prepared.gameId, tournament.tournamentId, match)
+      .catch((error: unknown) =>
+        this.logger.error(
+          `Could not link game ${prepared.gameId} to its tournament`,
+          String(error),
+        ),
+      );
+    this.updateTournament(code, {
+      ...current.tournament,
+      matches: markLive(current.tournament.matches, index, prepared.gameId),
+      currentMatch: index,
+    });
+    this.notifyYourTurn(current.code, current.tournament, index);
+    this.startSession(current, prepared, playerIds, (result) =>
+      this.handleDuelOver(code, index, result),
+    );
     return { ok: true };
+  }
+
+  private notifyYourTurn(
+    code: string,
+    tournament: TournamentState,
+    index: number,
+  ): void {
+    const { round, position, playerIds } = tournament.matches[index];
+    const lastRound = Math.max(...tournament.matches.map((m) => m.round));
+    const [a, b] = playerIds as number[];
+    for (const [me, opponent] of [
+      [a, b],
+      [b, a],
+    ]) {
+      const payload: YourTurnPayload = {
+        ts: Date.now(),
+        roomCode: code,
+        round,
+        position,
+        lastRound,
+        opponentId: opponent,
+      };
+      this.events.emitToUser(me, 'tournament:your-turn', payload);
+    }
+  }
+
+  private walkoverIn(room: RoomState, playerIds: number[]): number | null {
+    return walkoverWinner(playerIds, (id) =>
+      room.players.some((p) => p.userId === id),
+    );
+  }
+
+
+  private handleDuelOver(
+    code: string,
+    index: number,
+    result: SessionResult,
+  ): void {
+    this.saveResult(result);
+    this.logger.log(
+      `Room ${code}: duel ${index} over (winner: ${result.winnerId ?? 'tie, replayed'})`,
+    );
+    if (result.winnerId !== null) {
+      this.endMatch(code, index, result.winnerId);
+      return;
+    }
+    const tournament = this.rooms.getRoom(code)?.tournament;
+    if (!tournament) return;
+    this.updateTournament(code, {
+      ...tournament,
+      matches: recordTie(tournament.matches, index),
+      currentMatch: null,
+    });
+    this.scheduleNextMatch(code);
+  }
+
+  private endMatch(code: string, index: number, winnerId: number): void {
+    const tournament = this.rooms.getRoom(code)?.tournament;
+    if (!tournament) return;
+    const matches = recordResult(tournament.matches, index, winnerId);
+    const champion = championOf(matches);
+    this.updateTournament(code, {
+      ...tournament,
+      matches,
+      currentMatch: null,
+      winnerId: champion,
+    });
+    if (champion === null) {
+      this.scheduleNextMatch(code);
+      return;
+    }
+    this.tournaments
+      .finish(tournament.tournamentId, champion)
+      .catch((error: unknown) =>
+        this.logger.error(
+          `Could not finish tournament ${tournament.tournamentId}`,
+          String(error),
+        ),
+      );
+    this.logger.log(`Room ${code}: tournament won by user=${champion}`);
+    const room = this.rooms.finish(code);
+    if (room) this.events.emitRoomState(room);
+  }
+
+  private scheduleNextMatch(code: string): void {
+    this.clearTournamentTimer(code);
+    const timer = setTimeout(() => {
+      this.tournamentTimers.delete(code);
+      this.startNextMatch(code)
+        .then((ack) => {
+          if (!ack.ok) this.logger.warn(`Room ${code}: next duel: ${ack.code}`);
+        })
+        .catch((error: unknown) =>
+          this.logger.error(`Room ${code}: next duel failed`, String(error)),
+        );
+    }, TOURNAMENT_PAUSE_MS);
+    this.tournamentTimers.set(code, timer);
+  }
+
+  private clearTournamentTimer(code: string): void {
+    clearTimeout(this.tournamentTimers.get(code));
+    this.tournamentTimers.delete(code);
+  }
+
+  private updateTournament(
+    code: string,
+    tournament: TournamentState,
+  ): RoomState | null {
+    const room = this.rooms.setTournament(code, tournament);
+    if (!room) return null;
+    this.events.emitRoomState(room);
+    this.emitToRoom(code, 'tournament:state', {
+      ...tournament,
+      ts: Date.now(),
+    });
+    return room;
+  }
+
+  private cancelTournament(code: string, tournamentId: number): void {
+    this.clearTournamentTimer(code);
+    void this.cancelTournamentInDb(tournamentId);
+    this.reopen(code); // also clears room.tournament
+  }
+
+  private cancelTournamentInDb(tournamentId: number): Promise<void> {
+    return this.tournaments
+      .cancel(tournamentId)
+      .then(() => undefined)
+      .catch((error: unknown) =>
+        this.logger.error(
+          `Could not cancel tournament ${tournamentId}`,
+          String(error),
+        ),
+      );
   }
 
   /** room:rematch — hôte, après une partie : retour au LOBBY, mêmes joueurs. */
@@ -205,6 +454,8 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     const running = [...this.sessions.values()].filter((s) => !s.isFinished);
     for (const session of this.sessions.values()) session.dispose();
     this.sessions.clear();
+    for (const timer of this.tournamentTimers.values()) clearTimeout(timer);
+    this.tournamentTimers.clear();
     await Promise.all(running.map((s) => this.cancelInDb(s.gameId)));
   }
 
@@ -248,6 +499,10 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     room: RoomState,
     roomDeleted: boolean,
   ): void {
+    if (roomDeleted && room.tournament && room.tournament.winnerId === null) {
+      this.clearTournamentTimer(room.code);
+      void this.cancelTournamentInDb(room.tournament.tournamentId);
+    }
     const session = this.sessions.get(room.code);
     if (!session) return;
     if (roomDeleted) {
@@ -272,6 +527,15 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
   // fin de partie : enregistrement en base, le salon passe en FINISHED et
   // les joueurs y restent (podium, rematch)
   private handleFinished(code: string, result: SessionResult): void {
+    this.saveResult(result);
+    this.logger.log(
+      `Room ${code}: game ${result.gameId} over (winner: ${result.winnerId ?? 'draw'})`,
+    );
+    const room = this.rooms.finish(code);
+    if (room) this.events.emitRoomState(room);
+  }
+
+  private saveResult(result: SessionResult): void {
     this.results
       .save(result)
       .catch((error: unknown) =>
@@ -280,11 +544,6 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
           error instanceof Error ? error.stack : String(error),
         ),
       );
-    this.logger.log(
-      `Room ${code}: game ${result.gameId} over (winner: ${result.winnerId ?? 'draw'})`,
-    );
-    const room = this.rooms.finish(code);
-    if (room) this.events.emitRoomState(room);
   }
 
   private cancelInDb(gameId: number): Promise<void> {

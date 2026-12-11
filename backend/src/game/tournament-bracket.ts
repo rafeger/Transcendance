@@ -4,7 +4,6 @@ type PlayerSlots = TournamentMatch['playerIds'];
 
 const ALLOWED_PLAYER_COUNTS = [4, 8];
 
-
 export function buildBracket(
   playerIds: readonly number[],
   random: () => number = Math.random,
@@ -34,6 +33,9 @@ export function buildBracket(
   while (matchCount >= 1) {
     position = 0;
     while (position < matchCount) {
+      if (matchCount === 1) {
+        matches.push(newMatch(round, THIRD_PLACE_POSITION, [null, null]));
+      }
       matches.push(newMatch(round, position, [null, null]));
       position++;
     }
@@ -42,6 +44,22 @@ export function buildBracket(
   }
 
   return matches;
+}
+
+export const THIRD_PLACE_POSITION = 1;
+
+function lastRoundOf(matches: readonly TournamentMatch[]): number {
+  return Math.max(...matches.map((m) => m.round));
+}
+
+export function isThirdPlace(
+  match: TournamentMatch,
+  matches: readonly TournamentMatch[],
+): boolean {
+  return (
+    match.round === lastRoundOf(matches) &&
+    match.position === THIRD_PLACE_POSITION
+  );
 }
 
 export function nextMatchIndex(
@@ -75,13 +93,22 @@ export function recordResult(
   next[index].status = 'DONE';
   next[index].winnerId = winnerId;
 
+  const lastRound = lastRoundOf(matches);
+  if (match.round === lastRound) return next; // final or 3rd place: the end
+  const slot = match.position % 2;
+  const nextRound = match.round + 1;
   const followingIndex = next.findIndex(
     (m) =>
-      m.round === match.round + 1 &&
-      m.position === Math.floor(match.position / 2),
+      m.round === nextRound &&
+      m.position === Math.floor(match.position / 2) &&
+      !isThirdPlace(m, next),
   );
-  if (followingIndex === -1) return next;
-  next[followingIndex].playerIds[match.position % 2] = winnerId;
+  next[followingIndex].playerIds[slot] = winnerId;
+  if (nextRound === lastRound) {
+    const loserId = match.playerIds.find((id) => id !== winnerId)!;
+    const thirdIndex = next.findIndex((m) => isThirdPlace(m, next));
+    next[thirdIndex].playerIds[slot] = loserId;
+  }
   return next;
 }
 
@@ -102,6 +129,32 @@ export function recordTie(
   next[index].gameId = null;
   next[index].status = 'PENDING';
   return next;
+}
+
+export function markLive(
+  matches: readonly TournamentMatch[],
+  index: number,
+  gameId: number,
+): TournamentMatch[] {
+  const match = matches[index];
+  if (!match || match.status !== 'PENDING' || !hasBothPlayers(match)) {
+    throw new Error(`Match ${index} can't start`);
+  }
+  const next = copyMatches(matches);
+  next[index].status = 'LIVE';
+  next[index].gameId = gameId;
+  return next;
+}
+
+export function walkoverWinner(
+  playerIds: readonly number[],
+  isPresent: (userId: number) => boolean,
+  random: () => number = Math.random,
+): number | null {
+  const present = playerIds.filter(isPresent);
+  if (present.length === playerIds.length) return null;
+  if (present.length === 1) return present[0];
+  return playerIds[Math.floor(random() * playerIds.length)];
 }
 
 export function championOf(matches: readonly TournamentMatch[]): number | null {

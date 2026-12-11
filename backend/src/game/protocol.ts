@@ -117,6 +117,8 @@ export const ROOM_MODES = ['CASUAL', 'TOURNAMENT'] as const;
 export type RoomMode = (typeof ROOM_MODES)[number];
 export const TOURNAMENT_MIN_PLAYERS = 4;
 export const TOURNAMENT_MAX_PLAYERS = 4;
+/** Pause between two duels of a tournament (bracket shown, then next duel). */
+export const TOURNAMENT_PAUSE_MS = 5_000;
 
 export interface PlayerProfile {
   userId: number;
@@ -145,6 +147,17 @@ export interface TournamentState {
   // index of current match, null if inbetween
   currentMatch: number | null;
   winnerId: number | null;
+}
+
+/** tournament:your-turn — sent only to the 2 players of the duel starting. */
+export interface YourTurnPayload extends ServerStamp {
+  roomCode: string;
+  round: number;
+  /** in the last round: 0 = final, 1 = 3rd-place match */
+  position: number;
+  /** last round of the bracket (the final): lets the front name the match */
+  lastRound: number;
+  opponentId: number;
 }
 
 export interface RoomState {
@@ -405,4 +418,5 @@ export interface ServerToClientEvents {
   'player:reconnected': (payload: PlayerEventPayload) => void;
   'player:forfeit': (payload: PlayerEventPayload) => void;
   'tournament:state': (payload: TournamentState & ServerStamp) => void;
+  'tournament:your-turn': (payload: YourTurnPayload) => void;
 }

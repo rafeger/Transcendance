@@ -12,6 +12,9 @@ import GameTimer from "./GameTimer";
 import Podium from "./Podium";
 import PowerBar from "./PowerBar";
 import Scoreboard from "./Scoreboard";
+import TournamentBracket from "./TournamentBracket";
+import { matchName } from "../../lib/tournament";
+import { Champion, DuelOver } from "./TournamentResult";
 
 const DIFFICULTY_STYLE = {
     easy: "bg-green-600/30 text-green-200",
@@ -35,7 +38,18 @@ function GameScreen({ room }: { room: RoomState }) {
     const isHost = room.hostId === myId;
     const host = room.players.find((p) => p.userId === room.hostId);
     const question = game.question;
-    const canAnswer = game.phase === "QUESTION" && !game.myAnswer;
+
+    const tournament = room.mode === "TOURNAMENT" ? room.tournament : null;
+    const duel = tournament && tournament.currentMatch !== null
+        ? tournament.matches[tournament.currentMatch]
+        : null;
+    const duelSlots: (number | null)[] = duel?.playerIds ?? [];
+    const duelIds = duelSlots.filter((id): id is number => id !== null);
+    const isSpectator = duel !== null && (myId === undefined || !duelIds.includes(myId));
+    const lastRound = tournament ? Math.max(...tournament.matches.map((m) => m.round)) : 0;
+    const name = (userId: number) => game.players[userId]?.displayName ?? `Player ${userId}`;
+
+    const canAnswer = game.phase === "QUESTION" && !game.myAnswer && !isSpectator;
     const removed = game.myPower?.removed ?? [];
 
     async function answer(choiceId: ChoiceId) {
@@ -115,32 +129,50 @@ function GameScreen({ room }: { room: RoomState }) {
                 <div className="min-w-0">
                     <header className="mb-6 flex flex-wrap items-center justify-between gap-2">
                         <h1 className="text-2xl font-bold">{room.name}</h1>
-                        {question && game.phase !== "FINISHED" && (
+                        {question && game.phase !== "FINISHED" && room.state !== "FINISHED" && (
                             <p className="text-slate-300">
                                 Question {question.index + 1} / {question.total}
                             </p>
                         )}
                     </header>
 
-                    {game.phase === "FINISHED" && game.over ? (
+                    {duel && duelIds.length === 2 && (
+                        <p className={`mb-4 rounded-xl p-3 text-center font-semibold ${isSpectator ? "py-6 text-3xl font-bold bg-white/15 text-white" : "bg-green-700/40 text-green-100"}`}>
+                            {isSpectator ? "You're watching" : "⚔️ Your duel"}
+                            {" · "}{matchName(duel.round, duel.position, lastRound)}: {name(duelIds[0])} vs {name(duelIds[1])}
+                        </p>
+                    )}
+
+                    {tournament && room.state === "FINISHED" ? (
+                        <Champion tournament={tournament} players={game.players} myId={myId}
+                        isHost={isHost} hostName={host?.displayName} pending={pending}
+                        onNewTournament={handleRematch} onLeave={handleLeave} />
+                    ) : tournament && game.phase === "FINISHED" && game.over ? (
+                        <DuelOver over={game.over} players={game.players} offset={game.offset} />
+                    ) : game.phase === "FINISHED" && game.over ? (
                         <Podium over={game.over} players={game.players} myId={myId}
                         isHost={isHost} hostName={host?.displayName} pending={pending}
                         onRematch={handleRematch} onLeave={handleLeave} />
                     ) : game.phase === "QUESTION" || game.phase === "REVEAL" ? (
                         question && (
                             <QuestionView game={game} canAnswer={canAnswer} onAnswer={answer}
-                            powerPending={powerPending} onUsePower={handlePower} />
+                            powerPending={powerPending} onUsePower={handlePower} spectator={isSpectator} />
                         )
                     ) : (
                         <CountdownView countdownAt={game.countdownAt} offset={game.offset} />
                     )}
                 </div>
 
-                <aside>
-                    <Scoreboard game={game} playerIds={room.players.map((p) => p.userId)} myId={myId} />
+                <aside className="space-y-4">
+                    {tournament && (
+                        <TournamentBracket tournament={tournament} players={game.players} myId={myId} />
+                    )}
+                    {/* tournament: only the 2 players of the duel have a score */}
+                    <Scoreboard game={game} myId={myId}
+                    playerIds={tournament ? duelIds : room.players.map((p) => p.userId)} />
                     {game.phase !== "FINISHED" && (
                         <button onClick={handleLeave} disabled={pending}
-                        className="mt-4 w-full rounded-lg border border-white/20 py-2 text-sm text-slate-300 hover:bg-red-600 disabled:opacity-40">
+                        className="w-full rounded-lg border border-white/20 py-2 text-sm text-slate-300 hover:bg-red-600 disabled:opacity-40">
                             Leave the game
                         </button>
                     )}
@@ -169,9 +201,10 @@ type QuestionViewProps = {
     onAnswer: (choiceId: ChoiceId) => void;
     powerPending: boolean;
     onUsePower: (power: PowerKind) => void;
+    spectator?: boolean;
 };
 
-function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: QuestionViewProps) {
+function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower, spectator = false }: QuestionViewProps) {
     const question = game.question!;
     const reveal = game.phase === "REVEAL" ? game.reveal : null;
     const myId = useAuth().user?.id;
@@ -213,9 +246,11 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: Q
                 </div>
             )}
 
-            <PowerBar line={myId === undefined ? undefined : game.powers[myId]} myPower={game.myPower}
-            questionType={question.type} canUse={canAnswer && !game.myPower} isLastQuestion={isLast}
-            justEarned={myResult?.powerGranted ?? false} pending={powerPending} onUse={onUsePower} />
+            {!spectator && (
+                <PowerBar line={myId === undefined ? undefined : game.powers[myId]} myPower={game.myPower}
+                questionType={question.type} canUse={canAnswer && !game.myPower} isLastQuestion={isLast}
+                justEarned={myResult?.powerGranted ?? false} pending={powerPending} onUse={onUsePower} />
+            )}
 
             {/* texte brut : React l'échappe (jamais dangerouslySetInnerHTML) */}
             <h2 className="mb-6 text-xl font-semibold leading-snug sm:text-2xl">{question.text}</h2>
@@ -226,7 +261,9 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: Q
 
             {/* annoncé par les lecteurs d'écran à chaque changement */}
             <p className="mt-4 min-h-6 text-center" aria-live="polite">
-                {reveal
+                {spectator
+                    ? (reveal ? "Answer revealed." : "Watching: the players are answering…")
+                    : reveal
                     ? (myResult?.correct
                         ? `Correct! +${myResult.points} points`
                         : myResult?.choiceId
