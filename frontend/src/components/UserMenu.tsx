@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown, LogOut, Trophy, UserRound } from 'lucide-react';
 import { useAuth } from '../contexts/useAuth';

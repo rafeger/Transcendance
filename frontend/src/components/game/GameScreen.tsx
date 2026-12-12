@@ -105,7 +105,7 @@ function GameScreen({ room }: { room: RoomState }) {
                     : `½ ${name} ${t('game_screen.message_used')} 50/50.`,
             });
         }
-    }, [game.powersUsed, game.players, game.offset, myId, showToast]);
+    }, [game.powersUsed, game.players, game.offset, myId, showToast, t]);
 
     async function handleRematch() {
         setPending(true);

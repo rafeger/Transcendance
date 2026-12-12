@@ -71,10 +71,10 @@ function Slot({ userId, match, players, myId }: {
     players: Record<number, GamePlayer>;
     myId: number | undefined;
 }) {
+    const { t } = useTranslation();
     if (userId === null) {
         return <span className="flex-1 truncate text-center text-slate-500">?</span>;
     }
-    const { t } = useTranslation();
     const won = match.winnerId === userId;
     const lost = match.winnerId !== null && !won;
     const name = players[userId]?.displayName ?? `Player ${userId}`;
