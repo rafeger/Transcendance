@@ -324,6 +324,41 @@ describe('GameGateway', () => {
       expect(results.cancel).not.toHaveBeenCalled();
     });
 
+    async function playToTheEnd() {
+      await gateway.startRoom(code);
+      vi.advanceTimersByTime(COUNTDOWN_MS);
+      gateway.handleAnswer({ questionIndex: 0, choiceId: 'b' }, socketOf(1));
+      gateway.handleAnswer({ questionIndex: 0, choiceId: 'a' }, socketOf(2));
+      vi.advanceTimersByTime(REVEAL_DURATION_MS);
+      await vi.waitFor(() => expect(results.save).toHaveBeenCalled());
+      await Promise.resolve(); // laisse passer le .then de save()
+    }
+
+    it('envoie XP et succès au salon une fois la partie enregistrée (#45)', async () => {
+      const rewards = [{ userId: 1, xpGained: 80, achievements: [] }];
+      results.save.mockResolvedValue(rewards);
+      await playToTheEnd();
+      const sentRewards = sent.filter((s) => s.event === 'game:rewards');
+      expect(sentRewards).toEqual([
+        {
+          to: `room:${code}`,
+          event: 'game:rewards',
+          data: { ts: expect.any(Number), gameId: 7, rewards },
+        },
+      ]);
+      // après game:over : la transaction finit après la fin de la partie
+      const order = sent.map((s) => s.event);
+      expect(order.indexOf('game:over')).toBeLessThan(
+        order.indexOf('game:rewards'),
+      );
+    });
+
+    it("rien n'est envoyé si la partie était déjà enregistrée", async () => {
+      results.save.mockResolvedValue(null);
+      await playToTheEnd();
+      expect(sent.some((s) => s.event === 'game:rewards')).toBe(false);
+    });
+
     it('annule la partie si le salon se vide en cours de route', async () => {
       await gateway.startRoom(code);
       // le salon se vide d'un coup (les deux partent pendant le compte à rebours)

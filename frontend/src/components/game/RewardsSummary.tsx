@@ -1,0 +1,43 @@
+import { ProgressBar } from "../ui";
+import type { PlayerRewards } from "../../types/game";
+
+// Sur le podium : ce que la partie m'a rapporté (#45). XP poste par poste
+// (les règles, appliquées à ma partie), barre du niveau, succès débloqués.
+function RewardsSummary({ rewards }: { rewards: PlayerRewards }) {
+    const { breakdown, xpGained, progress, previousLevel, achievements } = rewards;
+    const parts = [
+        breakdown.participation > 0 && `game finished +${breakdown.participation}`,
+        breakdown.correctAnswers > 0 && `correct answers +${breakdown.correctAnswers}`,
+        breakdown.victory > 0 && `victory +${breakdown.victory}`,
+    ].filter(Boolean);
+    const inLevel = progress.xp - progress.levelXp;
+    const needed = progress.nextLevelXp - progress.levelXp;
+    const levelUp = progress.level > previousLevel;
+
+    return (
+        <div className="mx-auto mt-6 max-w-md rounded-xl bg-inset p-4 text-left">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="text-2xl font-bold text-good">+{xpGained} XP</span>
+                {parts.length > 0 && <span className="text-sm text-fg/80">{parts.join(" · ")}</span>}
+            </p>
+            <ProgressBar className="mt-3" value={inLevel} max={needed} showLabel
+            label={levelUp ? `Level up! Level ${progress.level}` : `Level ${progress.level}`}
+            valueText={`${inLevel} / ${needed} XP`} />
+            {achievements.length > 0 && (
+                <>
+                    <h3 className="mt-4 text-sm font-semibold">Achievements unlocked</h3>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                        {achievements.map((a) => (
+                            <li key={a.code} title={a.description}
+                            className="rounded-full border border-good/50 bg-good/10 px-3 py-1 text-sm">
+                                <span aria-hidden="true">{a.icon}</span> {a.name}
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+        </div>
+    );
+}
+
+export default RewardsSummary;

@@ -238,6 +238,7 @@ Validation des payloads :
 | `question:reveal`     | salon                               | `{ ts, index, correctChoiceId, results: [{ userId, choiceId \| null, correct, points, responseMs \| null, powerUsed \| null, powerGranted }], scores: [{ userId, score }], powers: [{ userId, available, correctStreak, missedStreak }], nextAt }` | fait (pouvoirs : #29) |
 | `power:used`          | salon                               | `{ ts, index, userId, power, deadline }` — `deadline` : échéance de ce joueur (repoussée de 5 s par un gel)                                                                                                                                        | #29                   |
 | `game:over`           | salon                               | `{ ts, ranking: [{ userId, score, correctCount, totalCorrectMs, forfeit, rank }], winnerId \| null, gameId }`                                                                                                                                      | fait                  |
+| `game:rewards`        | salon                               | `{ ts, gameId, rewards: [{ userId, xpGained, breakdown: { participation, correctAnswers, victory }, previousLevel, progress: { xp, level, levelXp, nextLevelXp }, achievements: [{ code, name, description, icon }] }] }` — juste après `game:over`, une fois les résultats, l'XP et les succès enregistrés (§3.1) ; rien si la partie l'était déjà | fait (#45) |
 | `player:disconnected` | salon                               | `{ ts, userId, graceUntil }`                                                                                                                                                                                                                       | fait                  |
 | `player:reconnected`  | salon                               | `{ ts, userId }`                                                                                                                                                                                                                                   | fait                  |
 | `player:forfeit`      | salon                               | `{ ts, userId }`                                                                                                                                                                                                                                   | fait                  |
@@ -362,6 +363,7 @@ A → answer:submit {questionIndex:0, choiceId:"a"}      ← ack {ok}
                                                        S → A,B  question:reveal {correctChoiceId:"c", results, scores, nextAt}
    … ×10 …
                                                        S → A,B  game:over {ranking, winnerId:B, gameId}
+                                                       S → A,B  game:rewards {gameId, rewards}   (après l'enregistrement en base)
 A → room:rematch                                       ← ack {ok}
                                                        S → A,B  room:state {state:"LOBBY"}
 ```
@@ -375,7 +377,7 @@ Les salons vivent **en mémoire** du backend (une seule instance : ne pas active
 | Moment        | Écriture                                                                                                                                                                                                                                                                                                                                                                                      | Statut |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | Lancement     | `Game` créé (statut `IN_PROGRESS`, catégorie et difficulté, `null` pour Mix ; titre = code du salon ; mode `DUEL` à 2 joueurs, `MULTIPLAYER` au-delà) + `GameQuestion` par le tirage. `Game.id` = `gameId`.                                                                                                                                                                                   | fait   |
-| Fin de partie | En une transaction : `Game` passe en `FINISHED` (aussi après des forfaits : le dernier joueur gagne), `endedAt` ; une ligne `GamePlayer` par joueur (score, bonnes réponses, réponses données et temps moyen de réponse, forfait, rang) ; `User.totalScore` et `User.gamesPlayed` mis à jour. **Idempotent** : seulement si la partie est encore `IN_PROGRESS`, sinon rien n'est écrit (#27). | fait   |
+| Fin de partie | En une transaction : `Game` passe en `FINISHED` (aussi après des forfaits : le dernier joueur gagne), `endedAt` ; une ligne `GamePlayer` par joueur (score, bonnes réponses, réponses données et temps moyen de réponse, forfait, rang) ; `User.totalScore`, `User.gamesPlayed` et `User.xp` mis à jour ; succès débloqués (`UserAchievement`, §3.1). **Idempotent** : seulement si la partie est encore `IN_PROGRESS`, sinon rien n'est écrit (#27). | fait   |
 
 Une partie arrêtée sans résultat (salon vidé en cours de partie, arrêt du serveur) passe en `CANCELLED`, et ses résultats ne peuvent plus être enregistrés ensuite. Au démarrage, le backend clôt aussi les parties restées `IN_PROGRESS` : les salons vivent en mémoire, elles ne peuvent plus se terminer.
 
@@ -389,7 +391,7 @@ Ces données alimentent l'historique et les statistiques du profil (page stats, 
 
 - `GET /api/users/:username/stats` : parties, victoires (rang 1, sans forfait, seul au rang 1 : une égalité est un match nul), meilleur score, total, % de bonnes réponses, temps moyen, parties par catégorie, 20 derniers scores ;
 - `GET /api/users/:username/matches?page=` : historique, 10 par page, la plus récente d'abord, avec tous les joueurs de chaque partie ;
-- `GET /api/leaderboard?page=` : classement par total des points, puis par victoires, 10 par page, et `me` (ma ligne, même hors de la page).
+- `GET /api/leaderboard?page=&sort=score|xp` : classement par total des points, puis par victoires (par défaut), ou par XP (#45) ; 10 par page, et `me` (ma ligne, même hors de la page). Chaque ligne donne aussi l'XP et le niveau.
 
 Seules les parties `FINISHED` comptent. Formes exactes : `backend/src/stats/stats.dto.ts`.
 
@@ -434,3 +436,36 @@ Tournoi à élimination directe : des duels de quiz en 1 contre 1 qui réutilise
 | Fin          | `Tournament` en `FINISHED` avec `winnerId` (le champion).                                                                                             | fait   |
 
 Au démarrage, le backend passe en `CANCELLED` les tournois restés `IN_PROGRESS` (comme les parties, §3). Migrations : `tournament`, `tournament_replay`.
+### 3.1 Progression : XP, niveaux et succès (#45)
+
+Règles dans `backend/src/progression/progression.ts` (pur, testé), appliquées **dans la transaction de fin de partie** : XP et succès sont écrits avec les résultats, ou pas du tout, et l'idempotence (§3) vaut pour eux aussi.
+
+**XP par partie** : 20 de participation (partie finie sans forfait) + 10 par bonne réponse (gardées même en cas de forfait) + 50 pour une victoire. Stockée dans `User.xp` ; le niveau s'en déduit, il n'est pas stocké.
+
+**Niveaux** : passer du niveau n au niveau n+1 coûte 100 + 50 × (n − 1) XP (100, 150, 200…). XP totale pour atteindre le niveau n : 25 × (n − 1) × (n + 2) (niveau 2 : 100, niveau 5 : 700, niveau 10 : 2 700).
+
+**Succès** (12), une fois chacun, dans `UserAchievement` (joueur, code, date, partie qui l'a débloqué) :
+
+| Code             | Nom           | Condition                                                                          |
+| ---------------- | ------------- | ---------------------------------------------------------------------------------- |
+| `first_game`     | First steps   | Finir une partie (sans forfait)                                                    |
+| `games_10`       | Regular       | Finir 10 parties                                                                   |
+| `games_50`       | Die-hard      | Finir 50 parties                                                                   |
+| `first_win`      | First victory | Gagner une partie                                                                  |
+| `wins_10`        | Champion      | Gagner 10 parties                                                                  |
+| `correct_100`    | Scholar       | 100 bonnes réponses au total                                                       |
+| `all_categories` | Encyclopedia  | Rencontrer des questions de toutes les catégories (les parties Mix comptent)       |
+| `streak_10`      | Unstoppable   | 10 bonnes réponses d'affilée dans une partie                                       |
+| `perfect`        | Flawless      | Tout juste dans une partie de 5 questions ou plus, menée jusqu'au bout             |
+| `lightning`      | Lightning     | 5 bonnes réponses ou plus dans une partie, temps moyen de réponse sous 3 s         |
+| `full_house`     | Full house    | Finir une partie à 4 joueurs ou plus                                               |
+| `level_10`       | Seasoned      | Atteindre le niveau 10                                                             |
+
+Les cumuls (parties, victoires, bonnes réponses, catégories) sont lus en SQL dans la transaction, la partie qui finit comprise (`progression/totals.ts`). Le front reçoit les récompenses par `game:rewards` (§2.5) et les affiche aussitôt (toasts, podium).
+
+API (joueurs connectés) :
+
+- `GET /api/users/:username/progress` : niveau et bornes de la barre d'XP, tous les succès (débloqués avec leur date, ou non, avec l'avancement des cumuls) ;
+- `GET /api/progression/rules` : gains d'XP et XP des 15 premiers niveaux, pour expliquer les règles à l'écran.
+
+Formes exactes : `backend/src/progression/progression.dto.ts`. Testé sur une vraie base : `game-results.e2e-spec.ts` et `progression.e2e-spec.ts`.

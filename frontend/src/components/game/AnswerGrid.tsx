@@ -15,14 +15,14 @@ type AnswerGridProps = {
 
 function choiceStyle(id: ChoiceId, { myAnswer, correctChoiceId }: Pick<AnswerGridProps, "myAnswer" | "correctChoiceId">,
     isRemoved: boolean) {
-    if (isRemoved) return "border-white/5 opacity-30 line-through";
+    if (isRemoved) return "border-border/25 opacity-30 line-through";
     if (correctChoiceId) {
-        if (id === correctChoiceId) return "border-green-400 bg-green-600/30";
-        if (id === myAnswer) return "border-red-400 bg-red-600/30";
-        return "border-white/10 opacity-50";
+        if (id === correctChoiceId) return "border-green-400 bg-green-600/30 papyrus:border-good papyrus:bg-good/15";
+        if (id === myAnswer) return "border-red-400 bg-red-600/30 papyrus:border-bad papyrus:bg-bad/15";
+        return "border-border/50 opacity-50";
     }
-    if (id === myAnswer) return "border-blue-300 bg-blue-600/40";
-    return "border-white/20 bg-indigo-950 enabled:hover:border-blue-300 enabled:hover:bg-indigo-900";
+    if (id === myAnswer) return "border-blue-300 bg-blue-600/40 papyrus:border-primary papyrus:bg-primary/15";
+    return "border-border bg-inset enabled:hover:border-blue-300 enabled:hover:bg-panel papyrus:enabled:hover:border-primary";
 }
 
 // Les 2 ou 4 réponses. Touches 1 à 4 au clavier (gérées par GameScreen).
@@ -43,16 +43,16 @@ function AnswerGrid({ choices, myAnswer, correctChoiceId, canAnswer, onAnswer, r
                         transition-colors motion-reduce:transition-none disabled:cursor-default
                         ${choiceStyle(choice.id, { myAnswer, correctChoiceId }, isRemoved)}`}>
                         <span aria-hidden="true"
-                        className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/10 font-mono text-sm">
+                        className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fg/10 font-mono text-sm">
                             {i + 1}
                         </span>
                         <span className="flex-1">
                             {choice.text}
                             {isRemoved && <span className="sr-only"> (removed by your 50/50)</span>}
                         </span>
-                        {isCorrect && <span className="text-green-300">✓<span className="sr-only"> correct answer</span></span>}
-                        {isMine && !isCorrect && correctChoiceId && <span className="text-red-300">✗<span className="sr-only"> your answer</span></span>}
-                        {isMine && !correctChoiceId && <span className="text-sm text-blue-200">locked</span>}
+                        {isCorrect && <span className="text-good">✓<span className="sr-only"> correct answer</span></span>}
+                        {isMine && !isCorrect && correctChoiceId && <span className="text-bad">✗<span className="sr-only"> your answer</span></span>}
+                        {isMine && !correctChoiceId && <span className="text-sm text-blue-200 papyrus:text-primary">locked</span>}
                     </button>
                 );
             })}

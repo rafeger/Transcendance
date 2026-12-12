@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { useTheme } from '../contexts/ThemeContext';
 import { Input, Button, useToast } from "../components/ui";
 import { profileSchema, type ProfileFormData } from "../schemas/profile";
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AvatarUploader } from '../components/profile/AvatarUploader';
+import { TwoFactorSettings } from '../components/profile/TwoFactorSettings';
 import { useAuth } from '../contexts/useAuth';
 import MatchHistory from "../components/profile/History";
 import StatCard from "../components/profile/StatCard";
 import ScoreChart from "../components/profile/ScoreChart";
 import CategoryChart from "../components/profile/CategoryChart";
 import ProgressBar from "../components/profile/ProgressBar";
+import AchievementCard from "../components/progression/AchievementCard";
 import { useMatchHistory, useUserStats } from "../lib/stats";
+import { useProgress } from "../lib/progression";
+import { Link } from "react-router-dom";
 
 type Profile = {
     username:   string; 
@@ -19,10 +22,6 @@ type Profile = {
 };
 
 function Profile() {
-    const level = 5;
-    const currentXP = 400;
-    const requiredXP = 500;
-    
     const { user, updateUser } = useAuth();
     const [profile, setProfile] = useState<Profile>({
         username: "",
@@ -40,7 +39,6 @@ function Profile() {
     });
 
     const { showToast } = useToast();
-    const { isDark } = useTheme();
 
     
     const [isEdit, setEdit] = useState(false);
@@ -54,6 +52,9 @@ function Profile() {
     const { data: history } = useMatchHistory(userName, historyPage);
     const winRate = stats && stats.gamesPlayed > 0
         ? `${Math.round((stats.wins / stats.gamesPlayed) * 100)}%` : "—";
+    // niveau, XP et succès (#45), mis à jour à la fin de chaque partie
+    const { data: progression } = useProgress(userName);
+    const unlocked = progression?.achievements.filter((a) => a.unlockedAt !== null) ?? [];
 
     // Charge profil depuis backend
     useEffect(() => {
@@ -157,11 +158,9 @@ function Profile() {
     }
 
     return (
-        <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+        <main className="min-h-screen bg-page px-4 py-16">
 
-            <ProgressBar level={level} currentXP={currentXP} requiredXP={requiredXP}/>
+            {progression && <ProgressBar progress={progression.progress} />}
 
             {user && (
                 <div className="mb-8 space-y-3">
@@ -184,16 +183,18 @@ function Profile() {
                         <input type="text" value={friendUsername}
                         onChange={(e) => setFriendUsername(e.target.value)}
                         placeholder="Enter an username..."
-                        className="min-w-0 rounded-lg border border-white/20
-                        bg-slate-800 p-2" />
+                        className="min-w-0 rounded-lg border border-border
+                        bg-surface p-2 text-fg" />
 
                         <Button type="submit" variant="primary" size="md">Send</Button>
                     </form>
                 )}
             </div>
 
+            {user?.hasPassword && <TwoFactorSettings />}
+
             <section className="mt-8">
-                <div className="flex items-center justify-between border-b border-white/20 pb-2">
+                <div className="flex items-center justify-between border-b border-border pb-2">
                     <h2 className="text-2xl font-bold">Informations</h2>
                     {!isEdit && (
                         <Button type="button" onClick={handleEdit}
@@ -224,8 +225,31 @@ function Profile() {
                 )}
             </section>
 
+            <section className="mt-10" aria-labelledby="achievements-title">
+                <div className="flex items-center justify-between border-b border-border pb-2">
+                    <h2 id="achievements-title" className="text-2xl font-bold">Achievements</h2>
+                    {progression && (
+                        <span className="text-muted">{progression.unlocked} / {progression.total}</span>
+                    )}
+                </div>
+
+                {progression && (unlocked.length === 0 ? (
+                    <p className="mt-4">No achievement yet: finish a game to unlock “First steps”.</p>
+                ) : (
+                    <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {unlocked.map((achievement) => (
+                            <AchievementCard key={achievement.code} achievement={achievement} compact />
+                        ))}
+                    </ul>
+                ))}
+                <Link to="/achievements"
+                className="mt-4 inline-block font-medium underline decoration-primary underline-offset-4 hover:decoration-2">
+                    See all achievements and how to unlock them
+                </Link>
+            </section>
+
             <section className="mt-10">
-                <div className="flex items-center justify-between border-b border-white/20 pb-2">
+                <div className="flex items-center justify-between border-b border-border pb-2">
                     <h2 className="text-2xl font-bold">Stats</h2>
                 </div>
 

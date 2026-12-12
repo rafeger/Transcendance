@@ -13,6 +13,7 @@ import { IS_PUBLIC_KEY } from './public.decorator.js';
 export interface JwtPayload {
   //JwtPayload : le type, qui décrit le contenu de ton jeton
   sub: number;
+  twofa?: 'pending'; // marque distinctive pour le 2FA
 }
 
 @Injectable()
@@ -46,11 +47,16 @@ export class JwtAuthGuard implements CanActivate {
     if (!token) {
       throw new UnauthorizedException(); //code d'erreur 401
     }
+    let payload: JwtPayload;
     try {
-      req.user = await this.jwt.verifyAsync<JwtPayload>(token);
+      payload = await this.jwt.verifyAsync<JwtPayload>(token);
     } catch {
       throw new UnauthorizedException(); //code d'erreur 401
     }
+    if (payload.twofa === 'pending') {
+      throw new UnauthorizedException('2FA verification required'); // pas une vraie session
+    }
+    req.user = payload;
     return true;
   }
 }

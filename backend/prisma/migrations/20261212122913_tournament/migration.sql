@@ -1,9 +1,3 @@
-/*
-  Warnings:
-
-  - A unique constraint covering the columns `[tournamentId,round,position]` on the table `Game` will be added. If there are existing duplicate values, this will fail.
-
-*/
 -- AlterTable
 ALTER TABLE "Game" ADD COLUMN     "position" INTEGER,
 ADD COLUMN     "round" INTEGER,
@@ -37,7 +31,7 @@ CREATE INDEX "Tournament_roomCode_idx" ON "Tournament"("roomCode");
 CREATE INDEX "_TournamentPlayers_B_index" ON "_TournamentPlayers"("B");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Game_tournamentId_round_position_key" ON "Game"("tournamentId", "round", "position");
+CREATE INDEX "Game_tournamentId_round_position_idx" ON "Game"("tournamentId", "round", "position");
 
 -- AddForeignKey
 ALTER TABLE "Game" ADD CONSTRAINT "Game_tournamentId_fkey" FOREIGN KEY ("tournamentId") REFERENCES "Tournament"("id") ON DELETE CASCADE ON UPDATE CASCADE;

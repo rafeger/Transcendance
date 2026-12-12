@@ -9,10 +9,10 @@ type QuestionCardProps = {
 
 function QuestionCard({ question, selectedAnswer, onSelectAnswer }: QuestionCardProps) {
     return (
-        <section className="rounded-2xl bg-indigo-900 p-6">
+        <section className="stay-dark rounded-2xl bg-panel p-6 text-fg">
             <div className="flex items-center justify-between">
-                <span className="text-sm text-blue-300">{question.category}</span>
-                <span className="text-sm text-slate-300">{question.difficulty}</span>
+                <span className="text-sm text-blue-300 papyrus:text-brand-1">{question.category}</span>
+                <span className="text-sm text-fg/80">{question.difficulty}</span>
             </div>
 
             <h2 className="mt-6 text-2xl font-bold">{question.question}</h2>
