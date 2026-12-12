@@ -1,7 +1,13 @@
 import { useState, type SubmitEvent } from "react";
 import { Button, Input, Select } from "../ui";
 import type { CreateRoomInput } from "../../contexts/RoomContext";
-import { DEFAULT_SETTINGS, type RoomSettings } from "../../types/game";
+import {
+    DEFAULT_SETTINGS,
+    TOURNAMENT_MAX_PLAYERS,
+    TOURNAMENT_MIN_PLAYERS,
+    type RoomMode,
+    type RoomSettings,
+} from "../../types/game";
 import SettingsFields from "../room/SettingsFields";
 
 // const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
@@ -16,6 +22,11 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
     const [name, setName] = useState("");
     const [maxPlayers, setMaxPlayers] = useState(4);
     const [isPublic, setIsPublic] = useState(true);
+    const [mode, setMode] = useState<RoomMode>("CASUAL");
+    const seatOptions = mode === "TOURNAMENT"
+        ? [TOURNAMENT_MIN_PLAYERS, TOURNAMENT_MAX_PLAYERS].filter((n, i, all) => all.indexOf(n) === i)
+        : [2, 3, 4, 5, 6];
+    const seats = seatOptions.includes(maxPlayers) ? maxPlayers : seatOptions[0];
     const [error, setError] = useState("");
     // réglages de la partie, choisis dès maintenant (idée de Thomas, #34) ;
     // l'hôte pourra encore les changer dans la salle d'attente
@@ -31,7 +42,7 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
             return;
         }
         setError("");
-        onCreate({ name: roomName, maxPlayers, isPublic, settings });
+        onCreate({ name: roomName, maxPlayers: seats, isPublic, mode, settings });
     }
 
     return (
@@ -53,14 +64,21 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 </div>
 
                 <div>
+                    <Select label='Mode'
+                    value={mode}
+                    onChange={(event) => setMode(event.target.value as RoomMode)}>
+                        <option value="CASUAL">CLASSIC GAME </option>
+                        <option value="TOURNAMENT">TOURNAMENT (1v1)</option>
+                    </Select>
+                </div>
+
+                <div>
                     <Select label='Maximum players'
-                    value={maxPlayers}
+                    value={seats}
                     onChange={(event) => setMaxPlayers(Number(event.target.value))}>
-                        <option value={2}>2 players</option>
-                        <option value={3}>3 players</option>
-                        <option value={4}>4 players</option>
-                        <option value={5}>5 players</option>
-                        <option value={6}>6 players</option>
+                        {seatOptions.map((n) => (
+                            <option key={n} value={n}>{n} players</option>
+                        ))}
                     </Select>
                     
                 </div>
