@@ -1,8 +1,9 @@
 # Thèmes de l'interface
 
-Trois thèmes : **sombre** (par défaut), **clair** et **papyrus**. Le joueur
-choisit dans les réglages de l'en-tête (roue crantée) ; le choix est gardé
-dans le navigateur (`localStorage`, clé `theme`).
+Trois thèmes : **papyrus** (par défaut), **sombre** et **clair**. Le joueur
+choisit dans les réglages de l'en-tête (roue crantée). Seul un choix explicite est gardé dans le
+navigateur (`localStorage`, clé `quizarena-theme`) : sans choix, le joueur
+suit le thème par défaut (`DEFAULT_THEME` dans `frontend/src/lib/themes.ts`).
 
 ## Comment ça marche
 

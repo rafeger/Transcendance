@@ -10,8 +10,8 @@ export const THEME_LABELS: Record<Theme, string> = {
   papyrus: 'Papyrus',
 };
 
-/** Thème par défaut : celui d'avant l'arrivée du choix. */
-export const DEFAULT_THEME: Theme = 'dark';
+/** Thème de qui n'a jamais choisi. */
+export const DEFAULT_THEME: Theme = 'papyrus';
 
 export function isTheme(value: unknown): value is Theme {
   return THEMES.includes(value as Theme);

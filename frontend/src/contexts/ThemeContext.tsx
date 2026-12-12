@@ -14,7 +14,10 @@ type ThemeContextType = {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'theme';
+// Nouvelle clé : l'ancienne (« theme ») a été remplie de « dark » pour tous les
+// visiteurs, même sans choix de leur part (l'ancien code l'écrivait à chaque
+// visite). On repart de zéro pour que le thème par défaut s'applique.
+const STORAGE_KEY = 'quizarena-theme';
 
 /** Thème choisi lors d'une visite précédente, sinon le thème par défaut. */
 function readStoredTheme(): Theme {
@@ -27,7 +30,7 @@ function readStoredTheme(): Theme {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(readStoredTheme);
+  const [theme, setThemeState] = useState<Theme>(readStoredTheme);
 
   // Pose la classe du thème sur <html> (index.css en tire les couleurs).
   // useLayoutEffect, et non useEffect : il s'exécute avant que le navigateur
@@ -35,12 +38,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     for (const name of THEMES) root.classList.toggle(name, name === theme);
+  }, [theme]);
+
+  // On n'enregistre que le choix du joueur : sans choix, il suit le thème
+  // par défaut, même si celui-ci change un jour.
+  function setTheme(next: Theme) {
+    setThemeState(next);
     try {
-      localStorage.setItem(STORAGE_KEY, theme);
+      localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // pas de stockage : le choix vaut pour cette visite seulement
     }
-  }, [theme]);
+  }
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>
