@@ -120,9 +120,7 @@ function Privacy() {
               (art. 6.1.b RGPD).
             </li>
             <li>
-              <strong className="text-fg">
-                Assurer la sécurité du site
-              </strong>{' '}
+              <strong className="text-fg">Assurer la sécurité du site</strong>{' '}
               (prévention des abus et de la triche) : intérêt légitime (art.
               6.1.f RGPD).
             </li>
@@ -136,10 +134,8 @@ function Privacy() {
         <Section title="4. Durée de conservation">
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong className="text-fg">
-                Compte et données de profil
-              </strong>{' '}
-              : tant que le compte est actif. Un compte sans connexion pendant 3
+              <strong className="text-fg">Compte et données de profil</strong> :
+              tant que le compte est actif. Un compte sans connexion pendant 3
               ans est supprimé.
             </li>
             <li>
@@ -155,8 +151,8 @@ function Privacy() {
               : effacement définitif sous 30 jours au plus.
             </li>
             <li>
-              <strong className="text-fg">Cookie d’authentification</strong>{' '}
-              : {COOKIE_DURATION}, ou jusqu’à la déconnexion.
+              <strong className="text-fg">Cookie d’authentification</strong> :{' '}
+              {COOKIE_DURATION}, ou jusqu’à la déconnexion.
             </li>
           </ul>
         </Section>
@@ -168,9 +164,9 @@ function Privacy() {
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              Il est marqué <strong className="text-fg">HttpOnly</strong> :
-              il n’est pas lisible par le code JavaScript de la page, ce qui
-              limite les risques de vol de session.
+              Il est marqué <strong className="text-fg">HttpOnly</strong> : il
+              n’est pas lisible par le code JavaScript de la page, ce qui limite
+              les risques de vol de session.
             </li>
             <li>
               Il ne contient aucune information publicitaire et ne sert pas à
@@ -178,13 +174,12 @@ function Privacy() {
             </li>
           </ul>
           <p>
-            Nous n’utilisons{' '}
-            <strong className="text-fg">aucun traceur</strong> : pas de
-            cookie publicitaire, pas d’outil de mesure d’audience, pas de réseau
-            social intégré. Ce cookie étant strictement nécessaire au service,
-            il ne requiert pas votre consentement préalable (article 82 de la
-            loi Informatique et Libertés) ; c’est pourquoi aucun bandeau cookies
-            n’est affiché.
+            Nous n’utilisons <strong className="text-fg">aucun traceur</strong>{' '}
+            : pas de cookie publicitaire, pas d’outil de mesure d’audience, pas
+            de réseau social intégré. Ce cookie étant strictement nécessaire au
+            service, il ne requiert pas votre consentement préalable (article 82
+            de la loi Informatique et Libertés) ; c’est pourquoi aucun bandeau
+            cookies n’est affiché.
           </p>
         </Section>
 
@@ -203,8 +198,8 @@ function Privacy() {
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong className="text-fg">Droit d’accès</strong> : obtenir
-              une copie des données que nous détenons sur vous.
+              <strong className="text-fg">Droit d’accès</strong> : obtenir une
+              copie des données que nous détenons sur vous.
             </li>
             <li>
               <strong className="text-fg">Droit de rectification</strong> :
@@ -242,7 +237,10 @@ function Privacy() {
           <p>
             Pour toute question sur cette politique ou sur vos données :{' '}
             <Mail />. Les règles d’utilisation du site sont décrites dans les{' '}
-            <a href="/terms" className="text-sky-400 papyrus:text-primary hover:underline">
+            <a
+              href="/terms"
+              className="text-sky-400 papyrus:text-primary hover:underline"
+            >
               Conditions générales d’utilisation
             </a>
             .
