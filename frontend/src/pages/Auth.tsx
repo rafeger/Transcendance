@@ -8,7 +8,6 @@ import {
   registerSchema
 } from '../schemas/auth.ts';
 import { useAuth } from '../contexts/useAuth';
-import { useTheme } from '../contexts/ThemeContext.tsx';
 import { Input, Button } from '../components/ui';
 
 type AuthFormData = {
@@ -18,7 +17,6 @@ type AuthFormData = {
 };
 
 function Auth() {
-  const { isDark } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const { checkAuth } = useAuth();
@@ -89,9 +87,7 @@ function Auth() {
   };
           
   return (
-  <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+  <main className="min-h-screen bg-page px-4 py-16">
     <div className="mx-auto max-w-md text-center">
       <h1 className="mb-6 text-3xl font-bold">
         {isRegister ? 'Create an account' : 'Welcome!'}
@@ -100,15 +96,15 @@ function Auth() {
 
     {/* Onglets  SIgn IN/ Regiter*/}
     <div className="mt-6 grid grid-cols-2 gap-2 rounded-lg bg-indigo-950
-    p-1 w-150 mx-auto max-w-md">
+    p-1 w-150 mx-auto max-w-md papyrus:bg-raised">
       <Button
         type="button" variant='ghost'
          /*onClick={() => setRegister(false)}*/
         onClick={() => toggleMode(false)}
         className={`rounded-md px-4 py-2 font-medium transition ${
           !isRegister
-            ? 'bg-purple-400 text-white hover:bg-purple-400'
-            : 'text-white hover:text-white'
+            ? 'bg-purple-400 text-white hover:bg-purple-400 papyrus:bg-primary papyrus:hover:bg-primary'
+            : 'text-white hover:text-white papyrus:text-fg papyrus:hover:text-fg'
         }`}
       >
         Sign in
@@ -118,8 +114,8 @@ function Auth() {
         onClick={() => toggleMode(true)}
         className={`rounded-md px-4 py-2 font-medium transition ${
           isRegister
-            ? 'bg-purple-400 text-white hover:bg-purple-400'
-            : 'text-white hover:text-white'
+            ? 'bg-purple-400 text-white hover:bg-purple-400 papyrus:bg-primary papyrus:hover:bg-primary'
+            : 'text-white hover:text-white papyrus:text-fg papyrus:hover:text-fg'
         }`}
       >
         Register
@@ -133,14 +129,14 @@ function Auth() {
       window.location.href = '/api/auth/42';
     }}
     className="w-full rounded-md px-4 py-2 font-medium transition
-      bg-purple-400 text-white hover:bg-purple-500"
+      bg-purple-400 text-white hover:bg-purple-500 papyrus:bg-primary papyrus:hover:bg-primary-hover"
   >
     Se connecter avec 42
   </Button>
 </div>
     {/* Affichage erreur serveur */}
     {serverError && (
-      <div className="mx-auto mt-4 max-w-md rounded-lg border border-red-500/50 bg-red-500/10 p-3 text-center text-sm text-red-400">
+      <div className="mx-auto mt-4 max-w-md rounded-lg border border-red-500/50 bg-red-500/10 p-3 text-center text-sm text-error">
           {serverError}
         </div>
       )}
@@ -154,7 +150,7 @@ function Auth() {
           placeholder="Your username"
         />
         {errors.username && (
-        <p className="mt-1 text-xs text-red-400">{errors.username.message}</p>
+        <p className="mt-1 text-xs text-error">{errors.username.message}</p>
         )}
       </div>
     )}
@@ -168,7 +164,7 @@ function Auth() {
         placeholder="Your email"
         />
         {errors.email && (
-          <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>
+          <p className="mt-1 text-xs text-error">{errors.email.message}</p>
       )}
       </div>
 
@@ -189,7 +185,7 @@ function Auth() {
           {showPassword ? <FaRegEyeSlash /> : <FaRegEye />}
         </Button>
           {errors.password && (
-            <p className="mt-1 text-xs text-red-400">{errors.password.message}</p>
+            <p className="mt-1 text-xs text-error">{errors.password.message}</p>
         )}
       </div>
 

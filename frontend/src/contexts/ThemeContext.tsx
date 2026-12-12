@@ -10,8 +10,6 @@ import { DEFAULT_THEME, isTheme, THEMES, type Theme } from '../lib/themes';
 type ThemeContextType = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
-  /** Raccourci pour les pages pas encore passées aux jetons de couleur. */
-  isDark: boolean;
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -45,7 +43,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, isDark: theme === 'dark' }}>
+    <ThemeContext.Provider value={{ theme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );

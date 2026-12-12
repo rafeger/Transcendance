@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { questions } from "../data/questions";
 import QuestionCard from "../components/quiz/QuestionCard";
-import { useTheme } from "../contexts/ThemeContext";
 
 function Quiz() {
-    const { isDark } = useTheme();
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
     const [score,setScore] = useState(0);
@@ -38,16 +36,14 @@ function Quiz() {
 
     if (isFinished) {
         return (
-            <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
-                <div className="mx-auto max-w-2xl rounded-2xl bg-indigo-900
-                p-8 text-center">
+            <main className="min-h-screen bg-page px-4 py-16">
+                <div className="stay-dark mx-auto max-w-2xl rounded-2xl bg-panel
+                p-8 text-center text-fg">
                     <h1 className="text-4xl font-bold">Quiz finished!</h1>
                     <p className="mt-6 text-2xl">Your score: {score}/{questions.length}</p>
 
                     <button onClick={handleRestart}
-                    className="mt-8 rounded-lg bg-blue-600 px-6 py-3 hover:bg-blue-500">
+                    className="mt-8 rounded-lg bg-primary px-6 py-3 text-white hover:bg-primary-hover">
                         Play again
                     </button>
                 </div>
@@ -56,22 +52,21 @@ function Quiz() {
     }
 
     return (
-        <main className={`min-h-screen px-4 py-16 ${isDark ?
-        "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-        "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+        <main className="min-h-screen bg-page px-4 py-16">
             <div className="mx-auto max-w-3xl">
                 <h1 className="text-center text-bold text-4xl">Quiz Arena</h1>
-                <p className="mt-4 text-center text-slate-400">
+                <p className="mt-4 text-center text-muted">
                     Question: {currentQuestionIndex + 1} / {questions.length}
                 </p>
-                <div className="mt-8 text-white">
+                <div className="mt-8">
                     <QuestionCard question={currentQuestion} selectedAnswer={selectedAnswer}
                     onSelectAnswer={handleSelectAnswer} />
                 </div>
 
                 <button onClick={handleNextQuestion} disabled={selectedAnswer === null}
-                className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-semibold
-                hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40">
+                className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-semibold text-white
+                hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40
+                papyrus:bg-primary papyrus:hover:bg-primary-hover">
                     {currentQuestionIndex === questions.length - 1 ? "Finish Quiz" : "Next Question"}
                 </button>
             </div>
