@@ -19,8 +19,9 @@ export const PAGE_SIZE = 10;
 const RECENT_SCORES = 20;
 
 // une victoire : rang 1, pas forfait, et personne d'autre au rang 1
-// (deux joueurs au rang 1 = match nul, voir rankPlayers dans game-session)
-const IS_WIN = Prisma.sql`
+// (deux joueurs au rang 1 = match nul, voir rankPlayers dans game-session) ;
+// aussi utilisé pour les succès (progression/totals.ts)
+export const IS_WIN = Prisma.sql`
   p.rank = 1 AND NOT p.forfeit AND NOT EXISTS (
     SELECT 1 FROM "GamePlayer" o
     WHERE o."gameId" = p."gameId" AND o.rank = 1 AND o."userId" <> p."userId"

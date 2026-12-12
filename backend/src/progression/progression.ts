@@ -3,6 +3,14 @@
 // la transaction des résultats) et exposées par l'API (progression/rules).
 // Les textes servent tels quels au front : une seule source de vérité.
 
+import type {
+  AchievementInfo,
+  LevelProgress,
+  XpBreakdown,
+} from '../game/protocol.js';
+
+export type { AchievementInfo, LevelProgress, XpBreakdown };
+
 /** XP gagnée par partie terminée. */
 export const XP_RULES = {
   /** Avoir joué la partie jusqu'au bout (pas de forfait). */
@@ -12,12 +20,6 @@ export const XP_RULES = {
   /** Victoire (seul au rang 1, sans forfait). */
   victory: 50,
 } as const;
-
-export interface XpBreakdown {
-  participation: number;
-  correctAnswers: number;
-  victory: number;
-}
 
 /** Ce que la partie rapporte à un joueur, poste par poste. */
 export function xpForGame(game: {
@@ -50,17 +52,7 @@ export function xpForLevel(level: number): number {
   return LEVEL_BASE_XP * n + (LEVEL_STEP_XP * n * (n - 1)) / 2;
 }
 
-export interface LevelInfo {
-  /** XP totale. */
-  xp: number;
-  level: number;
-  /** XP totale au début du niveau actuel. */
-  levelXp: number;
-  /** XP totale pour atteindre le niveau suivant. */
-  nextLevelXp: number;
-}
-
-export function levelInfo(xp: number): LevelInfo {
+export function levelInfo(xp: number): LevelProgress {
   const safeXp = Math.max(0, Math.floor(xp));
   // estimation par la formule inverse, puis correction (arrondis flottants)
   let level = Math.max(
@@ -242,14 +234,6 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
 ];
 
 const BY_CODE = new Map(ACHIEVEMENTS.map((a) => [a.code, a]));
-
-/** Ce que le front affiche d'un succès. */
-export interface AchievementInfo {
-  code: AchievementCode;
-  name: string;
-  description: string;
-  icon: string;
-}
 
 export function achievementInfo(code: AchievementCode): AchievementInfo {
   const def = BY_CODE.get(code);
