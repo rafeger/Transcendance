@@ -1,8 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
 import { useTheme } from '../contexts/ThemeContext';
-import { AvatarUploader } from '../components/profile/AvatarUploader';
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Input, Button, useToast } from "../components/ui";
 import { useAuth } from '../contexts/useAuth';
 import FriendCard from '../components/friends/FriendCard';
@@ -65,10 +64,11 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast("Demande d'ami envoyé !", 'success');
+      //showToast("Demande d'ami envoyé !", 'success');
+      showToast({ variant: "success", message: "Demande d'ami envoyé !" });
     },
     onError: () => {
-      showToast("Impossible d'envoyer la demande.",'error');
+      showToast({variant:'error', message: "Impossible d'envoyer la demande."});
     }
   });
 
@@ -79,10 +79,10 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast("Demande d'ami acceptée !", 'success');
+      showToast({variant:'success', message: "Demande d'ami acceptée !" });
     },
     onError: () => {
-      showToast("Impossible d'accepter la demande.",'error');
+      showToast({variant:'error', message:"Impossible d'accepter la demande." });
     }
   });
 
@@ -91,12 +91,12 @@ function Friends() {
       apiFetch(`/friends/requests/${requestId}`, {
         method: 'DELETE',
       }),
-    OnSuccess: () => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast("Demande supprimée.", 'info');
+      showToast({variant:'info', message: "Demande supprimée."});
     },
     onError: () => {
-      showToast("Impossible de supprimer la demande.",'error');
+      showToast({variant: 'error', message: "Impossible de supprimer la demande."});
     },
   });
 
@@ -107,10 +107,10 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast("Ami retire de votre liste.", 'info');
+      showToast({ variant: 'info', message: "Ami retire de votre liste." });
     },
     onError: () => {
-      showToast("Impossible de retirer cet ami.",'error');
+      showToast({ variant: 'error', message: "Impossible de retirer cet ami." });
     },
   });
 
@@ -127,16 +127,16 @@ function Friends() {
     return { state: 'NONE' as FriendRelationStatus };
   };
 
-  const bgClass = isDark
-  ? 'bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700'
-  : 'bg-gradient-to-r from-blue-200 via-cyan-200 to-emerald-200';
+  //const bgClass = isDark
+  //? 'bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700'
+  //: 'bg-gradient-to-r from-blue-200 via-cyan-200 to-emerald-200';
 
 
   if (isFriendsPending) {
     return (
-      <main className={`min-h-screen px-4 py-16 ${bgClass}`}>
+      <main className="min-h-screen px-4 py-16">
         <div className="mx-auto max-w_3xl">
-          <p className="text-slate-400">Loading friends...</p>
+          <p className="text-muted">Loading friends...</p>
         </div>
       </main>
     );
@@ -144,7 +144,7 @@ function Friends() {
 
   if (isFriendsError) {
     return (
-      <main className={`min-h-screen px-4 py-16 ${bgClass}`}>
+      <main className="min-h-screen px-4 py-16">
         <div className="mx-auto max-w-3xl">
           <p className="text-slate-400">Impossible to load friends.</p>
         </div>
@@ -157,7 +157,7 @@ function Friends() {
   
 
   return (
-    <main className={`min-h-screen px-4 py-16 ${bgClass}`}>
+    <main className="min-h-screen px-4 py-16">
       <div className="mx-auto max-w_3xl">
         <section>
           <div className="flex items-center justify-between">
@@ -280,7 +280,7 @@ function Friends() {
             {friends.map((friend) => (
               <div key={friend.id} className="flex items-center gap-4">
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-semibold">{friend.username}</h3>
+                  <h3 className="truncate font-semibold">{friend.userName}</h3>
                   <p
                     className={`mt-1 text-sm ${
                       friend.connected ? 'text-emerald-400' : 'text-slate-500'

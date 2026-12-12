@@ -11,8 +11,8 @@ function AnswerButton({answer, index, selectedAnswer, onSelect,}: AnswerButtonPr
     return (
         <button onClick={() => onSelect(index)}
         className={`w-full rounded-xl border p-4 text-left transition ${
-            isSelected ? "border-blue-400 bg-blue-600"
-            : "border-white/20 bg-indigo-950 hover:bg-indigo-800"
+            isSelected ? "border-blue-400 bg-blue-600 papyrus:border-primary papyrus:bg-primary papyrus:text-white"
+            : "border-border bg-inset hover:bg-indigo-800 papyrus:hover:bg-raised"
         }`}>{answer}</button>
     );
 }

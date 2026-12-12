@@ -3,7 +3,12 @@
 // le classement sont à jour après une partie.
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiFetch } from './api';
-import type { Leaderboard, MatchHistory, UserStats } from '../types/stats';
+import type {
+  Leaderboard,
+  LeaderboardSort,
+  MatchHistory,
+  UserStats,
+} from '../types/stats';
 
 const userPath = (userName: string) => `/users/${encodeURIComponent(userName)}`;
 
@@ -26,10 +31,11 @@ export function useMatchHistory(userName: string | undefined, page: number) {
   });
 }
 
-export function useLeaderboard(page: number) {
+export function useLeaderboard(page: number, sort: LeaderboardSort = 'score') {
   return useQuery({
-    queryKey: ['leaderboard', page],
-    queryFn: () => apiFetch<Leaderboard>(`/leaderboard?page=${page}`),
+    queryKey: ['leaderboard', sort, page],
+    queryFn: () =>
+      apiFetch<Leaderboard>(`/leaderboard?page=${page}&sort=${sort}`),
     placeholderData: keepPreviousData,
   });
 }

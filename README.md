@@ -56,13 +56,12 @@ cp .env.example .env
 | `DB_HOST`     | Database host              | `db`            |
 | `DB_NAME`     | Database name              | `transcendence` |
 | `DB_USER`     | Database user              | `<user>`        |
-| `DB_PASSWORD` | Database password          | `<secret>`      |
-| `JWT_SECRET`  | Secret used to sign tokens | `<secret>`      |
+| `DB_PASSWORD` | Database password          | 'openssl rand -hex 16'    (generate secret according to the security requirements)     |
+| `JWT_SECRET`  | Secret used to sign tokens | 'openssl rand -base64 32' (generate secret according to the security requirements)     |
+| `TWOFA_ENC_KEY`| TOTP secret               | 'openssl rand -base64 32'  (generate secret according to the security requirements)    |
 | `OAUTH_CLIENT_ID`     | 42 app UID (provided by 42, never self-generated)         | `u-s4t2ud-...`
 | `OAUTH_CLIENT_SECRET` | 42 app secret (provided by 42, never self-generated)      | `s-s4t2ud-…`                                  |
-> generate the JWT_SECRET and DB_PASSWORD according to the security requirements:
-JWT_PASSWORD : 'openssl rand -base64 32'
-DB_PASSWORD : 'openssl rand -hex 16'
+
 
 > ⚠️ Never commit the `.env` file. Only `.env.example` is versioned.
 >

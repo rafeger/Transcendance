@@ -14,7 +14,7 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
     const isPlayerOnline = player.connected !== false;
 
     return (
-        <div className={`flex items-center justify-between rounded-xl bg-indigo-950 p-4 transition-opacity ${
+        <div className={`flex items-center justify-between rounded-xl bg-inset p-4 transition-opacity ${
                     !isPlayerOnline ? "opacity-60" : ""
                 }`}
             >
@@ -39,14 +39,14 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
                         />
 
                         {!isPlayerOnline && (
-                            <span className="rounded-full bg-red-500/20 px-2.5 py-0.5 text-xs font-medium text-red-400">
+                            <span className="rounded-full bg-red-500/20 px-2.5 py-0.5 text-xs font-medium text-bad">
                                 Disconnected
                             </span>
                         )}
                     </div>
 
                     {isHost && (
-                        <span className="text-sm text-yellow-400">Host</span>
+                        <span className="text-sm text-warn">Host</span>
                     )}
                 </div>
             </div>
@@ -54,10 +54,10 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
             <div className="flex items-center gap-3">
                 <span className={`rounded-full px-3 py-1 text-sm ${
                 !isPlayerOnline
-                    ? "bg-red-500/10 text-red-400"
+                    ? "bg-red-500/10 text-bad"
                     : player.ready 
-                        ? "bg-green-600/20 text-green-400" 
-                        : "bg-slate-600/20 text-slate-400"
+                        ? "bg-green-600/20 text-good" 
+                        : "bg-slate-600/20 text-muted"
                 }`}
                 >
                     {!isPlayerOnline
@@ -69,7 +69,7 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
 
                 {isHost && onRemove && (
                     <button onClick={() => onRemove(player.userId)}
-                    className="text-red-400 hover:text-red-300">Remove</button>
+                    className="text-bad hover:underline">Remove</button>
                 )}
             </div>
         </div>

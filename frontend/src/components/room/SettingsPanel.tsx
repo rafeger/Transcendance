@@ -24,12 +24,12 @@ function SettingsPanel({ settings, isHost, disabled = false, onChange }: Setting
             : (categories.find((c) => c.opentdbId === settings.category)?.categoryName ?? "…");
 
     return (
-        <dl className="grid grid-cols-1 gap-2 rounded-xl bg-indigo-950 p-4 text-sm sm:grid-cols-2">
-            <div><dt className="text-slate-400">Category</dt><dd className="font-semibold">{categoryName}</dd></div>
-            <div><dt className="text-slate-400">Difficulty</dt>
+        <dl className="grid grid-cols-1 gap-2 rounded-xl bg-inset p-4 text-sm sm:grid-cols-2">
+            <div><dt className="text-muted">Category</dt><dd className="font-semibold">{categoryName}</dd></div>
+            <div><dt className="text-muted">Difficulty</dt>
                 <dd className="font-semibold">{settings.difficulty ? DIFFICULTY_LABELS[settings.difficulty] : "Mix"}</dd></div>
-            <div><dt className="text-slate-400">Questions</dt><dd className="font-semibold">{settings.questionCount}</dd></div>
-            <div><dt className="text-slate-400">Time per question</dt>
+            <div><dt className="text-muted">Questions</dt><dd className="font-semibold">{settings.questionCount}</dd></div>
+            <div><dt className="text-muted">Time per question</dt>
                 <dd className="font-semibold">{settings.secondsPerQuestion} s</dd></div>
         </dl>
     );

@@ -2,7 +2,6 @@
 // unlike app.controllers, room needs no other service(no prisma bc then need await and then
 // cant be atomic; also rooms live in mem) so no testing module
 
-
 // ex: for one test: npx vitest run src/events/rooms.service.spec.ts -t "last seat"
 
 import { RoomsService } from './rooms.service.js';
@@ -129,7 +128,7 @@ describe('RoomsService', () => {
       const result = rooms.leave(alice.userId);
       //check
       expect(result!.deleted).toBe(false);
-      expect(result!.room.hostId).toBe(bob.userId); 
+      expect(result!.room.hostId).toBe(bob.userId);
       expect(result!.room.players.map((p) => p.userId)).toEqual([
         bob.userId,
         carol.userId,
@@ -222,6 +221,7 @@ describe('RoomsService', () => {
           hostName: 'alice',
           playerCount: 2,
           maxPlayers: 6,
+          mode: 'CASUAL',
         },
       ]);
     });
@@ -239,6 +239,112 @@ describe('RoomsService', () => {
       rooms.leave(alice.userId);
 
       expect(rooms.listPublic()[0].hostName).toBe('bob');
+    });
+  });
+
+  describe('mode', () => {
+    function tournamentRoom() {
+      return rooms.create(alice, {
+        name: 'Cup',
+        maxPlayers: 4,
+        isPublic: true,
+        mode: 'TOURNAMENT',
+      });
+    }
+
+    it('is CASUAL when the client does not send one', () => {
+      const room = newRoom();
+
+      expect(room.mode).toBe('CASUAL');
+      expect(room.tournament).toBeNull();
+    });
+
+    it('keeps TOURNAMENT and shows it in the public list', () => {
+      const room = tournamentRoom();
+
+      expect(room.mode).toBe('TOURNAMENT');
+      expect(rooms.listPublic()[0].mode).toBe('TOURNAMENT');
+    });
+
+    it('refuses a tournament room with more than 4 seats', () => {
+      expect(() =>
+        rooms.create(alice, {
+          name: 'Cup',
+          maxPlayers: 5,
+          isPublic: true,
+          mode: 'TOURNAMENT',
+        }),
+      ).toThrow('ROOM_FULL');
+    });
+
+    it('refuses a tournament room with fewer than 4 seats', () => {
+      expect(() =>
+        rooms.create(alice, {
+          name: 'Cup',
+          maxPlayers: 3,
+          isPublic: true,
+          mode: 'TOURNAMENT',
+        }),
+      ).toThrow('NOT_ENOUGH_PLAYERS');
+    });
+
+    function readyTournament() {
+      const room = rooms.create(alice, {
+        name: 'Cup',
+        maxPlayers: 4,
+        isPublic: true,
+        mode: 'TOURNAMENT',
+      });
+      for (const p of [bob, carol, dave]) rooms.join(p, room.code);
+      for (const p of [alice, bob, carol, dave]) rooms.setReady(p.userId, true);
+      return room;
+    }
+
+    it('does not start a tournament when everyone is ready', () => {
+      const room = readyTournament();
+      expect(rooms.getRoom(room.code)!.state).toBe('LOBBY');
+    });
+
+    it('the organiser starts a full, ready tournament', () => {
+      const room = readyTournament();
+      expect(rooms.startTournament(alice.userId).state).toBe('PLAYING');
+      expect(rooms.getRoom(room.code)!.state).toBe('PLAYING');
+    });
+
+    it('only the organiser can start the tournament', () => {
+      readyTournament();
+      expect(() => rooms.startTournament(bob.userId)).toThrow('NOT_HOST');
+    });
+
+    it('refuses to start before the room is full and ready', () => {
+      const room = rooms.create(alice, {
+        name: 'Cup',
+        maxPlayers: 4,
+        isPublic: true,
+        mode: 'TOURNAMENT',
+      });
+      for (const p of [bob, carol]) rooms.join(p, room.code);
+      expect(() => rooms.startTournament(alice.userId)).toThrow(
+        'NOT_ENOUGH_PLAYERS',
+      );
+      rooms.join(dave, room.code);
+      expect(() => rooms.startTournament(alice.userId)).toThrow(
+        'NOT_ENOUGH_PLAYERS',
+      );
+    });
+
+    it('refuses tournament:start in a classic room or a second time', () => {
+      rooms.create(alice, { name: 'Quiz', maxPlayers: 2, isPublic: true });
+      expect(() => rooms.startTournament(alice.userId)).toThrow(
+        'INVALID_STATE',
+      );
+      rooms.leave(alice.userId);
+
+      readyTournament();
+      rooms.startTournament(alice.userId);
+      expect(() => rooms.startTournament(alice.userId)).toThrow(
+        'INVALID_STATE',
+      );
     });
   });
 

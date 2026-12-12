@@ -1,5 +1,10 @@
 import { CartesianGrid, Line, XAxis, YAxis,
     ResponsiveContainer, LineChart, Tooltip } from 'recharts';
+import { useTheme } from '../../contexts/ThemeContext';
+
+// recharts veut des couleurs en props (attributs SVG) : on les choisit ici
+const COLORS = { grid: '#b8a4fe', axis: '#c0bfbc', line: '#8B5CF6' };
+const PAPYRUS_COLORS = { grid: '#d8bd91', axis: '#6b4c2c', line: '#8a5a2b' };
 
 type Props = {
     /** Scores des dernières parties, de la plus ancienne à la plus récente. */
@@ -7,6 +12,8 @@ type Props = {
 };
 
 function ScoreChart({ scores }: Props) {
+    const { theme } = useTheme();
+    const colors = theme === 'papyrus' ? PAPYRUS_COLORS : COLORS;
     const chartData = scores.map((game, index) => ({
         match: `Game ${index + 1}`, score: game.score,
     }));
@@ -22,12 +29,12 @@ function ScoreChart({ scores }: Props) {
             <div className='h-72 w-full'>
                 <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={chartData}>
-                        <CartesianGrid stroke='#b8a4fe'/>
-                        <XAxis dataKey="match" stroke='#c0bfbc'/>
-                        <YAxis stroke='#c0bfbc' allowDecimals={false}/>
+                        <CartesianGrid stroke={colors.grid}/>
+                        <XAxis dataKey="match" stroke={colors.axis}/>
+                        <YAxis stroke={colors.axis} allowDecimals={false}/>
                         <Tooltip />
                         <Line type="monotone" dataKey="score" name='Score'
-                        stroke='#8B5CF6' strokeWidth={3} dot={{ r: 4 }}
+                        stroke={colors.line} strokeWidth={3} dot={{ r: 4 }}
                         activeDot={{ r: 7 }} />
                     </LineChart>
                 </ResponsiveContainer>

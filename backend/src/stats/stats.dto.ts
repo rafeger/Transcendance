@@ -4,7 +4,7 @@
 // seul (tests), pas seulement via main.ts
 import 'reflect-metadata';
 import { Type } from 'class-transformer';
-import { IsInt, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 
 /** ?page=… (à partir de 1) pour l'historique et le classement. */
 export class StatsPageQueryDto {
@@ -13,6 +13,17 @@ export class StatsPageQueryDto {
   @Min(1)
   @Max(10_000)
   page = 1;
+}
+
+/** Ordre du classement : points (par défaut) ou XP (#45). */
+export const LEADERBOARD_SORTS = ['score', 'xp'] as const;
+export type LeaderboardSort = (typeof LEADERBOARD_SORTS)[number];
+
+/** ?page=…&sort=score|xp pour le classement. */
+export class LeaderboardQueryDto extends StatsPageQueryDto {
+  @IsOptional()
+  @IsIn(LEADERBOARD_SORTS)
+  sort: LeaderboardSort = 'score';
 }
 
 export interface PageMeta {
@@ -84,10 +95,14 @@ export interface LeaderboardLine {
   score: number;
   gamesPlayed: number;
   wins: number;
+  /** XP totale et niveau (#45). */
+  xp: number;
+  level: number;
 }
 
-/** GET /api/leaderboard?page= */
+/** GET /api/leaderboard?page=&sort=score|xp */
 export interface Leaderboard {
+  sort: LeaderboardSort;
   data: LeaderboardLine[];
   meta: PageMeta;
   /** Ma ligne (même si elle n'est pas sur cette page) ; null si je n'ai pas encore joué. */

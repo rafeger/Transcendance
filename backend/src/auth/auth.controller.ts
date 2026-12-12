@@ -9,14 +9,18 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express'; //type veut dire qu'on importe seulement le type, pour TypeScript. Le paquet @types/express est déjà dans tes devDependencies.
-import { RegisterDto, LoginDto } from './auth.dto.js';
+import {
+  RegisterDto,
+  LoginDto,
+  Confirm2faDto,
+  Disable2faDto,
+} from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 import { Public } from './public.decorator.js';
 import type { JwtPayload } from './jwt-auth.guard.js';
 import { randomBytes } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
-
 
 @Controller('auth')
 export class AuthController {
@@ -31,6 +35,7 @@ export class AuthController {
   register(@Body() body: RegisterDto) {
     return this.authService.register(body);
   }
+
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('login')
   @HttpCode(200)
@@ -39,8 +44,58 @@ export class AuthController {
     @Body() body: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const token = await this.authService.login(body);
+    const result = await this.authService.login(body);
+    res.cookie(
+      'access_token',
+      result.twofaRequired ? result.intermediateToken : result.accessToken,
+      {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        maxAge: result.twofaRequired ? 5 * 60 * 1000 : 60 * 60 * 1000, // 5 min si pending, 1 h sinon
+        path: '/',
+      },
+    );
+    return { twofaRequired: result.twofaRequired }; // le front saura s'il faut demander le code
+  }
+
+  @Post('2fa/enable')
+  async enable2FA(@Req() req: Request & { user: JwtPayload }) {
+    return this.authService.enable2FA(req.user.sub); // { otpauthUrl } → le front affiche le QR
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('2fa/disable')
+  async disable2FA(
+    @Body() body: Disable2faDto,
+    @Req() req: Request & { user: JwtPayload },
+  ) {
+    return this.authService.disable2FA(req.user.sub, body.password, body.token);
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 60_000 } }) // anti brute-force du 1ᵉʳ code
+  @Post('2fa/confirm')
+  async confirm2FA(
+    @Body() body: Confirm2faDto,
+    @Req() req: Request & { user: JwtPayload },
+  ) {
+    return this.authService.confirm2FA(req.user.sub, body.token); // { recoveryCodes } montrés 1 fois
+  }
+
+  @Public() // le guard refuse le token pending → l'endpoint se débrouille
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } }) // anti brute-force du code
+  @Post('2fa/login')
+  async twoFactorLogin(
+    @Body() body: Confirm2faDto, // on réutilise le DTO : token = le code à 6 chiffres
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const pending = req.cookies['access_token']; // le token intermédiaire posé au login
+    if (!pending) throw new UnauthorizedException();
+    const token = await this.authService.loginSecondStep(pending, body.token);
     res.cookie('access_token', token, {
+      // on REMPLACE le pending par la vraie session
       httpOnly: true,
       secure: true,
       sameSite: 'lax',
@@ -49,10 +104,12 @@ export class AuthController {
     });
     return { message: 'Logged in' };
   }
+
   @Get('me')
   me(@Req() req: Request & { user: JwtPayload }) {
     return this.authService.me(req.user.sub);
   }
+
   @Post('logout')
   @Public()
   @HttpCode(204)

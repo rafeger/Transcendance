@@ -1,25 +1,50 @@
 import { useState } from "react";
 import { Card, Button } from "../components/ui";
 import { useAuth } from "../contexts/useAuth";
-import { useTheme } from "../contexts/ThemeContext";
 import { useLeaderboard } from "../lib/stats";
+import type { LeaderboardLine, LeaderboardSort } from "../types/stats";
 
-// Classement réel (API #28) : par points, puis victoires ; 10 joueurs par
-// page, et ma ligne à part.
+const SORTS: { value: LeaderboardSort; label: string }[] = [
+    { value: "score", label: "Points" },
+    { value: "xp", label: "XP" },
+];
+
+// la valeur classée en gros, le reste en dessous
+const main = (line: LeaderboardLine, sort: LeaderboardSort) =>
+    sort === "xp" ? `${line.xp} XP` : `${line.score} pts`;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const details = (line: LeaderboardLine, sort: LeaderboardSort) =>
+    `Level ${line.level} · ${sort === "xp" ? `${line.score} pts · ` : ""}${plural(line.gamesPlayed, "game")} · ${line.wins} won`;
+
+// Classement réel (API #28) : par points (puis victoires) ou par XP (#45) ;
+// 10 joueurs par page, et ma ligne à part.
 function Ranking() {
     const { user } = useAuth();
-    const { isDark } = useTheme();
+    const [sort, setSort] = useState<LeaderboardSort>("score");
     const [currentPage, setCurrentPage] = useState(1);
-    const { data, isError } = useLeaderboard(currentPage);
+    const { data, isError } = useLeaderboard(currentPage, sort);
     const me = data?.me ?? null;
     const totalPages = Math.max(1, data?.meta.totalPages ?? 1);
 
     return (
-        <main className={`min-h-screen px-4 py-12 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+        <main className="min-h-screen bg-page px-4 py-12">
             <div className="mx-auto max-w-5xl">
-                <h1 className="mb-8 text-3xl font-bold">LeaderBoard</h1>
+                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                    <h1 className="text-3xl font-bold">LeaderBoard</h1>
+                    <div role="group" aria-label="Rank players by"
+                    className="inline-flex gap-1 rounded-control border border-border bg-surface p-1">
+                        {SORTS.map((option) => (
+                            <button key={option.value} type="button"
+                            aria-pressed={sort === option.value}
+                            onClick={() => { setSort(option.value); setCurrentPage(1); }}
+                            className="rounded-lg px-4 py-1.5 text-sm font-semibold text-fg transition-colors
+                            hover:bg-fg/10 aria-pressed:bg-primary aria-pressed:text-white aria-pressed:hover:bg-primary
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                {option.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
                 <Card padding="md" className="mb-8 bg-surface">
                     <h2 className="mb-3 text-xl font-semibold">Your ranking</h2>
 
@@ -30,7 +55,7 @@ function Ranking() {
                                     {me.userName}
                                 </p>
                                 <p className="text-sm text-muted">
-                                    {me.score} pts · {me.gamesPlayed} games · {me.wins} won
+                                    {main(me, sort)} · {details(me, sort)}
                                 </p>
                             </div>
 
@@ -39,14 +64,16 @@ function Ranking() {
                             </p>
                         </div>
                     ) : (
-                        <p>{data ? "Finish a game to be ranked." : isError ? "Ranking unavailable" : "Loading…"}</p>
+                        <p>{data ? (sort === "xp" ? "Earn XP in a game to be ranked." : "Finish a game to be ranked.") : isError ? "Ranking unavailable" : "Loading…"}</p>
                     )}
                 </Card>
 
                 <Card padding="md" className='bg-surface'>
                     <h2 className="mb-6 text-xl font-semibold">Global ranking</h2>
                     {data && data.data.length === 0 && (
-                        <p className="text-center text-muted">No finished game yet.</p>
+                        <p className="text-center text-muted">
+                            {sort === "xp" ? "Nobody has earned XP yet." : "No finished game yet."}
+                        </p>
                     )}
                     <div className="space-y-3">
                         {data?.data.map((player) => {
@@ -67,9 +94,9 @@ function Ranking() {
                                 </span>
                             </div>
 
-                            <span className="shrink-0 text-right font-semibold">{player.score} pts
+                            <span className="shrink-0 text-right font-semibold">{main(player, sort)}
                                 <span className="block text-xs font-normal text-muted">
-                                    {player.gamesPlayed} games · {player.wins} won
+                                    {details(player, sort)}
                                 </span>
                             </span>
                         </div>

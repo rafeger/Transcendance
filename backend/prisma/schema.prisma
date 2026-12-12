@@ -64,13 +64,47 @@ model User {
   email       String    @unique
   createdAt   DateTime  @default(now())
   passHash    String?
+  twoFactorEnabled  Boolean @default(false)
+  twoFactorSecret   String? //(AES-256-GCM) , format iv:tag:cipher
   avatarUrl   String?
   games       GamePlayer[]
-  sentRequests     Friendship[] @relation("SentRequests")
-  receivedRequests Friendship[] @relation("ReceivedRequests")
-
+  sentRequests      Friendship[] @relation("SentRequests")
+  receivedRequests  Friendship[] @relation("ReceivedRequests")
+  recoveryCodes     RecoveryCode[]
   totalScore   Int    @default(0)
   gamesPlayed  Int    @default(0)
+  hostedTournaments   Tournament[] @relation("TournamentHost")
+  tournaments         Tournament[] @relation("TournamentPlayers")
+  wonTournaments      Tournament[] @relation("TournamentWinner")
+  xp           Int    @default(0) // XP totale ; le niveau s'en déduit (progression.ts, #45)
+  achievements UserAchievement[]
+
+  @@index([xp]) // classement par XP
+}
+
+// Succès débloqués (#45). Le catalogue (nom, description, condition) est dans
+// le code : src/progression/progression.ts ; ici, seulement qui a quoi et quand.
+model UserAchievement {
+  userId     Int
+  code       String // identifiant du succès dans le catalogue (ex. first_win)
+  unlockedAt DateTime @default(now())
+  gameId     Int? // partie qui l'a débloqué ; null si la partie est supprimée
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game       Game?    @relation(fields: [gameId], references: [id], onDelete: SetNull)
+
+  @@id([userId, code]) // un succès une seule fois par joueur
+  @@index([gameId])
+}
+
+model RecoveryCode{
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash    String   
+  usedAt      DateTime?
+  createdAt   DateTime    @default(now())
+
+  @@index([userId])
 }
 
 model Game {
@@ -83,11 +117,17 @@ model Game {
   difficulty  Difficulty? // null = Mix (toutes difficultés)
   questions  GameQuestion[]
   players    GamePlayer[]
+  achievements UserAchievement[]
   startedAt   DateTime?
   endedAt     DateTime?
 
+  tournamentId   Int?
+  tournament     Tournament? @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  round          Int?
+  position       Int?
 
   @@index([categoryId])
+  @@index([tournamentId, round, position])
   @@index([status, endedAt]) // stats : parties terminées, les plus récentes d'abord (#28)
 }
 
@@ -151,4 +191,20 @@ model GamePlayer {
 
   @@unique([gameId, userId]) // player joins once 
   @@index([userId])
+}
+
+model Tournament {
+  id         Int @id @default(autoincrement())
+  name       String
+  roomCode   String
+  status     MatchStatus @default(WAITING)
+  createdAt  DateTime  @default(now())
+  hostId     Int
+  host       User     @relation("TournamentHost", fields: [hostId], references: [id], onDelete: Cascade)
+  players    User[]   @relation("TournamentPlayers")
+  games      Game[]
+  winnerId   Int?
+  winner     User?    @relation("TournamentWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+
+  @@index([roomCode])
 }

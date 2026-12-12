@@ -24,9 +24,11 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   QUESTION_COUNTS,
-  QUESTION_DURATIONS_SEC,
+  ROOM_MODES,
   type Difficulty,
   type QuestionCount,
+  type RoomMode,
+  QUESTION_DURATIONS_SEC,
   type QuestionDurationSec,
   type RoomSettings,
 } from '../game/protocol.js';
@@ -68,6 +70,9 @@ export class CreateRoomDto {
   @IsBoolean()
   isPublic!: boolean;
 
+  @IsOptional()
+  @IsIn(ROOM_MODES)
+  mode?: RoomMode;
   // facultatif : réglages choisis dans le formulaire de création, validés
   // comme room:settings (@Type : l'objet reçu devient un RoomSettingsDto,
   // déclaré plus haut : les décorateurs le lisent dès cette ligne)

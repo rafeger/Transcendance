@@ -6,10 +6,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { levelInfo } from '../progression/progression.js';
 import { withAvatarUrl } from '../users/avatar.utils.js';
 import type {
   Leaderboard,
   LeaderboardLine,
+  LeaderboardSort,
   MatchHistory,
   PageMeta,
   UserStats,
@@ -19,16 +21,15 @@ export const PAGE_SIZE = 10;
 const RECENT_SCORES = 20;
 
 // une victoire : rang 1, pas forfait, et personne d'autre au rang 1
-// (deux joueurs au rang 1 = match nul, voir rankPlayers dans game-session)
-const IS_WIN = Prisma.sql`
+// (deux joueurs au rang 1 = match nul, voir rankPlayers dans game-session) ;
+// aussi utilisé pour les succès (progression/totals.ts)
+export const IS_WIN = Prisma.sql`
   p.rank = 1 AND NOT p.forfeit AND NOT EXISTS (
     SELECT 1 FROM "GamePlayer" o
     WHERE o."gameId" = p."gameId" AND o.rank = 1 AND o."userId" <> p."userId"
   )`;
 
-// classement de tous les joueurs ayant fini au moins une partie : par total
-// des points, puis par victoires (à points égaux, celui qui a gagné passe devant)
-const RANKED = Prisma.sql`
+const TOTALS = Prisma.sql`
   WITH totals AS (
     SELECT p."userId",
            SUM(p.score)::int AS score,
@@ -38,16 +39,38 @@ const RANKED = Prisma.sql`
     JOIN "Game" g ON g.id = p."gameId"
     WHERE g.status = 'FINISHED'
     GROUP BY p."userId"
-  )
+  )`;
+
+// classement de tous les joueurs ayant fini au moins une partie : par total
+// des points, puis par victoires (à points égaux, celui qui a gagné passe devant)
+const RANKED_BY_SCORE = Prisma.sql`
+  ${TOTALS}
   SELECT (RANK() OVER (ORDER BY t.score DESC, t.wins DESC))::int AS rank,
          u.id AS "userId", u."userName", u."avatarUrl",
-         t.score, t."gamesPlayed", t.wins
+         t.score, t."gamesPlayed", t.wins, u.xp
   FROM totals t
   JOIN "User" u ON u.id = t."userId"`;
 
-type RankedRow = Omit<LeaderboardLine, 'avatarUrl'> & {
+// classement par XP (#45) : les joueurs qui en ont gagné ; à XP égale, même rang
+const RANKED_BY_XP = Prisma.sql`
+  ${TOTALS}
+  SELECT (RANK() OVER (ORDER BY u.xp DESC))::int AS rank,
+         u.id AS "userId", u."userName", u."avatarUrl",
+         COALESCE(t.score, 0)::int AS score,
+         COALESCE(t."gamesPlayed", 0)::int AS "gamesPlayed",
+         COALESCE(t.wins, 0)::int AS wins, u.xp
+  FROM "User" u
+  LEFT JOIN totals t ON t."userId" = u.id
+  WHERE u.xp > 0`;
+
+const RANKED = { score: RANKED_BY_SCORE, xp: RANKED_BY_XP };
+
+type RankedRow = Omit<LeaderboardLine, 'avatarUrl' | 'level'> & {
   avatarUrl: string | null;
 };
+
+const toLine = (row: RankedRow): LeaderboardLine =>
+  withAvatarUrl({ ...row, level: levelInfo(row.xp).level });
 
 function meta(total: number, page: number): PageMeta {
   return {
@@ -221,25 +244,31 @@ export class StatsService {
     };
   }
 
-  /** Classement (points, puis victoires) ; `me` = la ligne de l'utilisateur connecté. */
-  async getLeaderboard(page: number, meId: number): Promise<Leaderboard> {
+  /**
+   * Classement par points (puis victoires) ou par XP ; `me` = la ligne de
+   * l'utilisateur connecté, même hors de la page.
+   */
+  async getLeaderboard(
+    page: number,
+    meId: number,
+    sort: LeaderboardSort = 'score',
+  ): Promise<Leaderboard> {
+    const ranked = RANKED[sort];
     const [rows, [count], [me]] = await Promise.all([
       this.prisma.$queryRaw<RankedRow[]>(Prisma.sql`
-        SELECT * FROM (${RANKED}) ranked
+        SELECT * FROM (${ranked}) ranked
         ORDER BY rank ASC, "userName" ASC
         LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`),
       this.prisma.$queryRaw<{ total: number }[]>(Prisma.sql`
-        SELECT COUNT(DISTINCT p."userId")::int AS total
-        FROM "GamePlayer" p
-        JOIN "Game" g ON g.id = p."gameId"
-        WHERE g.status = 'FINISHED'`),
+        SELECT COUNT(*)::int AS total FROM (${ranked}) ranked`),
       this.prisma.$queryRaw<RankedRow[]>(Prisma.sql`
-        SELECT * FROM (${RANKED}) ranked WHERE "userId" = ${meId}`),
+        SELECT * FROM (${ranked}) ranked WHERE "userId" = ${meId}`),
     ]);
     return {
-      data: rows.map((row) => withAvatarUrl(row)),
+      sort,
+      data: rows.map(toLine),
       meta: meta(count?.total ?? 0, page),
-      me: me ? withAvatarUrl(me) : null,
+      me: me ? toLine(me) : null,
     };
   }
 
