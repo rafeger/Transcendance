@@ -339,7 +339,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     index: number,
     result: SessionResult,
   ): void {
-    this.saveResult(result);
+    this.saveResult(code, result);
     this.logger.log(
       `Room ${code}: duel ${index} over (winner: ${result.winnerId ?? 'tie, replayed'})`,
     );
@@ -528,7 +528,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
   // les joueurs y restent (podium, rematch). XP et succès arrivent juste
   // après game:over, une fois la transaction validée (game:rewards).
   private handleFinished(code: string, result: SessionResult): void {
-    this.saveResult(result);
+    this.saveResult(code, result);
     this.logger.log(
       `Room ${code}: game ${result.gameId} over (winner: ${result.winnerId ?? 'draw'})`,
     );
@@ -536,8 +536,8 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     if (room) this.events.emitRoomState(room);
   }
 
-  private saveResult(result: SessionResult): void {
-    this.results
+  private saveResult(code: string, result: SessionResult): void {
+      this.results
       .save(result)
       .then((rewards) => {
         if (!rewards) return; // déjà enregistrée : rien de neuf à annoncer
