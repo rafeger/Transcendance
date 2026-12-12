@@ -14,6 +14,7 @@ describe('AuthService', () => {
         { provide: PrismaService, useValue: {} },
         { provide: JwtService, useValue: {} },
         { provide: ConfigService, useValue: {} },
+        { provide: 'TwoFactorCrypto', useValue: {} }
       ],
     }).compile();
 

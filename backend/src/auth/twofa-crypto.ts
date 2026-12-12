@@ -13,7 +13,7 @@ export class TwoFactorCrypto {
     );
     if (this.key.length !== 32) {
       throw new Error(
-        'TWOFA_ENC_KEY must be 32 bit long (openssl rand -base64 32',
+        'TWOFA_ENC_KEY must be 32 bytes long (openssl rand -base64 32',
       );
     }
   }

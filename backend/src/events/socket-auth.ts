@@ -56,6 +56,11 @@ export function socketAuthMiddleware(
           next(new Error(WS_UNAUTHORIZED));
           return;
         }
+        if (payload.twofa === 'pending') {
+          onRefused(socket.id, '2FA pending token');
+          next(new Error(WS_UNAUTHORIZED));
+          return;
+        }
         socket.data.userId = payload.sub;
         next();
       },
