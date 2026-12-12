@@ -1,12 +1,15 @@
 @import 'tailwindcss';
 
-body {
-  font-family: serif;
-}
-
-/* dark: s'active avec la classe .dark posée par ThemeContext */
+/* Variantes de thème, selon la classe posée sur <html> par ThemeContext :
+   dark:xxx → thème sombre, papyrus:xxx → thème papyrus (sans préfixe : clair).
+   À réserver aux cas ponctuels : d'abord les jetons ci-dessous. */
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant papyrus (&:where(.papyrus, .papyrus *));
 
+/* Jetons de couleur : chaque thème donne ses valeurs, les composants
+   n'utilisent que les noms (bg-surface, text-muted, bg-panel…).
+   Contrastes indiqués : texte sur fond, WCAG AA = 4.5:1 minimum.
+   Guide : docs/THEMES.md */
 :root {
   color-scheme: light; /* contrôles natifs (listes, barres de défilement) en clair */
   --bg: #f8fafc;
@@ -15,16 +18,98 @@ body {
   --muted: #64748b;
   --border: #e2e8f0;
   --error: #dc2626; /* red-600 : 4.62:1 sur bg, 4.83:1 sur surface */
+  /* blanc sur primary : 5.17:1, sur primary-hover : 6.7:1 */
+  --primary: #2563eb; /* blue-600 */
+  --primary-hover: #1d4ed8; /* blue-700 */
+
+  /* écrans de jeu : bloc principal, encart dans un bloc, ligne mise en avant */
+  --panel: #ffffff;
+  --inset: #f8fafc;
+  --raised: #f5f7ff;
+  /* textes d'état : juste / en ligne, faux / parti, attention, gel */
+  --good: #15803d; /* green-700 : 4.79:1 sur inset */
+  --bad: #b91c1c; /* red-700 : 6.18:1 sur inset */
+  --warn: #a16207; /* yellow-700 : 4.71:1 sur inset */
+  --info: #0e7490; /* cyan-700 : 5.12:1 sur inset */
+
+  /* habillage : fond des pages, en-tête et pied de page, logo */
+  --page-bg: linear-gradient(
+    to right in oklab,
+    --theme(--color-blue-200),
+    --theme(--color-cyan-200),
+    --theme(--color-emerald-200)
+  );
+  --chrome-bg: linear-gradient(to right in oklab, --theme(--color-teal-300), --theme(--color-sky-300));
+  --chrome-line: currentColor;
+  --nav: --theme(--color-slate-400);
+  --nav-active: #ffffff;
+  --brand-1: --theme(--color-pink-400);
+  --brand-2: --theme(--color-blue-500);
 }
 
-.dark {
+/* Thème sombre. Le salon, la partie, les pages légales et la 404 (classe
+   .stay-dark) le gardent en thème clair : ils ont été dessinés en sombre.
+   En papyrus, ils prennent le parchemin comme le reste. */
+.dark,
+html:not(.papyrus) .stay-dark {
   color-scheme: dark; /* … et en sombre */
   --bg: #020617; /* slate-950 */
   --surface: #1e1b4b; /* indigo-950 */
   --fg: #f8fafc;
-  --muted: #94a3b8; /* slate-400 */
+  --muted: #94a3b8; /* slate-400 : 4.46:1 sur panel */
   --border: rgb(255 255 255 / 0.2);
   --error: #f87171; /* red-400 : 7.29:1 sur bg, 5.78:1 sur surface */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+
+  --panel: #312e81; /* indigo-900 */
+  --inset: #1e1b4b; /* indigo-950 */
+  --raised: #4338ca; /* indigo-700 */
+  --good: #86efac; /* green-300 : 8.14:1 sur panel */
+  --bad: #fca5a5; /* red-300 : 6.02:1 sur panel */
+  --warn: #fde047; /* yellow-300 : 8.67:1 sur panel */
+  --info: #a5f3fc; /* cyan-200 : 9.15:1 sur panel */
+
+  --page-bg: linear-gradient(
+    to right in oklab,
+    --theme(--color-violet-700),
+    --theme(--color-indigo-700),
+    --theme(--color-cyan-700)
+  );
+  --chrome-bg: linear-gradient(to right in oklab, --theme(--color-purple-700), --theme(--color-pink-600));
+}
+
+/* Thème papyrus : parchemin, encre brune, accents sépia et or (#34). */
+.papyrus {
+  color-scheme: light;
+  --bg: #f3e6cc; /* parchemin */
+  --surface: #fbf6ea; /* feuille claire : cartes, champs */
+  --fg: #3b2716; /* encre : 11.4:1 sur bg, 13.1:1 sur surface, 10:1 sur raised */
+  --muted: #6b4c2c; /* 6.31:1 sur bg, 5.51:1 sur raised */
+  --border: #c4a779;
+  --error: #9f1d17; /* 6.39:1 sur bg, 5.58:1 sur raised */
+  /* blanc sur primary : 5.87:1, sur primary-hover : 8.24:1 */
+  --primary: #8a5a2b; /* sépia */
+  --primary-hover: #6f4520;
+
+  --panel: #fbf6ea;
+  --inset: #f3e6cc;
+  --raised: #e9d7b5;
+  --good: #2c6419; /* 5.77:1 sur inset, 5.04:1 sur raised */
+  --bad: #9f1d17; /* 6.39:1 sur inset, 5.58:1 sur raised */
+  --warn: #7a4d00; /* 5.88:1 sur inset, 5.14:1 sur raised */
+  --info: #1b5866; /* 6.45:1 sur inset, 5.64:1 sur raised */
+
+  --page-bg: radial-gradient(120% 80% at 50% 0%, #fbf4e2 0%, #f3e6cc 55%, #ead7b0 100%);
+  --chrome-bg: linear-gradient(to right, #e9d7b5, #d8bd91);
+  --chrome-line: #c4a779;
+  --nav: #5c4024; /* 5.24:1 sur le bout foncé de l'en-tête */
+  --nav-active: #3b2716;
+  --brand-1: #7a5a14; /* or foncé */
+  --brand-2: #654321; /* brun */
+
+  /* police à empattements, installée partout (aucun fichier à télécharger) */
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, ui-serif, serif;
 }
 
 @theme inline {
@@ -34,10 +119,23 @@ body {
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-error: var(--error); /* texte/bordure d'erreur, s'adapte au mode */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
 
-  /* blanc sur primary : 5.17:1, sur primary-hover : 6.7:1 (WCAG AA >= 4.5) */
-  --color-primary: #2563eb; /* blue-600 */
-  --color-primary-hover: #1d4ed8; /* blue-700 */
+  --color-panel: var(--panel);
+  --color-inset: var(--inset);
+  --color-raised: var(--raised);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+
+  --color-chrome-line: var(--chrome-line);
+  --color-nav: var(--nav);
+  --color-nav-active: var(--nav-active);
+  --color-brand-1: var(--brand-1);
+  --color-brand-2: var(--brand-2);
+
   --color-success: #34d399;
   --color-warning: #f59e0b;
   /* blanc sur danger : 4.83:1, sur danger-hover : 6.47:1 */
@@ -48,4 +146,20 @@ body {
 
   --radius-control: 0.75rem; /* boutons, inputs */
   --radius-card: 1rem;
+}
+
+/* bg-page : fond des pages (dégradé ou parchemin) ; bg-chrome : en-tête et pied de page */
+@utility bg-page {
+  background-image: var(--page-bg);
+}
+@utility bg-chrome {
+  background-image: var(--chrome-bg);
+}
+
+@layer base {
+  /* couleurs de base du thème : texte des pages sans couleur propre */
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+  }
 }

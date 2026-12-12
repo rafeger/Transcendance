@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useTheme } from '../contexts/ThemeContext';
 import { Input, Button, useToast } from "../components/ui";
 import { profileSchema, type ProfileFormData } from "../schemas/profile";
 import { useForm } from 'react-hook-form';
@@ -40,7 +39,6 @@ function Profile() {
     });
 
     const { showToast } = useToast();
-    const { isDark } = useTheme();
 
     
     const [isEdit, setEdit] = useState(false);
@@ -157,9 +155,7 @@ function Profile() {
     }
 
     return (
-        <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+        <main className="min-h-screen bg-page px-4 py-16">
 
             <ProgressBar level={level} currentXP={currentXP} requiredXP={requiredXP}/>
 
@@ -184,8 +180,8 @@ function Profile() {
                         <input type="text" value={friendUsername}
                         onChange={(e) => setFriendUsername(e.target.value)}
                         placeholder="Enter an username..."
-                        className="min-w-0 rounded-lg border border-white/20
-                        bg-slate-800 p-2" />
+                        className="min-w-0 rounded-lg border border-border
+                        bg-surface p-2 text-fg" />
 
                         <Button type="submit" variant="primary" size="md">Send</Button>
                     </form>
@@ -193,7 +189,7 @@ function Profile() {
             </div>
 
             <section className="mt-8">
-                <div className="flex items-center justify-between border-b border-white/20 pb-2">
+                <div className="flex items-center justify-between border-b border-border pb-2">
                     <h2 className="text-2xl font-bold">Informations</h2>
                     {!isEdit && (
                         <Button type="button" onClick={handleEdit}
@@ -225,7 +221,7 @@ function Profile() {
             </section>
 
             <section className="mt-10">
-                <div className="flex items-center justify-between border-b border-white/20 pb-2">
+                <div className="flex items-center justify-between border-b border-border pb-2">
                     <h2 className="text-2xl font-bold">Stats</h2>
                 </div>
 

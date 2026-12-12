@@ -34,8 +34,8 @@ const collectedData = [
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="text-xl font-semibold text-white mb-3">{title}</h2>
-      <div className="space-y-3 text-slate-300 leading-relaxed">{children}</div>
+      <h2 className="text-xl font-semibold text-fg mb-3">{title}</h2>
+      <div className="space-y-3 text-fg/80 leading-relaxed">{children}</div>
     </section>
   );
 }
@@ -44,7 +44,7 @@ function Mail() {
   return (
     <a
       href={`mailto:${CONTACT_EMAIL}`}
-      className="text-sky-400 hover:underline"
+      className="text-sky-400 papyrus:text-primary hover:underline"
     >
       {CONTACT_EMAIL}
     </a>
@@ -53,14 +53,14 @@ function Mail() {
 
 function Privacy() {
   return (
-    <main className="min-h-screen bg-slate-950 text-white px-4 py-16">
+    <main className="stay-dark min-h-screen bg-bg text-fg px-4 py-16">
       <article className="max-w-3xl mx-auto">
         <h1 className="text-3xl font-bold">Politique de confidentialité</h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-muted">
           Dernière mise à jour : {LAST_UPDATED}
         </p>
 
-        <p className="mt-6 text-slate-300 leading-relaxed">
+        <p className="mt-6 text-fg/80 leading-relaxed">
           {SITE_NAME} est un site de quiz développé dans le cadre d’un projet
           pédagogique à l’école 42 Paris. Cette page explique quelles données
           nous collectons, pourquoi, combien de temps nous les gardons et
@@ -76,9 +76,9 @@ function Privacy() {
         </Section>
 
         <Section title="2. Données collectées">
-          <div className="overflow-x-auto rounded-lg border border-slate-800">
+          <div className="overflow-x-auto rounded-lg border border-slate-800 papyrus:border-border">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-900 text-slate-200">
+              <thead className="bg-slate-900 text-slate-200 papyrus:bg-raised papyrus:text-fg">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Donnée</th>
                   <th className="px-4 py-3 font-semibold">Origine</th>
@@ -87,10 +87,10 @@ function Privacy() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800">
+              <tbody className="divide-y divide-slate-800 papyrus:divide-border">
                 {collectedData.map((row) => (
                   <tr key={row.data}>
-                    <td className="px-4 py-3 text-white">{row.data}</td>
+                    <td className="px-4 py-3 text-fg">{row.data}</td>
                     <td className="px-4 py-3">{row.origin}</td>
                     <td className="px-4 py-3">
                       {row.isPublic ? 'Oui' : 'Non'}
@@ -109,18 +109,18 @@ function Privacy() {
         <Section title="3. Finalités et base légale">
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong className="text-white">
+              <strong className="text-fg">
                 Créer et gérer votre compte, vous authentifier
               </strong>{' '}
               : exécution du service que vous demandez (art. 6.1.b RGPD).
             </li>
             <li>
-              <strong className="text-white">Faire fonctionner le jeu</strong>{' '}
+              <strong className="text-fg">Faire fonctionner le jeu</strong>{' '}
               (parties, classements, profils publics) : exécution du service
               (art. 6.1.b RGPD).
             </li>
             <li>
-              <strong className="text-white">
+              <strong className="text-fg">
                 Assurer la sécurité du site
               </strong>{' '}
               (prévention des abus et de la triche) : intérêt légitime (art.
@@ -136,26 +136,26 @@ function Privacy() {
         <Section title="4. Durée de conservation">
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong className="text-white">
+              <strong className="text-fg">
                 Compte et données de profil
               </strong>{' '}
               : tant que le compte est actif. Un compte sans connexion pendant 3
               ans est supprimé.
             </li>
             <li>
-              <strong className="text-white">Parties et statistiques</strong> :
+              <strong className="text-fg">Parties et statistiques</strong> :
               supprimées en même temps que le compte. Les parties jouées contre
               d’autres joueurs sont conservées sous forme anonymisée (« joueur
               supprimé ») pour ne pas fausser leur historique.
             </li>
             <li>
-              <strong className="text-white">
+              <strong className="text-fg">
                 Après une demande de suppression
               </strong>{' '}
               : effacement définitif sous 30 jours au plus.
             </li>
             <li>
-              <strong className="text-white">Cookie d’authentification</strong>{' '}
+              <strong className="text-fg">Cookie d’authentification</strong>{' '}
               : {COOKIE_DURATION}, ou jusqu’à la déconnexion.
             </li>
           </ul>
@@ -168,7 +168,7 @@ function Privacy() {
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              Il est marqué <strong className="text-white">HttpOnly</strong> :
+              Il est marqué <strong className="text-fg">HttpOnly</strong> :
               il n’est pas lisible par le code JavaScript de la page, ce qui
               limite les risques de vol de session.
             </li>
@@ -179,7 +179,7 @@ function Privacy() {
           </ul>
           <p>
             Nous n’utilisons{' '}
-            <strong className="text-white">aucun traceur</strong> : pas de
+            <strong className="text-fg">aucun traceur</strong> : pas de
             cookie publicitaire, pas d’outil de mesure d’audience, pas de réseau
             social intégré. Ce cookie étant strictement nécessaire au service,
             il ne requiert pas votre consentement préalable (article 82 de la
@@ -203,16 +203,16 @@ function Privacy() {
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong className="text-white">Droit d’accès</strong> : obtenir
+              <strong className="text-fg">Droit d’accès</strong> : obtenir
               une copie des données que nous détenons sur vous.
             </li>
             <li>
-              <strong className="text-white">Droit de rectification</strong> :
+              <strong className="text-fg">Droit de rectification</strong> :
               corriger vos données. Le pseudo, l’email et l’avatar sont
               modifiables directement depuis la page de profil.
             </li>
             <li>
-              <strong className="text-white">Droit à l’effacement</strong> :
+              <strong className="text-fg">Droit à l’effacement</strong> :
               supprimer votre compte et les données associées, depuis la page de
               profil ou sur simple demande.
             </li>
@@ -230,7 +230,7 @@ function Privacy() {
               href="https://www.cnil.fr"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sky-400 hover:underline"
+              className="text-sky-400 papyrus:text-primary hover:underline"
             >
               CNIL
             </a>
@@ -242,7 +242,7 @@ function Privacy() {
           <p>
             Pour toute question sur cette politique ou sur vos données :{' '}
             <Mail />. Les règles d’utilisation du site sont décrites dans les{' '}
-            <a href="/terms" className="text-sky-400 hover:underline">
+            <a href="/terms" className="text-sky-400 papyrus:text-primary hover:underline">
               Conditions générales d’utilisation
             </a>
             .

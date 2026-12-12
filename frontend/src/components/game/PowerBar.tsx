@@ -27,32 +27,32 @@ function PowerBar({ line, myPower, questionType, canUse, justEarned, pending, is
     let content;
     if (myPower) {
         content = (
-            <p className="text-cyan-200">
+            <p className="text-info">
                 {myPower.power === "freeze"
                     ? "❄️ Time frozen: your timer stops for 5 seconds."
                     : "½ 50/50 used: two wrong answers are gone."}
             </p>
         );
     } else if (justEarned) {
-        content = <p className="font-semibold text-yellow-200">⚡ Power earned! Use it on one of the next questions.</p>;
+        content = <p className="font-semibold text-warn">⚡ Power earned! Use it on one of the next questions.</p>;
     } else if (line?.available) {
         const isTrueFalse = questionType === "boolean";
         content = (
             <>
-                <span className="font-semibold text-yellow-200">⚡ Power ready:</span>
+                <span className="font-semibold text-warn">⚡ Power ready:</span>
                 <button type="button" onClick={() => onUse("fiftyFifty")}
                 disabled={!canUse || pending || isTrueFalse}
                 title={isTrueFalse ? "Not available on a True / False question" : "Remove two wrong answers"}
-                className={`${BUTTON} border-yellow-300/60 enabled:hover:bg-yellow-500/20`}>
+                className={`${BUTTON} border-yellow-300/60 enabled:hover:bg-yellow-500/20 papyrus:border-warn/60 papyrus:enabled:hover:bg-warn/15`}>
                     50/50
                 </button>
                 <button type="button" onClick={() => onUse("freeze")} disabled={!canUse || pending}
                 title="Stop your timer for 5 seconds"
-                className={`${BUTTON} border-cyan-300/60 enabled:hover:bg-cyan-500/20`}>
+                className={`${BUTTON} border-cyan-300/60 enabled:hover:bg-cyan-500/20 papyrus:border-info/60 papyrus:enabled:hover:bg-info/15`}>
                     ❄️ Freeze +5 s
                 </button>
                 {isTrueFalse && canUse && (
-                    <span className="text-xs text-slate-400">No 50/50 on True / False.</span>
+                    <span className="text-xs text-muted">No 50/50 on True / False.</span>
                 )}
             </>
         );
@@ -63,7 +63,7 @@ function PowerBar({ line, myPower, questionType, canUse, justEarned, pending, is
     }
 
     return (
-        <div className="mb-4 flex min-h-11 flex-wrap items-center gap-2 rounded-xl bg-indigo-950 px-3 py-2 text-sm">
+        <div className="mb-4 flex min-h-11 flex-wrap items-center gap-2 rounded-xl bg-inset px-3 py-2 text-sm">
             {content}
         </div>
     );
@@ -78,10 +78,10 @@ function StreakProgress({ line }: { line: PowerLine | undefined }) {
         ? `Next power: ${POWER_STREAK} correct (or ${POWER_STREAK} missed) answers in a row.`
         : `Next power: ${count}/${POWER_STREAK} ${correct >= missed ? "correct" : "missed"} in a row.`;
     return (
-        <p className="flex items-center gap-2 text-slate-300">
+        <p className="flex items-center gap-2 text-fg/80">
             <span aria-hidden="true" className="flex gap-1">
                 {Array.from({ length: POWER_STREAK }, (_, i) => (
-                    <span key={i} className={`size-2.5 rounded-full ${i < count ? "bg-yellow-300" : "bg-white/15"}`} />
+                    <span key={i} className={`size-2.5 rounded-full ${i < count ? "bg-yellow-300 papyrus:bg-warn" : "bg-fg/15"}`} />
                 ))}
             </span>
             {text}

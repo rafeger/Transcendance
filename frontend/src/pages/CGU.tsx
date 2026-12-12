@@ -10,8 +10,8 @@ const QUESTIONS_MODIFIED = false;
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="text-xl font-semibold text-white mb-3">{title}</h2>
-      <div className="space-y-3 text-slate-300 leading-relaxed">{children}</div>
+      <h2 className="text-xl font-semibold text-fg mb-3">{title}</h2>
+      <div className="space-y-3 text-fg/80 leading-relaxed">{children}</div>
     </section>
   );
 }
@@ -20,7 +20,7 @@ function Mail() {
   return (
     <a
       href={`mailto:${CONTACT_EMAIL}`}
-      className="text-sky-400 hover:underline"
+      className="text-sky-400 papyrus:text-primary hover:underline"
     >
       {CONTACT_EMAIL}
     </a>
@@ -39,7 +39,7 @@ function ExternalLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-sky-400 hover:underline"
+      className="text-sky-400 papyrus:text-primary hover:underline"
     >
       {children}
     </a>
@@ -48,12 +48,12 @@ function ExternalLink({
 
 function CGU() {
   return (
-    <main className="min-h-screen bg-slate-950 text-white px-4 py-16">
+    <main className="stay-dark min-h-screen bg-bg text-fg px-4 py-16">
       <article className="max-w-3xl mx-auto">
         <h1 className="text-3xl font-bold">
           Conditions générales d’utilisation
         </h1>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-muted">
           Dernière mise à jour : {LAST_UPDATED}
         </p>
 
@@ -194,7 +194,7 @@ function CGU() {
             Les présentes conditions sont soumises au droit français. Pour toute
             question : <Mail />. Le traitement de vos données personnelles est
             décrit dans la{' '}
-            <a href="/privacy" className="text-sky-400 hover:underline">
+            <a href="/privacy" className="text-sky-400 papyrus:text-primary hover:underline">
               Politique de confidentialité
             </a>
             .
