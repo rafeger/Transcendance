@@ -9,6 +9,7 @@ import type {
   ChoiceId,
   CountdownPayload,
   GameOverPayload,
+  GameRewardsPayload,
   GamePhase,
   GameSnapshot,
   PlayerDisconnectedPayload,
@@ -50,6 +51,8 @@ export type GameView = {
   /** Pouvoirs utilisés sur la question en cours, par tout le monde. */
   powersUsed: PowerUsedPayload[];
   over: GameOverPayload | null;
+  /** XP et succès de chacun, reçus juste après game:over (#45). */
+  rewards: GameRewardsPayload | null;
   /** Heure serveur − heure locale (ms), recalculée à chaque message. */
   offset: number;
 };
@@ -70,6 +73,7 @@ export const INITIAL_GAME: GameView = {
   myPower: null,
   powersUsed: [],
   over: null,
+  rewards: null,
   offset: 0,
 };
 
@@ -80,6 +84,7 @@ export type GameAction =
   | { type: 'progress'; payload: ProgressPayload; receivedAt: number }
   | { type: 'reveal'; payload: RevealPayload; receivedAt: number }
   | { type: 'over'; payload: GameOverPayload; receivedAt: number }
+  | { type: 'rewards'; payload: GameRewardsPayload }
   | { type: 'disconnected'; payload: PlayerDisconnectedPayload; receivedAt: number }
   | { type: 'reconnected'; payload: PlayerEventPayload; receivedAt: number }
   | { type: 'forfeit'; payload: PlayerEventPayload; receivedAt: number }
@@ -157,6 +162,13 @@ export function gameReducer(state: GameView, action: GameAction): GameView {
         scores: scoresFrom(action.payload.ranking),
         offset: action.payload.ts - action.receivedAt,
       };
+
+    // XP et succès : seulement ceux de la partie affichée
+    case 'rewards':
+      if (state.gameId !== null && action.payload.gameId !== state.gameId) {
+        return state;
+      }
+      return { ...state, rewards: action.payload };
 
     case 'disconnected':
       return {

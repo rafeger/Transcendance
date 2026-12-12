@@ -1,10 +1,13 @@
-import type { GameOverPayload } from "../../types/game";
+import type { GameOverPayload, PlayerRewards } from "../../types/game";
 import type { GamePlayer } from "../../lib/gameReducer";
+import RewardsSummary from "./RewardsSummary";
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
 
 type PodiumProps = {
     over: GameOverPayload;
+    /** Mon XP et mes succès, reçus juste après la fin (#45). */
+    rewards?: PlayerRewards;
     players: Record<number, GamePlayer>;
     myId: number | undefined;
     isHost: boolean;
@@ -18,7 +21,7 @@ const STEP_HEIGHT: Record<number, string> = { 1: "h-32", 2: "h-24", 3: "h-16" };
 
 // Écran de fin : podium des 3 premiers, classement complet, et « Rejouer »
 // (l'hôte relance dans le même salon, avec les mêmes joueurs).
-function Podium({ over, players, myId, isHost, hostName, pending, onRematch, onLeave }: PodiumProps) {
+function Podium({ over, rewards, players, myId, isHost, hostName, pending, onRematch, onLeave }: PodiumProps) {
     const name = (userId: number) => players[userId]?.displayName ?? `Player ${userId}`;
     const top = over.ranking.filter((r) => r.rank <= 3 && !r.forfeit);
     // ordre visuel : 2e, 1er, 3e
@@ -38,6 +41,8 @@ function Podium({ over, players, myId, isHost, hostName, pending, onRematch, onL
                     You finished #{me.rank} with {me.score} points ({me.correctCount} correct).
                 </p>
             )}
+
+            {rewards && <RewardsSummary rewards={rewards} />}
 
             <ol className="mt-8 flex items-end justify-center gap-3" aria-label="Podium">
                 {podium.map((r) => (

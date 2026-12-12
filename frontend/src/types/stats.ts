@@ -67,10 +67,17 @@ export interface LeaderboardLine {
   score: number;
   gamesPlayed: number;
   wins: number;
+  /** XP totale et niveau (#45). */
+  xp: number;
+  level: number;
 }
 
-/** GET /api/leaderboard?page= */
+/** Ordre du classement : points (par défaut) ou XP (#45). */
+export type LeaderboardSort = 'score' | 'xp';
+
+/** GET /api/leaderboard?page=&sort=score|xp */
 export interface Leaderboard {
+  sort: LeaderboardSort;
   data: LeaderboardLine[];
   meta: PageMeta;
   /** Ma ligne, même hors de la page ; null si je n'ai pas encore joué. */

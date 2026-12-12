@@ -4,7 +4,16 @@
 
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  achievementInfo,
+  levelInfo,
+  newAchievements,
+  totalXp,
+  xpForGame,
+} from '../progression/progression.js';
+import { loadTotals } from '../progression/totals.js';
 import type { SessionResult } from './game-session.js';
+import type { PlayerRewards } from './protocol.js';
 
 @Injectable()
 export class GameResultsService {
@@ -16,24 +25,35 @@ export class GameResultsService {
    * Fin de partie, en une transaction (tout ou rien) :
    * Game → FINISHED + endedAt ; GamePlayer (score, bonnes réponses,
    * réponses données et temps moyen, forfait, rang) ; User.totalScore /
-   * gamesPlayed incrémentés.
+   * gamesPlayed / xp incrémentés ; succès débloqués (UserAchievement).
    *
    * Idempotent : la partie ne passe en FINISHED que si elle est encore
    * IN_PROGRESS. Sinon (déjà enregistrée, ou annulée entre-temps) on
-   * s'arrête là, sans recréer de lignes ni recompter les stats. Deux
-   * appels simultanés : Postgres verrouille la ligne du Game, le second
-   * attend la fin du premier puis ne trouve plus IN_PROGRESS.
-   * Renvoie true si les résultats ont été enregistrés par cet appel.
+   * s'arrête là, sans recréer de lignes ni recompter stats, XP et succès.
+   * Deux appels simultanés : Postgres verrouille la ligne du Game, le
+   * second attend la fin du premier puis ne trouve plus IN_PROGRESS.
+   * Renvoie les récompenses de chaque joueur si les résultats ont été
+   * enregistrés par cet appel, sinon null.
    */
-  async save(result: SessionResult): Promise<boolean> {
+  async save(result: SessionResult): Promise<PlayerRewards[] | null> {
     const endedAt = new Date();
     const stats = new Map(result.stats.map((s) => [s.userId, s]));
-    const saved = await this.prisma.$transaction(async (tx) => {
+    const xp = new Map(
+      result.ranking.map((line) => [
+        line.userId,
+        xpForGame({
+          forfeit: line.forfeit,
+          correctCount: line.correctCount,
+          won: result.winnerId === line.userId && !line.forfeit,
+        }),
+      ]),
+    );
+    const rewards = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.game.updateMany({
         where: { id: result.gameId, status: 'IN_PROGRESS' },
         data: { status: 'FINISHED', endedAt },
       });
-      if (count === 0) return false;
+      if (count === 0) return null;
 
       await tx.gamePlayer.createMany({
         data: result.ranking.map((line) => ({
@@ -55,22 +75,83 @@ export class GameResultsService {
           data: {
             totalScore: { increment: line.score },
             gamesPlayed: { increment: 1 },
+            xp: { increment: totalXp(xp.get(line.userId)!) },
           },
         });
       }
-      return true;
+
+      // --- succès : évalués sur les cumuls, cette partie comprise ---
+      const ids = result.ranking.map((line) => line.userId);
+      // (en séquence : une transaction n'a qu'une connexion)
+      const users = await tx.user.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, xp: true },
+      });
+      const totals = await loadTotals(tx, ids);
+      const owned = await tx.userAchievement.findMany({
+        where: { userId: { in: ids } },
+        select: { userId: true, code: true },
+      });
+      const xpAfter = new Map(users.map((u) => [u.id, u.xp]));
+      const rewards: PlayerRewards[] = [];
+      for (const line of result.ranking) {
+        const after = xpAfter.get(line.userId);
+        if (after === undefined) continue; // compte supprimé entre-temps
+        const breakdown = xp.get(line.userId)!;
+        const gained = totalXp(breakdown);
+        const progress = levelInfo(after);
+        const stat = stats.get(line.userId);
+        const unlocked = newAchievements(
+          {
+            forfeit: line.forfeit,
+            won: result.winnerId === line.userId && !line.forfeit,
+            correctCount: line.correctCount,
+            answeredCount: stat?.answeredCount ?? 0,
+            avgResponseMs: stat?.avgResponseMs ?? null,
+            bestStreak: stat?.bestStreak ?? 0,
+            questionCount: result.questionCount,
+            endedEarly: result.endedEarly,
+            playerCount: result.ranking.length,
+          },
+          { ...totals.get(line.userId)!, level: progress.level },
+          new Set(
+            owned.filter((o) => o.userId === line.userId).map((o) => o.code),
+          ),
+        );
+        rewards.push({
+          userId: line.userId,
+          xpGained: gained,
+          breakdown,
+          previousLevel: levelInfo(after - gained).level,
+          progress,
+          achievements: unlocked.map(achievementInfo),
+        });
+      }
+      await tx.userAchievement.createMany({
+        data: rewards.flatMap((r) =>
+          r.achievements.map((a) => ({
+            userId: r.userId,
+            code: a.code,
+            gameId: result.gameId,
+            unlockedAt: endedAt,
+          })),
+        ),
+        skipDuplicates: true, // filet de sécurité : déjà exclus plus haut
+      });
+      return rewards;
     });
 
-    if (saved) {
+    if (rewards) {
+      const unlocked = rewards.reduce((n, r) => n + r.achievements.length, 0);
       this.logger.log(
-        `Game ${result.gameId} saved (${result.ranking.length} players)`,
+        `Game ${result.gameId} saved (${result.ranking.length} players, ${unlocked} achievement(s) unlocked)`,
       );
     } else {
       this.logger.warn(
         `Game ${result.gameId} already closed: results not saved again`,
       );
     }
-    return saved;
+    return rewards;
   }
 
   /** Partie arrêtée sans résultat (salon vidé, arrêt du serveur). */
