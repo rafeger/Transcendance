@@ -1,243 +1,217 @@
-import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useRoom } from '../contexts/useRoom';
-import { useAuth } from '../contexts/useAuth';
-import { useToast } from '../components/ui';
-import { roomErrorMessage } from '../lib/roomErrors';
-import PlayerCard from '../components/room/PlayerCard';
-import SettingsPanel from '../components/room/SettingsPanel';
-import GameScreen from '../components/game/GameScreen';
-import type { RoomSettings } from '../types/game';
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useRoom } from "../contexts/useRoom";
+import { useAuth } from "../contexts/useAuth";
+import { useToast } from "../components/ui";
+import { roomErrorMessage } from "../lib/roomErrors";
+import PlayerCard from "../components/room/PlayerCard";
+import SettingsPanel from "../components/room/SettingsPanel";
+import GameScreen from "../components/game/GameScreen";
+import type { RoomSettings } from "../types/game";
 
 function Room() {
-  const { code = '' } = useParams();
-  const navigate = useNavigate();
-  const { showToast } = useToast();
-  const { user } = useAuth();
-  const {
-    currentRoom,
-    isSynced,
-    joinRoom,
-    leaveRoom,
-    setReady,
-    updateSettings,
-  } = useRoom();
-  // true while waiting for the server: buttons are disabled in between
-  const [pending, setPending] = useState(false);
+    const { code = "" } = useParams();
+    const navigate = useNavigate();
+    const { showToast } = useToast();
+    const { user } = useAuth();
+    const { currentRoom, isSynced, joinRoom, leaveRoom, setReady, updateSettings } = useRoom();
+    // true while waiting for the server: buttons are disabled in between
+    const [pending, setPending] = useState(false);
 
-  // not loaded yet (first load, refresh): wait for the server. During a
-  // reconnection we already know the room: keep showing it (the banner
-  // of the layout says we are reconnecting) instead of a blank page
-  if (!isSynced && !currentRoom) {
-    return (
-      <main className="stay-dark min-h-screen bg-bg p-10 text-fg">
-        <p>Loading…</p>
-      </main>
-    );
-  }
+    // not loaded yet (first load, refresh): wait for the server. During a
+    // reconnection we already know the room: keep showing it (the banner
+    // of the layout says we are reconnecting) instead of a blank page
+    if (!isSynced && !currentRoom) {
+        return (
+            <main className="stay-dark min-h-screen bg-bg p-10 text-fg">
+                <p>Loading…</p>
+            </main>
+        );
+    }
 
-  // im in no room: i opened an invite link, or i just left this room
-  //    (maybe from another tab). choose i for me
-  if (!currentRoom) {
-    async function handleJoin() {
-      setPending(true);
-      const answer = await joinRoom(code);
-      setPending(false);
-      if (!answer.ok) {
-        showToast({
-          variant: 'error',
-          message: roomErrorMessage(answer.code, answer),
-        });
-      }
+    // im in no room: i opened an invite link, or i just left this room
+    //    (maybe from another tab). choose i for me
+    if (!currentRoom) {
+        async function handleJoin() {
+            setPending(true);
+            const answer = await joinRoom(code);
+            setPending(false);
+            if (!answer.ok) {
+                showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
+            }
+        }
+
+        return (
+            <main className="stay-dark min-h-screen bg-bg p-10 text-fg">
+                <p>You are not in the room {code.toUpperCase()}.</p>
+                <div className="mt-4 flex gap-3">
+                    <button onClick={handleJoin} disabled={pending}
+                    className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-500 disabled:opacity-40
+                    papyrus:bg-primary papyrus:hover:bg-primary-hover">
+                        Join this room
+                    </button>
+                    <button onClick={() => navigate("/lobby")}
+                    className="rounded-lg border border-border px-4 py-2">
+                        Back to Lobby
+                    </button>
+                </div>
+            </main>
+        );
+    }
+
+// im in this room show me
+    const room = currentRoom;
+
+    // partie lancée ou terminée : écran de jeu (retour ici au rematch)
+    if (room.state !== "LOBBY") {
+        return <GameScreen room={room} />;
+    }
+
+    const me = room.players.find((player) => player.userId === user?.id);
+    const host = room.players.find((player) => player.userId === room.hostId);
+    const readyCount = room.players.filter((player) => player.ready).length;
+    const isHost = room.hostId === user?.id;
+    // même règle que le serveur (RoomsService.start)
+    //const canStart = room.players.length >= MIN_PLAYERS && readyCount === room.players.length;
+    const notReadyPlayer = room.players.filter((player) => !player.ready).map((player) => player.displayName);
+    // même règle que le serveur (RoomsService.setReady) : la partie part
+    // toute seule quand le salon est plein et que tout le monde est prêt
+    const missingPlayers = room.maxPlayers - room.players.length;
+
+    async function handleLeaveRoom() {
+        setPending(true);
+        const answer = await leaveRoom();
+        setPending(false);
+        if (!answer.ok) {
+            showToast({ variant: "error", message: roomErrorMessage(answer.code) });
+            return;
+        }
+        navigate("/lobby");
+    }
+
+    async function handleSettings(settings: RoomSettings) {
+        setPending(true);
+        const answer = await updateSettings(settings);
+        setPending(false);
+        if (!answer.ok) {
+            showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
+        }
+    }
+
+    // async function handleStart() {
+    //     setPending(true);
+    //     const answer = await startGame();
+    //     setPending(false);
+    //     if (!answer.ok) {
+    //         showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
+    //     }
+    // }
+
+    async function handleToggleReady() {
+        setPending(true);
+        const answer = await setReady(!me?.ready);
+        setPending(false);
+        if (!answer.ok) {
+            showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
+        }
     }
 
     return (
-      <main className="stay-dark min-h-screen bg-bg p-10 text-fg">
-        <p>You are not in the room {code.toUpperCase()}.</p>
-        <div className="mt-4 flex gap-3">
-          <button
-            onClick={handleJoin}
-            disabled={pending}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-500 disabled:opacity-40
-                    papyrus:bg-primary papyrus:hover:bg-primary-hover"
-          >
-            Join this room
-          </button>
-          <button
-            onClick={() => navigate('/lobby')}
-            className="rounded-lg border border-border px-4 py-2"
-          >
-            Back to Lobby
-          </button>
-        </div>
-      </main>
-    );
-  }
+        <main className="stay-dark min-h-screen bg-bg px-4 py-16 text-fg">
+            <div className="mx-auto max-w-3xl">
 
-  // im in this room show me
-  const room = currentRoom;
+                <h1 className="text-center text-4xl font-bold">
+                    Waiting Room
+                </h1>
 
-  // partie lancée ou terminée : écran de jeu (retour ici au rematch)
-  if (room.state !== 'LOBBY') {
-    return <GameScreen room={room} />;
-  }
+                <p className="mt-4 text-center text-muted">
+                    Room code: {room.code}
+                    {!room.isPublic && " (private: share this code to invite friends)"}
+                </p>
 
-  const me = room.players.find((player) => player.userId === user?.id);
-  const host = room.players.find((player) => player.userId === room.hostId);
-  const readyCount = room.players.filter((player) => player.ready).length;
-  const isHost = room.hostId === user?.id;
-  // même règle que le serveur (RoomsService.start)
-  //const canStart = room.players.length >= MIN_PLAYERS && readyCount === room.players.length;
-  const notReadyPlayer = room.players
-    .filter((player) => !player.ready)
-    .map((player) => player.displayName);
-  // même règle que le serveur (RoomsService.setReady) : la partie part
-  // toute seule quand le salon est plein et que tout le monde est prêt
-  const missingPlayers = room.maxPlayers - room.players.length;
+                <section className="mt-10 rounded-2xl bg-panel p-6 shadow-sm">
 
-  async function handleLeaveRoom() {
-    setPending(true);
-    const answer = await leaveRoom();
-    setPending(false);
-    if (!answer.ok) {
-      showToast({ variant: 'error', message: roomErrorMessage(answer.code) });
-      return;
-    }
-    navigate('/lobby');
-  }
+                    {/*room information*/}
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-2xl font-semibold">
+                            {room.name}
+                        </h2>
 
-  async function handleSettings(settings: RoomSettings) {
-    setPending(true);
-    const answer = await updateSettings(settings);
-    setPending(false);
-    if (!answer.ok) {
-      showToast({
-        variant: 'error',
-        message: roomErrorMessage(answer.code, answer),
-      });
-    }
-  }
+                        <span className="text-good">
+                            {readyCount}/{room.players.length} ready
+                        </span>
+                    </div>
 
-  // async function handleStart() {
-  //     setPending(true);
-  //     const answer = await startGame();
-  //     setPending(false);
-  //     if (!answer.ok) {
-  //         showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
-  //     }
-  // }
+                    {/* chqnges by itself when the host leaves (host transfer) */}
+                    <p className="mt-4 text-fg/80">
+                        Host: {host?.displayName}
+                    </p>
 
-  async function handleToggleReady() {
-    setPending(true);
-    const answer = await setReady(!me?.ready);
-    setPending(false);
-    if (!answer.ok) {
-      showToast({
-        variant: 'error',
-        message: roomErrorMessage(answer.code, answer),
-      });
-    }
-  }
+                    {/* plyrs list, in order */}
+                    <h3 className="mt-8 text-xl font-semibold">
+                        Players ({room.players.length}/{room.maxPlayers})
+                    </h3>
 
-  return (
-    <main className="stay-dark min-h-screen bg-bg px-4 py-16 text-fg">
-      <div className="mx-auto max-w-3xl">
-        <h1 className="text-center text-4xl font-bold">Waiting Room</h1>
+                    <div className="mt-5 space-y-3">
+                        {room.players.map((player) => (
+                            <PlayerCard key={player.userId} player={player}
+                            isCurrentPlayer={player.userId === user?.id}
+                            isHost={player.userId === room.hostId} />
+                        ))}
+                    </div>
 
-        <p className="mt-4 text-center text-muted">
-          Room code: {room.code}
-          {!room.isPublic && ' (private: share this code to invite friends)'}
-        </p>
+                    {/* réglages de la partie : l'hôte les change, les autres les voient */}
+                    <h3 className="mt-8 text-xl font-semibold">Game settings</h3>
+                    <div className="mt-4">
+                        <SettingsPanel settings={room.settings} isHost={isHost}
+                        disabled={pending} onChange={handleSettings} />
+                    </div>
 
-        <section className="mt-10 rounded-2xl bg-panel p-6 shadow-sm">
-          {/*room information*/}
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-semibold">{room.name}</h2>
-
-            <span className="text-good">
-              {readyCount}/{room.players.length} ready
-            </span>
-          </div>
-
-          {/* chqnges by itself when the host leaves (host transfer) */}
-          <p className="mt-4 text-fg/80">Host: {host?.displayName}</p>
-
-          {/* plyrs list, in order */}
-          <h3 className="mt-8 text-xl font-semibold">
-            Players ({room.players.length}/{room.maxPlayers})
-          </h3>
-
-          <div className="mt-5 space-y-3">
-            {room.players.map((player) => (
-              <PlayerCard
-                key={player.userId}
-                player={player}
-                isCurrentPlayer={player.userId === user?.id}
-                isHost={player.userId === room.hostId}
-              />
-            ))}
-          </div>
-
-          {/* réglages de la partie : l'hôte les change, les autres les voient */}
-          <h3 className="mt-8 text-xl font-semibold">Game settings</h3>
-          <div className="mt-4">
-            <SettingsPanel
-              settings={room.settings}
-              isHost={isHost}
-              disabled={pending}
-              onChange={handleSettings}
-            />
-          </div>
-
-          {/* lancement : l'hôte, quand tout le monde est prêt 
+                    {/* lancement : l'hôte, quand tout le monde est prêt 
                     {isHost ? (
                         */}
-          <div className="mt-8">
-            {/*
+                        <div className="mt-8">
+                            {/*
                                 <button onClick={handleStart} disabled={pending || !canStart}
                                 className="w-full rounded-lg bg-green-600 py-3 text-lg font-semibold hover:bg-green-500 disabled:opacity-40">
                                 Start the game
                             </button>
                             */}
-            {missingPlayers > 0 ? (
-              <p className="mt-2 text-center text-sm text-muted">
-                Waiting for {missingPlayers} more player
-                {missingPlayers > 1 ? 's' : ''}: the game starts when the room
-                is full ({room.maxPlayers} players) and everyone is ready.
-              </p>
-            ) : notReadyPlayer.length > 0 ? (
-              <p className="text-center text-fg/80">
-                Waiting for {notReadyPlayer.join(', ')} to be ready to start the
-                game…
-              </p>
-            ) : (
-              <p className="mt-8 text-center text-fg/80">
-                Starting the game...
-              </p>
-            )}
-          </div>
+                            {missingPlayers > 0 ? (
+                                <p className="mt-2 text-center text-sm text-muted">
+                                    Waiting for {missingPlayers} more player{missingPlayers > 1 ? "s" : ""}: the
+                                    game starts when the room is full ({room.maxPlayers} players) and everyone
+                                    is ready.
+                                </p>
+                            ) : notReadyPlayer.length > 0 ?(
+                                <p className="text-center text-fg/80">
+                                    Waiting for {notReadyPlayer.join(", ")} to be ready to start the game…
+                                </p>
+                            ) : (
+                                <p className="mt-8 text-center text-fg/80">
+                                    Starting the game...
+                                </p>
+                            )}
+                        </div>
 
-          {/* leqave room */}
-          <button
-            onClick={handleLeaveRoom}
-            disabled={pending}
-            className="mt-8 w-full rounded-lg border border-border py-3 hover:bg-red-600 hover:text-white disabled:opacity-40"
-          >
-            Leave Room
-          </button>
+                    {/* leqave room */}
+                    <button
+                        onClick={handleLeaveRoom}
+                        disabled={pending}
+                        className="mt-8 w-full rounded-lg border border-border py-3 hover:bg-red-600 hover:text-white disabled:opacity-40"
+                    >
+                        Leave Room
+                    </button>
 
-          <button
-            onClick={handleToggleReady}
-            disabled={pending}
-            className="mt-6 rounded-lg bg-blue-600 px-2 py-3 text-white hover:bg-blue-500 disabled:opacity-40
-                    papyrus:bg-primary papyrus:hover:bg-primary-hover"
-          >
-            {me?.ready ? 'Not ready' : 'Ready'}
-          </button>
-        </section>
-      </div>
-    </main>
-  );
+                    <button onClick={handleToggleReady} disabled={pending}
+                    className="mt-6 rounded-lg bg-blue-600 px-2 py-3 text-white hover:bg-blue-500 disabled:opacity-40
+                    papyrus:bg-primary papyrus:hover:bg-primary-hover">
+                        {me?.ready ? "Not ready" : "Ready"}
+                    </button>
+                </section>
+            </div>
+        </main>
+    );
 }
 
 export default Room;

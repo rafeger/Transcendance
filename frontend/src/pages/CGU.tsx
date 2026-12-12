@@ -194,10 +194,7 @@ function CGU() {
             Les présentes conditions sont soumises au droit français. Pour toute
             question : <Mail />. Le traitement de vos données personnelles est
             décrit dans la{' '}
-            <a
-              href="/privacy"
-              className="text-sky-400 papyrus:text-primary hover:underline"
-            >
+            <a href="/privacy" className="text-sky-400 papyrus:text-primary hover:underline">
               Politique de confidentialité
             </a>
             .

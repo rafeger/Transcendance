@@ -1,125 +1,98 @@
-import { useState } from 'react';
-import { Card, Button } from '../components/ui';
-import { useAuth } from '../contexts/useAuth';
-import { useLeaderboard } from '../lib/stats';
+import { useState } from "react";
+import { Card, Button } from "../components/ui";
+import { useAuth } from "../contexts/useAuth";
+import { useLeaderboard } from "../lib/stats";
 
 // Classement réel (API #28) : par points, puis victoires ; 10 joueurs par
 // page, et ma ligne à part.
 function Ranking() {
-  const { user } = useAuth();
-  const [currentPage, setCurrentPage] = useState(1);
-  const { data, isError } = useLeaderboard(currentPage);
-  const me = data?.me ?? null;
-  const totalPages = Math.max(1, data?.meta.totalPages ?? 1);
+    const { user } = useAuth();
+    const [currentPage, setCurrentPage] = useState(1);
+    const { data, isError } = useLeaderboard(currentPage);
+    const me = data?.me ?? null;
+    const totalPages = Math.max(1, data?.meta.totalPages ?? 1);
 
-  return (
-    <main className="min-h-screen bg-page px-4 py-12">
-      <div className="mx-auto max-w-5xl">
-        <h1 className="mb-8 text-3xl font-bold">LeaderBoard</h1>
-        <Card padding="md" className="mb-8 bg-surface">
-          <h2 className="mb-3 text-xl font-semibold">Your ranking</h2>
+    return (
+        <main className="min-h-screen bg-page px-4 py-12">
+            <div className="mx-auto max-w-5xl">
+                <h1 className="mb-8 text-3xl font-bold">LeaderBoard</h1>
+                <Card padding="md" className="mb-8 bg-surface">
+                    <h2 className="mb-3 text-xl font-semibold">Your ranking</h2>
 
-          {me ? (
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-semibold">{me.userName}</p>
-                <p className="text-sm text-muted">
-                  {me.score} pts · {me.gamesPlayed} games · {me.wins} won
-                </p>
-              </div>
+                    {me ? (
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="font-semibold">
+                                    {me.userName}
+                                </p>
+                                <p className="text-sm text-muted">
+                                    {me.score} pts · {me.gamesPlayed} games · {me.wins} won
+                                </p>
+                            </div>
 
-              <p className="text-2xl font-bold">#{me.rank}</p>
-            </div>
-          ) : (
-            <p>
-              {data
-                ? 'Finish a game to be ranked.'
-                : isError
-                  ? 'Ranking unavailable'
-                  : 'Loading…'}
-            </p>
-          )}
-        </Card>
+                            <p className="text-2xl font-bold">
+                                #{me.rank}
+                            </p>
+                        </div>
+                    ) : (
+                        <p>{data ? "Finish a game to be ranked." : isError ? "Ranking unavailable" : "Loading…"}</p>
+                    )}
+                </Card>
 
-        <Card padding="md" className="bg-surface">
-          <h2 className="mb-6 text-xl font-semibold">Global ranking</h2>
-          {data && data.data.length === 0 && (
-            <p className="text-center text-muted">No finished game yet.</p>
-          )}
-          <div className="space-y-3">
-            {data?.data.map((player) => {
-              const isMe = player.userId === user?.id;
-              return (
-                <div
-                  key={player.userId}
-                  className={`flex items-center
+                <Card padding="md" className='bg-surface'>
+                    <h2 className="mb-6 text-xl font-semibold">Global ranking</h2>
+                    {data && data.data.length === 0 && (
+                        <p className="text-center text-muted">No finished game yet.</p>
+                    )}
+                    <div className="space-y-3">
+                        {data?.data.map((player) => {
+                        const isMe = player.userId === user?.id;
+                        return (
+                        <div key={player.userId} className={`flex items-center
                         justify-between gap-3 rounded-lg border p-4
-                        ${
-                          isMe ? 'border-primary bg-primary/20' : 'border-muted'
-                        }`}
-                >
-                  <div className="flex min-w-0 items-center gap-4">
-                    <span className="w-8 font-bold">#{player.rank}</span>
-                    <img
-                      src={player.avatarUrl}
-                      alt=""
-                      className="size-8 rounded-full object-cover"
-                    />
-                    <span className="truncate font-medium">
-                      {player.userName}
-                      {isMe && (
-                        <span className="ml-2 text-sm text-primary">(You)</span>
-                      )}
-                    </span>
-                  </div>
+                        ${isMe ? "border-primary bg-primary/20" :
+                                                 "border-muted"
+                        }`}>
+                            <div className="flex min-w-0 items-center gap-4">
+                                <span className="w-8 font-bold">#{player.rank}</span>
+                                <img src={player.avatarUrl} alt="" className="size-8 rounded-full object-cover" />
+                                <span className="truncate font-medium">{player.userName}
+                                    {isMe && (
+                                        <span className="ml-2 text-sm text-primary">(You)</span>
+                                    )}
+                                </span>
+                            </div>
 
-                  <span className="shrink-0 text-right font-semibold">
-                    {player.score} pts
-                    <span className="block text-xs font-normal text-muted">
-                      {player.gamesPlayed} games · {player.wins} won
-                    </span>
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+                            <span className="shrink-0 text-right font-semibold">{player.score} pts
+                                <span className="block text-xs font-normal text-muted">
+                                    {player.gamesPlayed} games · {player.wins} won
+                                </span>
+                            </span>
+                        </div>
+                        );
+                        })}
+                    </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((page) => page - 1)}
-            >
-              Previous
-            </Button>
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                        <Button type="button" variant="secondary"
+                        disabled={currentPage === 1}
+                        onClick={() => setCurrentPage((page) => page - 1)}>Previous</Button>
 
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-              (page) => (
-                <Button
-                  key={page}
-                  type="button"
-                  variant={currentPage === page ? 'primary' : 'secondary'}
-                  onClick={() => setCurrentPage(page)}
-                >
-                  {page}
-                </Button>
-              ),
-            )}
+                        {Array.from({ length: totalPages }, (_, index) => index + 1)
+                        .map((page) => (
+                            <Button key={page} type="button" variant={currentPage === page ?
+                            "primary" : "secondary"}
+                            onClick={() => setCurrentPage(page)}>{page}</Button>
+                        ))}
 
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage((page) => page + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </Card>
-      </div>
-    </main>
-  );
+                        <Button type="button" variant="secondary"
+                        disabled={currentPage === totalPages}
+                        onClick={() => setCurrentPage((page) => page + 1)}>Next</Button>
+                    </div>
+                </Card>
+            </div>
+        </main>
+    );
 }
 
 export default Ranking;

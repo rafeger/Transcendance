@@ -9,137 +9,110 @@ import { Card, Button, Input, useToast } from '../components/ui';
 import { roomErrorMessage } from '../lib/roomErrors';
 
 function Lobby() {
-  const navigate = useNavigate();
-  const { showToast } = useToast();
-  const [codeQuiz, setCodeQuiz] = useState('');
+    const navigate = useNavigate();
+    const { showToast } = useToast();
+    const [codeQuiz, setCodeQuiz] = useState("");
 
-  const [pending, setPending] = useState(false);
-  const { rooms, currentRoom, createRoom, joinRoom } = useRoom();
+    const [pending, setPending] = useState(false);
+    const { rooms, currentRoom, createRoom, joinRoom } = useRoom();
 
-  async function goToRoom(request: Promise<RoomResult<{ room: RoomState }>>) {
-    setPending(true);
-    const answer = await request;
-    setPending(false);
+    async function goToRoom(request: Promise<RoomResult<{ room: RoomState }>>) {
+        setPending(true);
+        const answer = await request;
+        setPending(false);
 
-    if (!answer.ok) {
-      // QUESTIONS_UNAVAILABLE : le message dit combien il y en a
-      showToast({
-        variant: 'error',
-        message: roomErrorMessage(answer.code, answer),
-      });
-      return;
+        if (!answer.ok) {
+            // QUESTIONS_UNAVAILABLE : le message dit combien il y en a
+            showToast({ variant: 'error', message: roomErrorMessage(answer.code, answer) });
+            return;
+        }
+        navigate(`/room/${answer.room.code}`);
     }
-    navigate(`/room/${answer.room.code}`);
-  }
 
-  function handleJoinLobby(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+    function handleJoinLobby(event: React.SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
 
-    const code = codeQuiz.trim();
-    if (!code) {
-      return;
+        const code = codeQuiz.trim();
+        if (!code) {
+            return ;
+        }
+        goToRoom(joinRoom(code));
     }
-    goToRoom(joinRoom(code));
-  }
 
-  function handleRoom(code: string) {
-    goToRoom(joinRoom(code));
-  }
+    function handleRoom(code: string) {
+        goToRoom(joinRoom(code));
+    }
 
-  function handleCreateRoom(input: CreateRoomInput) {
-    goToRoom(createRoom(input));
-  }
+    function handleCreateRoom(input: CreateRoomInput) {
+        goToRoom(createRoom(input));
+    }
 
-  return (
-    <main className="min-h-screen bg-page px-4 py-16">
-      <div className="mx-auto max-w-3xl">
-        <h1 className="text-center text-4xl font-bold">Lobby Quiz Arena</h1>
-        <p className="text-center mt-4">Join your friends be ready to play!</p>
-      </div>
-
-      {}
-      {currentRoom && (
-        <section className="mt-10 mx-auto max-w-3xl">
-          <Card
-            padding="lg"
-            className="flex items-center justify-between gap-4"
-          >
-            <p>
-              You are in the room <strong>{currentRoom.name}</strong> (
-              {currentRoom.code}).
-            </p>
-            <Button onClick={() => navigate(`/room/${currentRoom.code}`)}>
-              Back to my room
-            </Button>
-          </Card>
-        </section>
-      )}
-
-      <section className="mt-10 mx-auto max-w-3xl">
-        <Card
-          padding="lg"
-          className="bg-pink-200 dark:bg-purple-600 papyrus:bg-surface"
-        >
-          <CreateRoomForm onCreate={handleCreateRoom} />
-        </Card>
-      </section>
-
-      <section className="mx-auto mt-6 max-w-xl">
-        <Card
-          as="article"
-          padding="lg"
-          className="bg-pink-200 text-center dark:bg-purple-600 papyrus:bg-surface"
-        >
-          <h2 className="text-2xl font-bold">Join a Room</h2>
-          <p className="mt-2 text-sm">
-            Enter the quiz code to join your friends
-          </p>
-
-          <form
-            onSubmit={handleJoinLobby}
-            className="mt-6 flex flex-col gap-4 sm:flex-row"
-          >
-            <div className="flex">
-              <Input
-                label=""
-                type="text"
-                placeholder="Enter the quiz code"
-                value={codeQuiz}
-                onChange={(e) => setCodeQuiz(e.target.value)}
-              />
+    return (
+        <main className="min-h-screen bg-page px-4 py-16">
+            <div className="mx-auto max-w-3xl">
+            <h1 className="text-center text-4xl font-bold">Lobby Quiz Arena</h1>
+                <p className="text-center mt-4">Join your friends be ready to play!</p>
             </div>
-            <Button type="submit" loading={pending}>
-              Join a room
-            </Button>
-          </form>
-        </Card>
-      </section>
 
-      <section className="mx-auto mt-12 max-w-5xl">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold">Public Rooms</h2>
-          <span className="text-sm">{rooms.length} rooms available</span>
-        </div>
+            {}
+            {currentRoom && (
+                <section className="mt-10 mx-auto max-w-3xl">
+                    <Card padding="lg" className="flex items-center justify-between gap-4">
+                        <p>You are in the room <strong>{currentRoom.name}</strong> ({currentRoom.code}).</p>
+                        <Button onClick={() => navigate(`/room/${currentRoom.code}`)}>
+                            Back to my room
+                        </Button>
+                    </Card>
+                </section>
+            )}
 
-        {rooms.length === 0 ? (
-          <p className="text-center text-muted">
-            No public room yet. Create one!
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {rooms.map((room) => (
-              <PublicRoomCard
-                key={room.code}
-                room={room}
-                onJoin={handleRoom}
-                disabled={pending}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-    </main>
-  );
+            <section className="mt-10 mx-auto max-w-3xl">
+                <Card padding="lg" className="bg-pink-200 dark:bg-purple-600 papyrus:bg-surface">
+                    <CreateRoomForm onCreate={handleCreateRoom} />
+                </Card>
+            </section>
+
+            <section className="mx-auto mt-6 max-w-xl">
+                <Card as="article" padding="lg" className="bg-pink-200 text-center dark:bg-purple-600 papyrus:bg-surface">
+                    <h2 className="text-2xl font-bold">Join a Room</h2>
+                    <p className="mt-2 text-sm">
+                        Enter the quiz code to join your friends
+                    </p>
+
+                    <form onSubmit={handleJoinLobby}
+                    className="mt-6 flex flex-col gap-4 sm:flex-row">
+                        <div className="flex">
+                            <Input label="" type="text" placeholder="Enter the quiz code"
+                            value={codeQuiz} onChange={(e) => setCodeQuiz(e.target.value)} />
+                        </div>
+                        <Button type="submit" loading={pending}>Join a room</Button>
+                    </form>
+                </Card>
+            </section>
+
+            <section className="mx-auto mt-12 max-w-5xl">
+                <div className="mb-6 flex items-center justify-between">
+                    <h2 className="text-2xl font-bold">Public Rooms</h2>
+                    <span className="text-sm">
+                        {rooms.length} rooms available
+                    </span>
+                </div>
+
+                {rooms.length === 0 ? (
+                    <p className="text-center text-muted">
+                        No public room yet. Create one!
+                    </p>
+                ) : (
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        {rooms.map((room) => (
+                            <PublicRoomCard key={room.code} room={room}
+                            onJoin={handleRoom} disabled={pending} />
+                        ))}
+                    </div>
+                )}
+            </section>
+        </main>
+    );
 }
 
 export default Lobby;

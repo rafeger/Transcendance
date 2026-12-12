@@ -46,7 +46,9 @@ function Friends() {
       <section className="mt-8">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">My friends list</h2>
-          <span className="text-sm text-muted">{friends.length} ami(s)</span>
+          <span className="text-sm text-muted">
+            {friends.length} ami(s)
+          </span>
         </div>
 
         <div className="mt-4 space-y-3">
@@ -56,9 +58,7 @@ function Friends() {
                 <h3 className="truncate font-semibold">{friend.username}</h3>
                 <p
                   className={`mt-1 text-sm ${
-                    friend.online
-                      ? 'text-emerald-400 papyrus:text-good'
-                      : 'text-slate-500 papyrus:text-muted'
+                    friend.online ? 'text-emerald-400 papyrus:text-good' : 'text-slate-500 papyrus:text-muted'
                   }`}
                 >
                   {friend.online ? 'Connected' : 'Disconnected'}
