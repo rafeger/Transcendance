@@ -40,8 +40,13 @@ function SettingsFields({ settings, disabled = false, onChange }: SettingsFields
     }
 
     return (
+<<<<<<< HEAD
         <div className="grid grid-cols-1 gap-4 rounded-xl bg-indigo-950 p-4 sm:grid-cols-2">
             <Select label={t('create_room.set_fields.category')} value={settings.category ?? ""} disabled={disabled}
+=======
+        <div className="grid grid-cols-1 gap-4 rounded-xl bg-inset p-4 sm:grid-cols-2">
+            <Select label="Category" value={settings.category ?? ""} disabled={disabled}
+>>>>>>> origin/main
             onChange={(e) => changeFilter({ ...settings, category: e.target.value === "" ? null : Number(e.target.value) })}>
                 <option value="">Mix ({t('create_room.set_fields.all_cat')})</option>
                 {sorted.map((c) => (
@@ -73,7 +78,7 @@ function SettingsFields({ settings, disabled = false, onChange }: SettingsFields
                 ))}
             </Select>
 
-            <p className="text-sm text-slate-400 sm:col-span-2" aria-live="polite">
+            <p className="text-sm text-muted sm:col-span-2" aria-live="polite">
                 {isError
                     ? t('create_room.set_fields.error_load')
                     : categories.length > 0 && `${available} ${t('create_room.set_fields.available')}`}

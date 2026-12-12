@@ -27,7 +27,7 @@ function History({ matches, userName, page, totalPages, onPageChange }: Props) {
             <h2 className="mb-6 text-2xl font-bold">{t('profile.history.title')}</h2>
 
             {matches.length === 0 ? (
-                <p className="text-center text-slate-400">{t('profile.history.no_match')}</p>
+                <p className="text-center text-muted">No match played yet.</p>
             ) : (
             <>
                 <div className="space-y-4">{matches.map((match) => {

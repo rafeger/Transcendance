@@ -5,10 +5,16 @@ import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { TwoFactorCrypto } from './twofa-crypto.js';
 
 @Module({
-  providers: [AuthService, { provide: APP_GUARD, useClass: JwtAuthGuard }],
+  providers: [
+    AuthService,
+    TwoFactorCrypto,
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
   controllers: [AuthController],
   imports: [
     JwtModule.registerAsync({
@@ -20,7 +26,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
         verifyOptions: { algorithms: ['HS256'] },
       }),
     }),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 5 }]),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
   ],
 })
 export class AuthModule {}

@@ -1,5 +1,5 @@
 import { ResponsiveContainer, PieChart, Pie, Sector, Tooltip } from "recharts";
-import { useTranslation } from "react-i18next";
+import { useTheme } from "../../contexts/ThemeContext";
 
 export type CategoryStat = { category: string; games: number; };
 
@@ -8,9 +8,12 @@ type Props = {
 };
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
+// sépia, vert, or, bleu canard : lisibles sur le parchemin
+const PAPYRUS_COLORS = ['#8a5a2b', '#2c6419', '#b8860b', '#1b5866'];
 
 function CategoryChart({ categories }: Props) {
-    const { t } = useTranslation();
+    const { theme } = useTheme();
+    const colors = theme === 'papyrus' ? PAPYRUS_COLORS : COLORS;
 
     if (categories.length === 0) {
         return <p>No category data available</p>
@@ -31,7 +34,7 @@ function CategoryChart({ categories }: Props) {
                         `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
                             shape={(props) => (
                                 <Sector {...props}
-                                fill={COLORS[props.index % COLORS.length]}
+                                fill={colors[props.index % colors.length]}
                                 />
                             )}
                         />
@@ -44,7 +47,7 @@ function CategoryChart({ categories }: Props) {
                 {categories.map((item, index) => (
                     <div key={item.category} className="flex items-center gap-2">
                         <span className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: COLORS[index % COLORS.length] }} />
+                        style={{ backgroundColor: colors[index % colors.length] }} />
 
                         <span className="text-sm text-fg">
                             {item.category}

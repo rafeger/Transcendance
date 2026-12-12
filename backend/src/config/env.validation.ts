@@ -32,7 +32,13 @@ class EnvVar {
 
   @IsString()
   @MinLength(32)
+  @IsNotEmpty()
   JWT_SECRET!: string;
+
+  @IsString()
+  @MinLength(32)
+  @IsNotEmpty()
+  TWOFA_ENC_KEY!: string
 
   @IsString()
   @MinLength(32)
@@ -40,9 +46,6 @@ class EnvVar {
 
   @IsString()
   OAUTH_CLIENT_ID!: string;
-
-  @IsString()
-  OAUTH_REDIRECT_URI!: string;
 }
 
 function formatErrors(errors: ValidationError[]): string {

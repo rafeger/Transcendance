@@ -1,7 +1,13 @@
 import { useState, type SubmitEvent } from "react";
 import { Button, Input, Select } from "../ui";
 import type { CreateRoomInput } from "../../contexts/RoomContext";
-import { DEFAULT_SETTINGS, type RoomSettings } from "../../types/game";
+import {
+    DEFAULT_SETTINGS,
+    TOURNAMENT_MAX_PLAYERS,
+    TOURNAMENT_MIN_PLAYERS,
+    type RoomMode,
+    type RoomSettings,
+} from "../../types/game";
 import SettingsFields from "../room/SettingsFields";
 import { useTranslation } from "react-i18next";
 
@@ -18,6 +24,11 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
     const [name, setName] = useState("");
     const [maxPlayers, setMaxPlayers] = useState(4);
     const [isPublic, setIsPublic] = useState(true);
+    const [mode, setMode] = useState<RoomMode>("CASUAL");
+    const seatOptions = mode === "TOURNAMENT"
+        ? [TOURNAMENT_MIN_PLAYERS, TOURNAMENT_MAX_PLAYERS].filter((n, i, all) => all.indexOf(n) === i)
+        : [2, 3, 4, 5, 6];
+    const seats = seatOptions.includes(maxPlayers) ? maxPlayers : seatOptions[0];
     const [error, setError] = useState("");
     // réglages de la partie, choisis dès maintenant (idée de Thomas, #34) ;
     // l'hôte pourra encore les changer dans la salle d'attente
@@ -33,7 +44,7 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
             return;
         }
         setError("");
-        onCreate({ name: roomName, maxPlayers, isPublic, settings });
+        onCreate({ name: roomName, maxPlayers: seats, isPublic, mode, settings });
     }
 
     return (
@@ -55,13 +66,20 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 </div>
 
                 <div>
-                    <Select label={t('create_room.label_max_players')}
-                    value={maxPlayers}
+                    <Select label='Mode'
+                    value={mode}
+                    onChange={(event) => setMode(event.target.value as RoomMode)}>
+                        <option value="CASUAL">CLASSIC GAME </option>
+                        <option value="TOURNAMENT">TOURNAMENT (1v1)</option>
+                    </Select>
+                </div>
+
+                <div>
+                    <Select label='Maximum players'
+                    value={seats}
                     onChange={(event) => setMaxPlayers(Number(event.target.value))}>
-                        {[2, 3, 4, 5, 6].map((count) => (
-                            <option key={count} value={count}>
-                                {t('create_room.players', { count })}
-                            </option>
+                        {seatOptions.map((n) => (
+                            <option key={n} value={n}>{n} players</option>
                         ))}
                     </Select>
                     
@@ -70,8 +88,8 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 <fieldset>
                     <legend className="mb-2 font-semibold">{t('create_room.game_settings')}</legend>
                     <SettingsFields settings={settings} disabled={submitting} onChange={setSettings} />
-                    <p className="mt-2 text-xs text-slate-400">
-                        {t('create_room.change')}
+                    <p className="mt-2 text-xs text-muted">
+                        You can still change them in the waiting room.
                     </p>
                 </fieldset>
 

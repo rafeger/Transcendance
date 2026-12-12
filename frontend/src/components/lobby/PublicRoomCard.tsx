@@ -12,23 +12,28 @@ export default function PublicRoomCard({ room, onJoin, disabled = false }: Props
     const isFull = room.playerCount >= room.maxPlayers;
 
     return (
-        <div className="rounded-xl border border-gray-700 bg-gray-900 p-4">
+        <div className="rounded-xl border border-gray-700 bg-gray-900 p-4 papyrus:border-border papyrus:bg-surface">
             <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold text-white">{room.name}</h3>
-                <span className="text-sm text-green-400">{t('join_room.waiting')}</span>
+                <span className="text-sm text-green-400">
+                    {room.mode === "TOURNAMENT" ? "Tournament · Waiting" : "Waiting"}
+                </span>
+                <h3 className="text-lg font-bold text-white papyrus:text-fg">{room.name}</h3>
+                <span className="text-sm text-green-400 papyrus:text-good">Waiting</span>
             </div>
 
-            <div className="mt-3 flex justify-between text-sm text-gray-400">
-                <span>{t('join_room.host')}: {room.hostName}</span>
-                <span>{room.playerCount}/{room.maxPlayers} {t('join_room.players')}</span>
+            <div className="mt-3 flex justify-between text-sm text-gray-400 papyrus:text-muted">
+                <span>Host: {room.hostName}</span>
+                <span>{room.playerCount}/{room.maxPlayers} players</span>
             </div>
-            <p className="mt-2 text-sm text-slate-400">Code: {room.code}</p>
+            <p className="mt-2 text-sm text-slate-400 papyrus:text-muted">Code: {room.code}</p>
 
             <button onClick={() => onJoin(room.code)}
             disabled={isFull || disabled}
             className="mt-4 w-full rounded-lg border border-white/20 bg-blue-600 py-2
-            hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40 text-white">
-                {isFull ? t('join_room.room_full') : t('join_room.join_room')}
+            hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40 text-white
+            papyrus:border-transparent papyrus:bg-primary papyrus:hover:bg-primary-hover">
+                {isFull ? "Room Full" : "Join Room"}
             </button>
         </div>
     );

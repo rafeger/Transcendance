@@ -12,8 +12,8 @@ const QUESTIONS_MODIFIED = false;
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="text-xl font-semibold mb-3">{title}</h2>
-      <div className="space-y-3 leading-relaxed">{children}</div>
+      <h2 className="text-xl font-semibold text-fg mb-3">{title}</h2>
+      <div className="space-y-3 text-fg/80 leading-relaxed">{children}</div>
     </section>
   );
 }
@@ -22,7 +22,7 @@ function Mail() {
   return (
     <a
       href={`mailto:${CONTACT_EMAIL}`}
-      className="text-sky-400 hover:underline"
+      className="text-sky-400 papyrus:text-primary hover:underline"
     >
       {CONTACT_EMAIL}
     </a>
@@ -41,7 +41,7 @@ function ExternalLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-sky-400 hover:underline"
+      className="text-sky-400 papyrus:text-primary hover:underline"
     >
       {children}
     </a>
@@ -49,18 +49,15 @@ function ExternalLink({
 }
 
 function CGU() {
-  const { isDark } = useTheme();
   const { t } = useTranslation();
   return (
-    <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+    <main className="stay-dark min-h-screen bg-bg text-fg px-4 py-16">
       <article className="max-w-3xl mx-auto">
         <h1 className="text-3xl font-bold">
           {t('cgu.title')}
         </h1>
-        <p className="mt-2 text-sm text-slate-400">
-          {t('cgu.last_update')} {LAST_UPDATED}
+        <p className="mt-2 text-sm text-muted">
+          Dernière mise à jour : {LAST_UPDATED}
         </p>
 
         <Section title={t('cgu.title_1')}>
@@ -169,9 +166,11 @@ function CGU() {
 
         <Section title={t('cgu.title_9')}>
           <p>
-            {t('cgu.text_9_1')} <Mail />{t('cgu.text_9_2')}{' '}
-            <a href="/privacy" className="text-sky-400 hover:underline">
-              {t('cgu.text_9_3')}
+            Les présentes conditions sont soumises au droit français. Pour toute
+            question : <Mail />. Le traitement de vos données personnelles est
+            décrit dans la{' '}
+            <a href="/privacy" className="text-sky-400 papyrus:text-primary hover:underline">
+              Politique de confidentialité
             </a>
             .
           </p>
