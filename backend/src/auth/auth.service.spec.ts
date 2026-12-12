@@ -3,6 +3,7 @@ import { AuthService } from './auth.service.js';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ConfigService } from '@nestjs/config';
+import { TwoFactorCrypto } from './twofa-crypto.js';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -14,6 +15,7 @@ describe('AuthService', () => {
         { provide: PrismaService, useValue: {} },
         { provide: JwtService, useValue: {} },
         { provide: ConfigService, useValue: {} },
+        { provide: TwoFactorCrypto, useValue: {} }
       ],
     }).compile();
 

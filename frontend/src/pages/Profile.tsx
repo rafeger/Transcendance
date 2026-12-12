@@ -4,6 +4,7 @@ import { profileSchema, type ProfileFormData } from "../schemas/profile";
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AvatarUploader } from '../components/profile/AvatarUploader';
+import { TwoFactorSettings } from '../components/profile/TwoFactorSettings';
 import { useAuth } from '../contexts/useAuth';
 import MatchHistory from "../components/profile/History";
 import StatCard from "../components/profile/StatCard";
@@ -189,6 +190,8 @@ function Profile() {
                     </form>
                 )}
             </div>
+
+            {user?.hasPassword && <TwoFactorSettings />}
 
             <section className="mt-8">
                 <div className="flex items-center justify-between border-b border-border pb-2">
