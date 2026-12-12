@@ -4,7 +4,6 @@ import { socket } from '../lib/socket';
 import { matchName } from '../lib/tournament';
 import { useToast } from '../components/ui';
 import { gameReducer, INITIAL_GAME } from '../lib/gameReducer';
-import { useToast } from '../components/ui';
 import { GameContext } from './GameContext';
 import type { RoomResult } from './RoomContext';
 import { useAuth } from './useAuth';
@@ -85,7 +84,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-<<<<<<< HEAD
   // tournoi : « à toi de jouer », reçu seulement par les 2 joueurs du duel,
   // affiché où qu'ils soient dans l'app
   useEffect(() => {
@@ -104,13 +102,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
       socket.off('tournament:your-turn', onYourTurn);
     };
   }, [showToast]);
-=======
   // fin de partie : XP et succès (#45), juste après game:over. Ils vont au
   // podium (état), en toasts pour moi, et le profil / classement sont
   // rechargés : un succès débloqué y apparaît aussitôt
   const { user } = useAuth();
   const myId = user?.id;
-  const { showToast } = useToast();
   const queryClient = useQueryClient();
   useEffect(() => {
     const onRewards = (payload: GameRewardsPayload) => {
@@ -142,7 +138,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       socket.off('game:rewards', onRewards);
     };
   }, [myId, showToast, queryClient]);
->>>>>>> main
 
   // après un session:sync (connexion, F5) : on repart de l'état du serveur
   useEffect(() => {

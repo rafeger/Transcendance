@@ -200,13 +200,8 @@ function Room() {
                                 <p className="text-center text-fg/80">
                                     Waiting for {notReadyPlayer.join(", ")} to be ready to start the game…
                                 </p>
-<<<<<<< HEAD
                             ) : isTournament ? null : (
                                 <p className="mt-8 text-center text-slate-300">
-=======
-                            ) : (
-                                <p className="mt-8 text-center text-fg/80">
->>>>>>> main
                                     Starting the game...
                                 </p>
                             )}
