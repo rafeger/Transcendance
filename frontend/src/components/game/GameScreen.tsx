@@ -12,14 +12,10 @@ import GameTimer from "./GameTimer";
 import Podium from "./Podium";
 import PowerBar from "./PowerBar";
 import Scoreboard from "./Scoreboard";
-<<<<<<< HEAD
-import { useTranslation } from "react-i18next";
-import { useTheme } from "../../contexts/ThemeContext";
-=======
 import TournamentBracket from "./TournamentBracket";
 import { matchName } from "../../lib/tournament";
 import { Champion, DuelOver } from "./TournamentResult";
->>>>>>> origin/main
+import { useTranslation } from "react-i18next";
 
 const DIFFICULTY_STYLE = {
     easy: "bg-green-600/30 text-green-200 papyrus:bg-good/15 papyrus:text-good",
@@ -31,7 +27,6 @@ const DIFFICULTY_STYLE = {
 // dans le LOBBY. Tout vient du serveur via useGame() ; cet écran ne fait
 // qu'afficher et envoyer les réponses.
 function GameScreen({ room }: { room: RoomState }) {
-    const { isDark } = useTheme();
     const { t } = useTranslation();
     const { game, submitAnswer, activatePower } = useGame();
     const { user } = useAuth();
@@ -131,24 +126,13 @@ function GameScreen({ room }: { room: RoomState }) {
     }
 
     return (
-<<<<<<< HEAD
-        <main className={`min-h-screen px-4 py-8 text-white sm:py-12 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
-=======
         <main className="stay-dark min-h-screen bg-bg px-4 py-8 text-fg sm:py-12">
->>>>>>> origin/main
             <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_18rem]">
                 <div className="min-w-0">
                     <header className="mb-6 flex flex-wrap items-center justify-between gap-2">
                         <h1 className="text-2xl font-bold">{room.name}</h1>
-<<<<<<< HEAD
-                        {question && game.phase !== "FINISHED" && (
-                            <p className="text-slate-400">
-=======
                         {question && game.phase !== "FINISHED" && room.state !== "FINISHED" && (
                             <p className="text-slate-300">
->>>>>>> origin/main
                                 Question {question.index + 1} / {question.total}
                             </p>
                         )}
@@ -191,13 +175,8 @@ function GameScreen({ room }: { room: RoomState }) {
                     playerIds={tournament ? duelIds : room.players.map((p) => p.userId)} />
                     {game.phase !== "FINISHED" && (
                         <button onClick={handleLeave} disabled={pending}
-<<<<<<< HEAD
-                        className="mt-4 w-full rounded-lg border border-black/80 py-2 text-sm text-black hover:bg-red-600 disabled:opacity-40">
-                            {t('game_screen.leave')}
-=======
                         className="mt-4 w-full rounded-lg border border-border py-2 text-sm text-fg/80 hover:bg-red-600 hover:text-white disabled:opacity-40">
                             Leave the game
->>>>>>> origin/main
                         </button>
                     )}
                 </aside>
@@ -212,11 +191,7 @@ function CountdownView({ countdownAt, offset }: { countdownAt: number | null; of
     return (
         <section className="flex min-h-64 flex-col items-center justify-center rounded-2xl bg-panel p-8 shadow-sm"
         aria-live="polite">
-<<<<<<< HEAD
-            <p className="text-slate-300">{t('game_screen.get_ready')}</p>
-=======
             <p className="text-fg/80">Get ready…</p>
->>>>>>> origin/main
             <p className="mt-4 text-7xl font-bold tabular-nums">
                 {countdownAt === null ? "…" : Math.max(1, Math.ceil(remaining / 1000))}
             </p>
@@ -261,26 +236,16 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower, spe
             </div>
 
             {reveal ? (
-<<<<<<< HEAD
-                <p className="mb-4 text-slate-300">
-                    {isLast ? t('game_screen.final_result') : t('game_screen.next_question')} {Math.ceil(nextIn / 1000)}s
-=======
                 <p className="mb-4 text-fg/80">
                     {isLast ? "Final results" : "Next question"} in {Math.ceil(nextIn / 1000)}s
->>>>>>> origin/main
                 </p>
             ) : (
                 <div className="mb-4">
                     <GameTimer deadline={myDeadline} durationMs={question.durationMs} offset={game.offset}
                     frozenUntil={game.myPower?.frozenUntil ?? null} />
                     {myTimeLeft === 0 && frozenWait > 0 && (
-<<<<<<< HEAD
-                        <p className="mt-2 text-sm text-cyan-200">
-                            ❄️ {frozenNames} {t('game_screen.froze')} {Math.ceil(frozenWait / 1000)}s
-=======
                         <p className="mt-2 text-sm text-info">
                             ❄️ {frozenNames} froze the timer: results in {Math.ceil(frozenWait / 1000)}s
->>>>>>> origin/main
                         </p>
                     )}
                 </div>

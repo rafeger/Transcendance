@@ -8,12 +8,10 @@ import PlayerCard from "../components/room/PlayerCard";
 import SettingsPanel from "../components/room/SettingsPanel";
 import GameScreen from "../components/game/GameScreen";
 import type { RoomSettings } from "../types/game";
-import { useTheme } from "../contexts/ThemeContext";
 import { useTranslation } from "react-i18next";
 
 function Room() {
     const { t } = useTranslation();
-    const { isDark } = useTheme();
     const { code = "" } = useParams();
     const navigate = useNavigate();
     const { showToast } = useToast();

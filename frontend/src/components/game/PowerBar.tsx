@@ -36,31 +36,11 @@ function PowerBar({ line, myPower, questionType, canUse, justEarned, pending, is
             </p>
         );
     } else if (justEarned) {
-<<<<<<< HEAD
-        content = <p className="font-semibold text-yellow-200">{t('power_bar.power_earned')}</p>;
-=======
         content = <p className="font-semibold text-warn">⚡ Power earned! Use it on one of the next questions.</p>;
->>>>>>> origin/main
     } else if (line?.available) {
         const isTrueFalse = questionType === "boolean";
         content = (
             <>
-<<<<<<< HEAD
-                <span className="font-semibold text-yellow-200">{t('power_bar.power_ready')}</span>
-                <button type="button" onClick={() => onUse("fiftyFifty")}
-                disabled={!canUse || pending || isTrueFalse}
-                title={isTrueFalse ? t('power_bar.not_available') : t('power_bar.remove')}
-                className={`${BUTTON} border-yellow-300/60 enabled:hover:bg-yellow-500/20`}>
-                    50/50
-                </button>
-                <button type="button" onClick={() => onUse("freeze")} disabled={!canUse || pending}
-                title={t('power_bar.stop_timer')}
-                className={`${BUTTON} border-cyan-300/60 enabled:hover:bg-cyan-500/20`}>
-                    {t('power_bar.freeze')}
-                </button>
-                {isTrueFalse && canUse && (
-                    <span className="text-xs text-slate-400">{t('power_bar.no_50/50')}</span>
-=======
                 <span className="font-semibold text-warn">⚡ Power ready:</span>
                 <button type="button" onClick={() => onUse("fiftyFifty")}
                 disabled={!canUse || pending || isTrueFalse}
@@ -75,7 +55,6 @@ function PowerBar({ line, myPower, questionType, canUse, justEarned, pending, is
                 </button>
                 {isTrueFalse && canUse && (
                     <span className="text-xs text-muted">No 50/50 on True / False.</span>
->>>>>>> origin/main
                 )}
             </>
         );

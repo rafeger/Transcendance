@@ -3,6 +3,7 @@ import { Card, Button } from "../components/ui";
 import { useAuth } from "../contexts/useAuth";
 import { useLeaderboard } from "../lib/stats";
 import type { LeaderboardLine, LeaderboardSort } from "../types/stats";
+import { useTranslation } from "react-i18next";
 
 const SORTS: { value: LeaderboardSort; label: string }[] = [
     { value: "score", label: "Points" },

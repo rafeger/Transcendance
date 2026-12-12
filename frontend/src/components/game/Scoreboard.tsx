@@ -30,13 +30,8 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
         .sort((a, b) => Number(a.forfeit) - Number(b.forfeit) || b.score - a.score);
 
     return (
-<<<<<<< HEAD
-        <section aria-labelledby="scoreboard-title" className="rounded-2xl bg-indigo-900 p-4">
-            <h2 id="scoreboard-title" className="mb-3 text-lg font-semibold">{t('scoreboard.scores')}</h2>
-=======
         <section aria-labelledby="scoreboard-title" className="rounded-2xl bg-panel p-4 shadow-sm">
             <h2 id="scoreboard-title" className="mb-3 text-lg font-semibold">Scores</h2>
->>>>>>> origin/main
             <ol className="space-y-2">
                 {rows.map((row, i) => {
                     const isPlayerOnline = !row.disconnected && !row.forfeit;
