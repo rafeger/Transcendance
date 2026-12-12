@@ -6,10 +6,15 @@ import { AuthController } from './auth.controller.js';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { TwoFactorCrypto } from './twofa-crypto.js';
 
 @Module({
-  providers: [AuthService, { provide: APP_GUARD, useClass: JwtAuthGuard }, 
-    { provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [
+    AuthService,
+    TwoFactorCrypto,
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
   controllers: [AuthController],
   imports: [
     JwtModule.registerAsync({

@@ -64,11 +64,13 @@ model User {
   email       String    @unique
   createdAt   DateTime  @default(now())
   passHash    String?
+  twoFactorEnabled  Boolean @default(false)
+  twoFactorSecret   String? //(AES-256-GCM) , format iv:tag:cipher
   avatarUrl   String?
   games       GamePlayer[]
-  sentRequests     Friendship[] @relation("SentRequests")
-  receivedRequests Friendship[] @relation("ReceivedRequests")
-
+  sentRequests      Friendship[] @relation("SentRequests")
+  receivedRequests  Friendship[] @relation("ReceivedRequests")
+  recoveryCodes     RecoveryCode[]
   totalScore   Int    @default(0)
   gamesPlayed  Int    @default(0)
   xp           Int    @default(0) // XP totale ; le niveau s'en déduit (progression.ts, #45)
@@ -89,6 +91,17 @@ model UserAchievement {
 
   @@id([userId, code]) // un succès une seule fois par joueur
   @@index([gameId])
+}
+
+model RecoveryCode{
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash    String   
+  usedAt      DateTime?
+  createdAt   DateTime    @default(now())
+
+  @@index([userId])
 }
 
 model Game {
