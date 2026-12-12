@@ -31,7 +31,7 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
 
     return (
         <section aria-labelledby="scoreboard-title" className="rounded-2xl bg-panel p-4 shadow-sm">
-            <h2 id="scoreboard-title" className="mb-3 text-lg font-semibold">Scores</h2>
+            <h2 id="scoreboard-title" className="mb-3 text-lg font-semibold">{t('scoreboard.scores')}</h2>
             <ol className="space-y-2">
                 {rows.map((row, i) => {
                     const isPlayerOnline = !row.disconnected && !row.forfeit;
@@ -55,7 +55,7 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
                                 {row.userId === myId && t('scoreboard.you')}
                             </span>
                             <span
-                                title={isPlayerOnline ? t('scoreboard.online') : t('scoreboard.disconnected')}
+                                title={isPlayerOnline ? t('scoreboard.online') : t('scoreboard.Disconnected')}
                                 className={`h-2.5 w-2.5 shrink-0 rounded-full ${
                                     isPlayerOnline ? "bg-green-500" : "bg-red-500"}`}
                             />
@@ -63,26 +63,26 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
                         {/* icônes groupées et serrées : le nom garde de la place */}
                         <span className="flex shrink-0 items-center gap-1 text-sm">
                             {row.powerUsed && (
-                                <span title={row.powerUsed === "freeze" ? "Froze the timer" : "Used a 50/50"}>
+                                <span title={row.powerUsed === "freeze" ? t('scoreboard.Froze') : t('scoreboard.Used')}>
                                     {row.powerUsed === "freeze" ? "❄️" : "½"}
-                                    <span className="sr-only">{row.powerUsed === "freeze" ? " froze the timer" : " used a 50/50"}</span>
+                                    <span className="sr-only">{row.powerUsed === "freeze" ? t('scoreboard.froze') : t('scoreboard.used')}</span>
                                 </span>
                             )}
                             {row.hasPower && !row.forfeit && (
-                                <span className="text-warn" title="Has a power">
-                                    ⚡<span className="sr-only"> has a power</span>
+                                <span className="text-warn" title={t('scoreboard.Has')}>
+                                    ⚡<span className="sr-only">{t('scoreboard.has')}</span>
                                 </span>
                             )}
                             {row.answered && (
-                                <span className="text-good" title="Answered">
-                                    ✓<span className="sr-only"> answered</span>
+                                <span className="text-good" title={t('scoreboard.Answered')}>
+                                    ✓<span className="sr-only">{t('scoreboard.answered')}</span>
                                 </span>
                             )}
                         </span>
                         {row.disconnected && !row.forfeit && (
-                            <span className="text-xs text-warn">disconnected</span>
+                            <span className="text-xs text-warn">{t('scoreboard.disconnected')}</span>
                         )}
-                        {row.forfeit && <span className="text-xs text-bad">left</span>}
+                        {row.forfeit && <span className="text-xs text-bad">{t('scoreboard.left')}</span>}
                         {game.phase === "REVEAL" && row.gained !== null && row.gained > 0 && (
                             <span className="text-sm text-good">+{row.gained}</span>
                         )}

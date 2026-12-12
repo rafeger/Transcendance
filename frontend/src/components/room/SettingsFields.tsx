@@ -51,7 +51,7 @@ function SettingsFields({ settings, disabled = false, onChange }: SettingsFields
 
             <Select label={t('create_room.set_fields.difficulty')} value={settings.difficulty ?? ""} disabled={disabled}
             onChange={(e) => changeFilter({ ...settings, difficulty: e.target.value === "" ? null : (e.target.value as Difficulty) })}>
-                <option value="">Mix</option>
+                <option value="">{t('create_room.set_fields.mix')}</option>
                 {DIFFICULTIES.map((d) => (
                     <option key={d} value={d}>{DIFFICULTY_LABELS[d]}</option>
                 ))}

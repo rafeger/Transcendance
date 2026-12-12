@@ -19,10 +19,13 @@
     "label_name": "방 이름",
     "placeholder_name": "방 이름을 입력하세요",
     "label_max_players": "최대 플레이어 수",
+    "mode": "모드",
     "players": "{{count}}명",
     "checkbox": "공개 방 (로비에 표시됩니다). 비공개 방은 코드가 있는 사람만 참여할 수 있습니다.",
     "game_settings": "게임 설정",
     "change": "대기실에서도 설정을 변경할 수 있습니다.",
+    "classic_game": "클래식 게임",
+    "tournament": "토너먼트 (1대1)",
     "set_fields": {
       "category": "카테고리",
       "difficulty": "난이도",
@@ -38,17 +41,20 @@
   "waiting_room": {
     "title": "대기실",
     "code": "방 코드",
-    "private": "(비공개: 친구를 초대하려면 이 코드를 공유하세요)",
+    "private": " (비공개: 친구를 초대하려면 이 코드를 공유하세요)",
     "ready": "준비 완료",
     "not_ready": "준비 안 됨",
     "host": "방장",
     "players": "플레이어",
     "waiting": "대기 중:",
+    "Waiting": "대기 중",
+    "Tournament_Waiting": "토너먼트 · 대기 중",
     "more": "명의 플레이어 추가 필요",
     "starts": "방이 가득 차면 게임이 시작됩니다",
     "everyone": "그리고 모든 플레이어가 준비 완료 상태여야 합니다.",
     "to_be_ready": "게임을 시작하려면 준비 완료 상태가 되어야 합니다…",
     "starting": "게임 시작 중...",
+    "start_tournament": "토너먼트를 시작하려면…",
     "leave": "방 나가기"
   },
   "join_room": {
@@ -84,10 +90,14 @@
     "cancel": "취소",
     "no_info": "정보 없음",
     "stats": "통계",
+    "no_achievements": "아직 달성한 업적이 없습니다. 게임을 완료하고 « 첫걸음 » 업적을 잠금 해제하세요.",
+    "see_all": "모든 업적과 달성 방법 보기",
 
     "progress_bar": {
       "level": "레벨",
-      "until": "다음 레벨까지 필요한 XP"
+      "total": "총 XP",
+      "until": "다음 레벨까지 필요한 XP",
+      "how": "XP는 어떻게 얻나요?"
     },
 
     "stats_cards": {
@@ -104,12 +114,13 @@
     },
 
     "score_chart": {
-      "no_data": "경기 데이터가 없습니다",
+      "no_data": "아직 플레이한 게임이 없습니다.",
       "title": "점수 변화"
     },
 
     "category_chart": {
-      "title": "카테고리별 플레이한 게임"
+      "title": "카테고리별 플레이한 게임 수",
+      "no_cat": "카테고리별 데이터가 없습니다."
     },
     
     "history": {
@@ -136,9 +147,19 @@
     "global": "전체 순위",
     "no_finish": "아직 완료된 게임이 없습니다.",
     "previous": "이전",
-    "next": "다음"
+    "next": "다음",
+    "you": "(나)",
+    "earn_XP": "랭킹에 등록되려면 게임에서 XP를 획득하세요.",
+    "finish": "랭킹에 등록되려면 게임을 완료하세요.",
+    "nobody": "아직 XP를 획득한 사람이 없습니다."
   },
   "auth": {
+    "factor": "2단계 인증",
+    "enter_code": "인증 앱에 표시된 6자리 코드를 입력하세요.",
+    "code": "코드",
+    "check": "확인",
+    "cancel": "취소",
+    "loading": "로딩 중...",
     "sign_in_title": "환영합니다!",
     "sign_up_title": "계정 만들기",
     "button_sign_in": "로그인",
@@ -164,7 +185,10 @@
     "lobby": "대기실",
     "profile": "프로필",
     "friends": "친구",
-    "ranking": "순위"
+    "ranking": "순위",
+    "achievements": "업적",
+    "login": "로그인",
+    "logout": "로그아웃"
   },
   "footer": {
     "right": "모든 권리 보유.",
@@ -184,9 +208,12 @@
     "power": " 파워를 획득했습니다!",
     "locked": "답변이 확정되었습니다. 다른 플레이어를 기다리는 중…",
     "click": "1~4 키를 누르거나 답변을 클릭하세요.",
+    "player": "플레이어",
     "a_player": "플레이어 한 명이",
     "message_froze": "타이머를 정지했습니다",
-    "message_used": "파워를 사용했습니다"
+    "message_used": "파워를 사용했습니다",
+    "revealed": "정답이 공개되었습니다.",
+    "watching": "관전 중: 플레이어들이 답변하고 있습니다…"
   },
   "podium": {
     "draw": "무승부입니다!",
@@ -219,12 +246,48 @@
     "missed": "오답",
     "in_a_row": "연속으로."
   },
+  "rewards_summary": {
+    "level_up": "레벨 업!",
+    "level": "레벨",
+    "unlocked": "잠금 해제된 업적"
+  },
   "scoreboard": {
     "scores": "점수",
     "player": "플레이어",
     "you": " (나)",
     "online": "온라인",
-    "disconnected": "오프라인"
+    "Disconnected": "연결 끊김",
+    "disconnected": "연결이 끊겼습니다",
+    "Froze": "타이머를 멈췄습니다",
+    "Used": "50/50 찬스를 사용했습니다",
+    "froze": " 타이머를 멈췄습니다",
+    "used": " 50/50 찬스를 사용했습니다",
+    "Has": "능력을 보유하고 있습니다",
+    "has": " 능력을 보유하고 있습니다",
+    "Answered": "답변했습니다",
+    "answered": " 답변했습니다",
+    "left": "게임에서 나갔습니다"
+  },
+  "bracket": {
+    "title": "토너먼트 대진표",
+    "live": "● 진행 중",
+    "won_by_forfeit": "기권승",
+    "you": " (나)"
+  },
+  "result": {
+    "tie": "완벽한 동점입니다! 대결을 다시 진행합니다!",
+    "wins": "님이 대결에서 승리했습니다!",
+    "pts": "점",
+    "left": " (남음)",
+    "next_duel": "다음 대결까지 ",
+    "over": "토너먼트 종료",
+    "win_tournament": "토너먼트에서 우승했습니다!",
+    "wins_tournament": "님이 토너먼트에서 우승했습니다!",
+    "new": "새 토너먼트",
+    "waiting": "대기 중:",
+    "host": "방장",
+    "start_tournament": "새 토너먼트가 시작되기를 기다리는 중…",
+    "leave": "방 나가기"
   },
   "policy": {
     "title": "개인정보 처리방침",

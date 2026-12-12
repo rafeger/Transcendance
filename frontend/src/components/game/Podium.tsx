@@ -40,7 +40,7 @@ function Podium({ over, rewards, players, myId, isHost, hostName, pending, onRem
             </h2>
             {me && (
                 <p className="mt-2 text-fg/80">
-                    You finished #{me.rank} with {me.score} points ({me.correctCount} correct).
+                    {t('podium.you_finished')} #{me.rank} {t('podium.with')} {me.score} {t('podium.pts')} ({me.correctCount} {t('podium.correct')}).
                 </p>
             )}
 
@@ -52,7 +52,7 @@ function Podium({ over, rewards, players, myId, isHost, hostName, pending, onRem
                         <img src={players[r.userId]?.avatarUrl ?? DEFAULT_AVATAR} alt=""
                         className="size-14 rounded-full object-cover" />
                         <span className="w-full truncate font-semibold">{name(r.userId)}</span>
-                        <span className="text-sm text-fg/80">{r.score} pts</span>
+                        <span className="text-sm text-fg/80">{r.score} {t('podium.pts')}</span>
                         <div className={`flex w-full items-start justify-center rounded-t-xl bg-indigo-600 pt-2 text-2xl font-bold papyrus:bg-raised ${STEP_HEIGHT[r.rank] ?? "h-12"}`}>
                             {r.rank}
                         </div>
@@ -66,8 +66,8 @@ function Podium({ over, rewards, players, myId, isHost, hostName, pending, onRem
                     <li key={r.userId}
                     className={`flex items-center gap-3 rounded-xl p-3 ${r.userId === myId ? "bg-raised" : "bg-inset"}`}>
                         <span className="w-6 font-bold">{r.rank}.</span>
-                        <span className="flex-1 truncate">{name(r.userId)}{r.forfeit && " (left)"}</span>
-                        <span className="text-sm text-muted">{r.correctCount} correct</span>
+                        <span className="flex-1 truncate">{name(r.userId)}{r.forfeit && t('podium.left')}</span>
+                        <span className="text-sm text-muted">{r.correctCount} {t('podium.correct')}</span>
                         <span className="w-16 text-right font-mono tabular-nums">{r.score}</span>
                     </li>
                 ))}
@@ -78,16 +78,16 @@ function Podium({ over, rewards, players, myId, isHost, hostName, pending, onRem
                     <button onClick={onRematch} disabled={pending}
                     className="rounded-lg bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-500 disabled:opacity-40
                     papyrus:bg-good papyrus:hover:bg-good/90">
-                        Play again
+                        {t('podium.play_again')}
                     </button>
                 ) : (
                     <p className="self-center text-fg/80">
-                        Waiting for {hostName ?? "the host"} to start a new game…
+                        {t('podium.waiting')} {hostName ?? "the host"} {t('podium.start_new')}
                     </p>
                 )}
                 <button onClick={onLeave} disabled={pending}
                 className="rounded-lg border border-border px-6 py-3 hover:bg-red-600 hover:text-white disabled:opacity-40">
-                    Leave room
+                    {t('podium.leave')}
                 </button>
             </div>
         </section>

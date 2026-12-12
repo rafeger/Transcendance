@@ -140,8 +140,8 @@ function Room() {
                 </h1>
 
                 <p className="mt-4 text-center text-muted">
-                    Room code: {room.code}
-                    {!room.isPublic && " (private: share this code to invite friends)"}
+                    {t('waiting_room.code')}: {room.code}
+                    {!room.isPublic && t('waiting_room.private')}
                 </p>
 
                 <section className="mt-10 rounded-2xl bg-panel p-6 shadow-sm">
@@ -159,7 +159,7 @@ function Room() {
 
                     {/* chqnges by itself when the host leaves (host transfer) */}
                     <p className="mt-4 text-fg/80">
-                        Host: {host?.displayName}
+                        {t('waiting_room.host')}: {host?.displayName}
                     </p>
 
                     {/* plyrs list, in order */}
@@ -194,13 +194,12 @@ function Room() {
                             */}
                             {missingPlayers > 0 ? (
                                 <p className="mt-2 text-center text-sm text-muted">
-                                    Waiting for {missingPlayers} more player{missingPlayers > 1 ? "s" : ""}: the
-                                    game starts when the room is full ({room.maxPlayers} players) and everyone
-                                    is ready.
+                                    {t('waiting_room.waiting')} {missingPlayers} {t('waiting_room.more')}{missingPlayers > 1 ? "s" : ""}:
+                                    {t('waiting_room.starts')} ({room.maxPlayers} players) {t('waiting_room.everyone')}
                                 </p>
                             ) : notReadyPlayer.length > 0 ?(
                                 <p className="text-center text-fg/80">
-                                    Waiting for {notReadyPlayer.join(", ")} to be ready to start the game…
+                                    {t('waiting_room.waiting')} {notReadyPlayer.join(", ")} {t('waiting_room.to_be_ready')}
                                 </p>
                             ) : isTournament ? null : (
                                 <p className="mt-8 text-center text-slate-300">
@@ -215,7 +214,7 @@ function Room() {
                                 </button>
                             ) : canStartTournament && (
                                 <p className="mt-4 text-center text-slate-300">
-                                    Waiting for {host?.displayName} to start the tournament…
+                                    {t('waiting_room.waiting')} {host?.displayName} {t('waiting_room.start_tournament')}
                                 </p>
                             ))}
                         </div>
@@ -232,7 +231,7 @@ function Room() {
                     <button onClick={handleToggleReady} disabled={pending}
                     className="mt-6 rounded-lg bg-blue-600 px-2 py-3 text-white hover:bg-blue-500 disabled:opacity-40
                     papyrus:bg-primary papyrus:hover:bg-primary-hover">
-                        {me?.ready ? "Not ready" : "Ready"}
+                        {me?.ready ? t('waiting_room.not_ready') : t('waiting_room.ready')}
                     </button>
                 </section>
             </div>

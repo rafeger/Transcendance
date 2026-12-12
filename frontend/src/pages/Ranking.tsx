@@ -32,7 +32,7 @@ function Ranking() {
         <main className="min-h-screen bg-page px-4 py-12">
             <div className="mx-auto max-w-5xl">
                 <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                    <h1 className="text-3xl font-bold">LeaderBoard</h1>
+                    <h1 className="text-3xl font-bold">{t('ranking.leaderboard')}</h1>
                     <div role="group" aria-label="Rank players by"
                     className="inline-flex gap-1 rounded-control border border-border bg-surface p-1">
                         {SORTS.map((option) => (
@@ -66,7 +66,7 @@ function Ranking() {
                             </p>
                         </div>
                     ) : (
-                        <p>{data ? (sort === "xp" ? "Earn XP in a game to be ranked." : "Finish a game to be ranked.") : isError ? "Ranking unavailable" : "Loading…"}</p>
+                        <p>{data ? (sort === "xp" ? t('ranking.earn_XP') : t('ranking.finish')) : isError ? t('ranking.unavailable') : t('ranking.loading')}</p>
                     )}
                 </Card>
 
@@ -74,7 +74,7 @@ function Ranking() {
                     <h2 className="mb-6 text-xl font-semibold">{t('ranking.global')}</h2>
                     {data && data.data.length === 0 && (
                         <p className="text-center text-muted">
-                            {sort === "xp" ? "Nobody has earned XP yet." : "No finished game yet."}
+                            {sort === "xp" ? t('ranking.nobody') : t('ranking.no_finish')}
                         </p>
                     )}
                     <div className="space-y-3">
@@ -91,7 +91,7 @@ function Ranking() {
                                 <img src={player.avatarUrl} alt="" className="size-8 rounded-full object-cover" />
                                 <span className="truncate font-medium">{player.userName}
                                     {isMe && (
-                                        <span className="ml-2 text-sm text-primary">(You)</span>
+                                        <span className="ml-2 text-sm text-primary">{t('ranking.you')}</span>
                                     )}
                                 </span>
                             </div>

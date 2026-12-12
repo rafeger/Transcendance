@@ -19,10 +19,13 @@
         "label_name": "Nom du salon",
         "placeholder_name": "Entrer un nom de salon",
         "label_max_players": "Nombre maximal de joueurs",
+        "mode": "Mode",
         "players": "{{count}} joueurs",
         "checkbox": "Salon public (indiqué dans le lobby). Sinon, seules les personnes disposant du code peuvent rejoindre.",
         "game_settings": "Paramètres de jeu",
         "change": "Vous pouvez encore les modifier dans la salle d'attente.",
+        "classic_game": "PARTIE CLASSIQUE",
+        "tournament": "TOURNOI (1 contre 1)",
         "set_fields": {
             "category": "Catégorie",
             "difficulty": "Difficulté",
@@ -38,17 +41,20 @@
     "waiting_room": {
         "title": "Salon d'attente",
         "code": "Code du salon",
-        "private": "(privé : partagez ce code pour inviter des amis)",
+        "private": " (privé : partagez ce code pour inviter des amis)",
         "ready": "Prêt",
         "not_ready": "Pas prêt",
         "host": "Hôte",
         "players": "Joueurs",
         "waiting": "En attente de",
+        "Waiting": "En attente",
+        "Tournament_Waiting": "Tournoi · En attente",
         "more": "joueur(s) supplémentaire",
         "starts": "la partie commence lorsque le salon est complète",
         "everyone": "et que tout le monde est prêt.",
         "to_be_ready": "pour être prêt à commencer la partie…",
         "starting": "Lancement du jeu...",
+        "start_tournament": "pour lancer le tournoi…",
         "leave": "Quitter le salon"
     },
     "join_room": {
@@ -84,10 +90,14 @@
         "cancel": "Annuler",
         "no_info": "Aucune information",
         "stats": "Statistiques",
+        "no_achievements": "Aucun succès pour le moment : terminez une partie pour débloquer « Premiers pas ».",
+        "see_all": "Voir tous les succès et découvrir comment les débloquer",
 
         "progress_bar": {
             "level": "Niveau",
-            "until": "XP jusqu'au prochain niveau"
+            "total": "XP au total",
+            "until": "XP avant le niveau suivant",
+            "how": "Comment gagner de l'XP ?"
         },
 
         "stats_cards": {
@@ -104,12 +114,13 @@
         },
 
         "score_chart": {
-            "no_data": "Aucune donnée de match disponible",
+            "no_data": "Aucune partie jouée pour le moment.",
             "title": "Evolution du score"
         },
 
         "category_chart": {
-            "title": "Nombre de parties jouées classé par catégorie"
+            "title": "Parties jouées par catégorie",
+            "no_cat": "Aucune donnée disponible par catégorie"
         },
 
         "history": {
@@ -136,9 +147,19 @@
         "global": "Classement global",
         "no_finish": "Pas encore de partie terminée.",
         "previous": "Précédent",
-        "next": "Suivant"
+        "next": "Suivant",
+        "you": "(Vous)",
+        "earn_XP": "Gagnez de l'XP dans une partie pour apparaître dans le classement.",
+        "finish": "Terminez une partie pour apparaître dans le classement.",
+        "nobody": "Personne n'a encore gagné d'XP."
     },
     "auth": {
+        "factor": "Authentification à deux facteurs",
+        "enter_code": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+        "code": "Code",
+        "check": "Vérifier",
+        "cancel": "Annuler",
+        "loading": "Chargement...",
         "sign_in_title": "Bienvenue!",
         "sign_up_title": "Créer un compte",
         "button_sign_in": "Se connecter",
@@ -164,7 +185,10 @@
         "lobby": "Lobby",
         "profile": "Profil",
         "friends": "Amis",
-        "ranking": "Classement"
+        "ranking": "Classement",
+        "achievements": "Succès",
+        "login": "Se connecter",
+        "logout": "Se déconnecter"
     },
     "footer": {
         "right": "Tous droits réservés.",
@@ -184,9 +208,12 @@
         "power": " Vous avez obtenu un pouvoir!",
         "locked": "Réponse verrouillée, en attente des autres…",
         "click": "Appuyez sur une touche de 1 à 4 ou cliquez sur une réponse.",
+        "player": "Joueur",
         "a_player": "Un joueur",
         "message_froze": "a gelé le chronomètre",
-        "message_used": "a utilisé"
+        "message_used": "a utilisé",
+        "revealed": "Réponse révélée.",
+        "watching": "Observation : les joueurs répondent…"
     },
     "podium": {
         "draw": "C'est un match nul!",
@@ -219,12 +246,48 @@
         "missed": "mauvaise(s) réponse(s)",
         "in_a_row": "à la suite."
     },
+    "rewards_summary": {
+        "level_up": "Niveau supérieur !",
+        "level": "Niveau",
+        "unlocked": "Succès débloqués"
+    },
     "scoreboard": {
         "scores": "Scores",
         "player": "Joueur",
         "you": " (Vous)",
         "online": "En ligne",
-        "disconnected": "Déconnecté"
+        "Disconnected": "Déconnecté",
+        "disconnected": "déconnecté",
+        "Froze": "A arrêté le chronomètre",
+        "Used": "A utilisé un 50/50",
+        "froze": " a arrêté le chronomètre",
+        "used": " a utilisé un 50/50",
+        "Has": "Possède un pouvoir",
+        "has": " possède un pouvoir",
+        "Answered": "A répondu",
+        "answered": " a répondu",
+        "left": "a quitté la partie"
+    },
+    "bracket": {
+        "title": "Arbre du tournoi",
+        "live": "● EN DIRECT",
+        "won_by_forfeit": "Victoire par forfait",
+        "you": " (Vous)"
+    },
+    "result": {
+        "tie": "Égalité parfaite : le duel est rejoué !",
+        "wins": "remporte le duel !",
+        "pts": "pts",
+        "left": " (restant)",
+        "next_duel": "Prochain duel dans ",
+        "over": "Tournoi terminé",
+        "win_tournament": "Vous remportez le tournoi !",
+        "wins_tournament": "remporte le tournoi !",
+        "new": "Nouveau tournoi",
+        "waiting": "En attente de",
+        "host": "l'hôte",
+        "start_tournament": "pour lancer un nouveau tournoi…",
+        "leave": "Quitter la salle"
     },
     "policy": {
         "title": "Politique de confidentialité",

@@ -19,10 +19,13 @@
         "label_name": "Room name",
         "placeholder_name": "Enter a room name",
         "label_max_players": "Maximum players",
+        "mode": "Mode",
         "players": "{{count}} players",
         "checkbox": "Public room (listed in the lobby). Otherwise, only people with the code can join.",
         "game_settings": "Game settings",
         "change": "You can still change them in the waiting room.",
+        "classic_game": "CLASSIC GAME ",
+        "tournament": "TOURNAMENT (1v1)",
         "set_fields": {
             "category": "Category",
             "difficulty": "Difficulty",
@@ -38,17 +41,20 @@
     "waiting_room": {
         "title": "Waiting room",
         "code": "Room code",
-        "private": "(private: share this code to invite friends)",
+        "private": " (private: share this code to invite friends)",
         "ready": "Ready",
         "not_ready": "Not ready",
         "host": "Host",
         "players": "Players",
         "waiting": "Waiting for",
+        "Waiting": "Waiting",
+        "Tournament_Waiting": "Tournament · Waiting",
         "more": "more player",
         "starts": "the game starts when the room is full",
         "everyone": "and everyone is ready.",
         "to_be_ready": "to be ready to start the game…",
         "starting": "Starting the game...",
+        "start_tournament": "to start the tournament…",
         "leave": "Leave room"
     },
     "join_room": {
@@ -84,10 +90,14 @@
         "cancel": "Cancel",
         "no_info": "No information",
         "stats": "Stats",
+        "no_achievements": "No achievement yet: finish a game to unlock “First steps”.",
+        "see_all": "See all achievements and how to unlock them",
 
         "progress_bar": {
             "level": "Level",
-            "until": "XP until next level"
+            "total": "XP in total",
+            "until": "XP until level",
+            "how": "How do I earn XP?"
         },
 
         "stats_cards": {
@@ -104,12 +114,13 @@
         },
 
         "score_chart": {
-            "no_data": "No match data available",
+            "no_data": "No game played yet.",
             "title": "Score evolution"
         },
 
         "category_chart": {
-            "title": "Games played by category"
+            "title": "Games played by category",
+            "no_cat": "No category data available"
         },
 
         "history": {
@@ -136,9 +147,19 @@
         "global": "Global ranking",
         "no_finish": "No finished game yet.",
         "previous": "Previous",
-        "next": "Next"
+        "next": "Next",
+        "you":"(You)",
+        "earn_XP": "Earn XP in a game to be ranked.",
+        "finish": "Finish a game to be ranked.",
+        "nobody": "Nobody has earned XP yet."
     },
     "auth": {
+        "factor": "Two-factor authentication",
+        "enter_code": "Enter the 6-digit code from your authenticator app.",
+        "code": "Code",
+        "check": "Check",
+        "cancel": "Cancel",
+        "loading": "Loading...",
         "sign_in_title": "Welcome!",
         "sign_up_title": "Create an account",
         "button_sign_in": "Sign in",
@@ -164,7 +185,10 @@
         "lobby": "Lobby",
         "profile": "Profile",
         "friends": "Friends",
-        "ranking": "Ranking"
+        "ranking": "Ranking",
+        "achievements": "Achievements",
+        "login": "Log in",
+        "logout": "Log out"
     },
     "footer": {
         "right": "All rights reserved.",
@@ -184,9 +208,12 @@
         "power": " You earned a power!",
         "locked": "Answer locked, waiting for the others…",
         "click": "Press 1 to 4 or click an answer.",
+        "player": "Player",
         "a_player": "A player",
         "message_froze": "froze their timer",
-        "message_used": "used a"
+        "message_used": "used a",
+        "revealed": "Answer revealed.",
+        "watching": "Watching: the players are answering…"
     },
     "podium": {
         "draw": "It's a draw!",
@@ -219,12 +246,48 @@
         "missed": "missed",
         "in_a_row": "in a row."
     },
+    "rewards_summary": {
+        "level_up": "Level up!",
+        "level": "Level",
+        "unlocked": "Achievements unlocked"
+    },
     "scoreboard": {
         "scores": "Scores",
         "player": "Player",
         "you": " (You)",
         "online": "Online",
-        "disconnected": "Disconnected"
+        "Disconnected": "Disconnected",
+        "disconnected": "disconnected",
+        "Froze": "Froze the timer",
+        "Used": "Used a 50/50",
+        "froze": " froze the timer",
+        "used": " used a 50/50",
+        "Has": "Has a power",
+        "has": " has a power",
+        "Answered": "Answered",
+        "answered": " answered",
+        "left": "left"
+    },
+    "bracket": {
+        "title": "Bracket",
+        "live": "● LIVE",
+        "won_by_forfeit": "Won by forfeit",
+        "you": " (You)"
+    },
+    "result": {
+        "tie": "Perfect tie: the duel is replayed!",
+        "wins": "wins the duel!",
+        "pts": "pts",
+        "left":" (left)",
+        "next_duel": "Next duel in ",
+        "over": "Tournament over",
+        "win_tournament": "You win the tournament!",
+        "wins_tournament": "wins the tournament!",
+        "new": "New tournament",
+        "waiting": "Waiting for",
+        "host": "the host",
+        "start_tournament": "to start a new tournament…",
+        "leave": "Leave room"
     },
     "policy": {
         "title": "Privacy Policy",

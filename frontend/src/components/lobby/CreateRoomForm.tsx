@@ -66,20 +66,20 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 </div>
 
                 <div>
-                    <Select label='Mode'
+                    <Select label={t('create_room.mode')}
                     value={mode}
                     onChange={(event) => setMode(event.target.value as RoomMode)}>
-                        <option value="CASUAL">CLASSIC GAME </option>
-                        <option value="TOURNAMENT">TOURNAMENT (1v1)</option>
+                        <option value="CASUAL">{t('create_room.classic_game')}</option>
+                        <option value="TOURNAMENT">{t('create_room.tournament')}</option>
                     </Select>
                 </div>
 
                 <div>
-                    <Select label='Maximum players'
+                    <Select label={t('create_room.label_max_players')}
                     value={seats}
                     onChange={(event) => setMaxPlayers(Number(event.target.value))}>
                         {seatOptions.map((n) => (
-                            <option key={n} value={n}>{n} players</option>
+                            <option key={n} value={n}>{n} {t('create_room.players')}</option>
                         ))}
                     </Select>
                     
@@ -89,7 +89,7 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                     <legend className="mb-2 font-semibold">{t('create_room.game_settings')}</legend>
                     <SettingsFields settings={settings} disabled={submitting} onChange={setSettings} />
                     <p className="mt-2 text-xs text-muted">
-                        You can still change them in the waiting room.
+                        {t('create_room.change')}
                     </p>
                 </fieldset>
 

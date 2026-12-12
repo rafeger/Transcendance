@@ -6,6 +6,7 @@ import {
     type GameOverPayload,
     type TournamentState,
 } from "../../types/game";
+import { useTranslation } from "react-i18next";
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
 const MEDALS = ["🥇", "🥈", "🥉", ""];
@@ -22,25 +23,26 @@ type DuelOverProps = {
 
 // Between two duels: who won this one, and when the next one starts.
 export function DuelOver({ over, players, offset }: DuelOverProps) {
+    const { t } = useTranslation();
     const nextIn = useRemainingMs(over.ts + TOURNAMENT_PAUSE_MS, offset);
 
     return (
         <section className="rounded-2xl bg-indigo-900 p-6 text-center" aria-live="polite">
             <h2 className="text-3xl font-bold">
                 {over.winnerId === null
-                    ? "Perfect tie: the duel is replayed!"
-                    : `${nameOf(players, over.winnerId)} wins the duel!`}
+                    ? t('result.tie')
+                    : `${nameOf(players, over.winnerId)} ${t('result.wins')}`}
             </h2>
             <ul className="mt-6 flex justify-center gap-6 text-slate-300">
                 {over.ranking.map((r) => (
                     <li key={r.userId}>
-                        {nameOf(players, r.userId)}: {r.score} pts
-                        {r.forfeit && " (left)"}
+                        {nameOf(players, r.userId)}: {r.score} {t('result.pts')}
+                        {r.forfeit && t('result.left')}
                     </li>
                 ))}
             </ul>
             <p className="mt-6 text-slate-300">
-                Next duel in {Math.max(1, Math.ceil(nextIn / 1000))}s…
+                {t('result.next_duel')} {Math.max(1, Math.ceil(nextIn / 1000))}s…
             </p>
         </section>
     );
@@ -58,6 +60,7 @@ type ChampionProps = {
 };
 
 export function Champion({ tournament, players, myId, isHost, hostName, pending, onNewTournament, onLeave }: ChampionProps) {
+    const { t } = useTranslation();
     const champion = tournament.winnerId;
     const ranking = standings(tournament); // [1st, 2nd, 3rd, 4th]
 
@@ -66,10 +69,10 @@ export function Champion({ tournament, players, myId, isHost, hostName, pending,
             <p className="text-6xl" aria-hidden="true">🏆</p>
             <h2 id="champion-title" className="mt-4 text-3xl font-bold">
                 {champion === null
-                    ? "Tournament over"
+                    ? t('result.over')
                     : champion === myId
-                      ? "You win the tournament!"
-                      : `${nameOf(players, champion)} wins the tournament!`}
+                      ? t('result.win_tournament')
+                      : `${nameOf(players, champion)} ${t('result.wins_tournament')}`}
             </h2>
             {champion !== null && (
                 <img src={players[champion]?.avatarUrl ?? DEFAULT_AVATAR} alt=""
@@ -93,16 +96,16 @@ export function Champion({ tournament, players, myId, isHost, hostName, pending,
                 {isHost ? (
                     <button onClick={onNewTournament} disabled={pending}
                     className="rounded-lg bg-green-600 px-6 py-3 font-semibold hover:bg-green-500 disabled:opacity-40">
-                        New tournament
+                        ${t('result.new')}
                     </button>
                 ) : (
                     <p className="self-center text-slate-300">
-                        Waiting for {hostName ?? "the host"} to start a new tournament…
+                        ${t('result.waiting')} {hostName ?? t('result.host')} {t('result.start_tournament')}
                     </p>
                 )}
                 <button onClick={onLeave} disabled={pending}
                 className="rounded-lg border border-white/20 px-6 py-3 hover:bg-red-600 disabled:opacity-40">
-                    Leave room
+                    {t('result.leave')}
                 </button>
             </div>
         </section>

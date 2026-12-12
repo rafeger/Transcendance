@@ -1,14 +1,16 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown, LogOut, Trophy, UserRound } from 'lucide-react';
 import { useAuth } from '../contexts/useAuth';
 import { Avatar, Button } from './ui';
 import ThemeSwitcher from './ThemeSwitcher';
+import { useTranslation } from 'react-i18next';
 
 // Menu du compte, à droite de l'en-tête quand on est connecté. La photo de
 // profil ouvre un panneau : lien vers le profil, réglages, déconnexion.
 // Il se ferme avec Échap, par un clic ailleurs, ou en suivant le lien.
 function UserMenu() {
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -87,7 +89,7 @@ function UserMenu() {
             focus-visible:outline-2 focus-visible:outline-primary"
           >
             <UserRound aria-hidden="true" className="size-4 text-muted" />
-            Profile
+            {t('header.profile')}
           </Link>
           <Link
             to="/achievements"
@@ -96,17 +98,17 @@ function UserMenu() {
             focus-visible:outline-2 focus-visible:outline-primary"
           >
             <Trophy aria-hidden="true" className="size-4 text-muted" />
-            Achievements
+            {t('header.achivements')}
           </Link>
 
           <hr className="my-2 border-border" />
 
           <section aria-labelledby={settingsId} className="px-3 py-2">
             <h2 id={settingsId} className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">
-              Settings
+              {t('header.settings')}
             </h2>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm">Theme</span>
+              <span className="text-sm">{t('header.theme')}</span>
               <ThemeSwitcher />
             </div>
           </section>
@@ -115,7 +117,7 @@ function UserMenu() {
 
           <Button variant="danger" className="w-full" onClick={handleLogout}>
             <LogOut aria-hidden="true" className="size-4" />
-            Log out
+            {t('header.logout')}
           </Button>
         </div>
       )}

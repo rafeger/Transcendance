@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { LevelProgress } from '../../types/progression';
+import { useTranslation } from 'react-i18next';
 
 type ProgressBarProps = {
     progress: LevelProgress;
@@ -10,6 +11,7 @@ type ProgressBarProps = {
 // Barre d'XP du joueur (#45) : niveau, XP gagnée dans le niveau en cours sur
 // ce qu'il coûte, et ce qu'il reste à gagner.
 function ProgressBar({ progress, showRulesLink = true }: ProgressBarProps) {
+    const { t } = useTranslation();
     const currentXP = progress.xp - progress.levelXp;
     const requiredXP = progress.nextLevelXp - progress.levelXp;
     const percent = requiredXP > 0 ? Math.min(100, (currentXP / requiredXP) * 100) : 0;
@@ -18,7 +20,7 @@ function ProgressBar({ progress, showRulesLink = true }: ProgressBarProps) {
         <div className="w-full rounded-xl border border-muted bg-surface p-5 mb-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 className="text-2xl font-bold">Level {progress.level}</h2>
+                    <h2 className="text-2xl font-bold">{t('profile.progress_bar.level')} {progress.level}</h2>
                 </div>
 
                 <span className="rounded-lg bg-purple-500/20 px-3 py-2 font-bold
@@ -37,13 +39,13 @@ function ProgressBar({ progress, showRulesLink = true }: ProgressBarProps) {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-                <span>{progress.xp} XP in total</span>
-                <span>{requiredXP - currentXP} XP until level {progress.level + 1}</span>
+                <span>{progress.xp} {t('profile.progress_bar.total')}</span>
+                <span>{requiredXP - currentXP} {t('profile.progress_bar.until')} {progress.level + 1}</span>
             </div>
             {showRulesLink && (
                 <Link to="/achievements#rules"
                 className="mt-2 inline-block text-sm font-medium text-fg underline decoration-primary underline-offset-4 hover:decoration-2">
-                    How do I earn XP?
+                    {t('profile.progress_bar.how')}
                 </Link>
             )}
         </div>

@@ -15,6 +15,7 @@ import AchievementCard from "../components/progression/AchievementCard";
 import { useMatchHistory, useUserStats } from "../lib/stats";
 import { useProgress } from "../lib/progression";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 type Profile = {
     username:   string; 
@@ -22,6 +23,7 @@ type Profile = {
 };
 
 function Profile() {
+    const { t } = useTranslation();
     const { user, updateUser } = useAuth();
     const [profile, setProfile] = useState<Profile>({
         username: "",
@@ -234,7 +236,7 @@ function Profile() {
                 </div>
 
                 {progression && (unlocked.length === 0 ? (
-                    <p className="mt-4">No achievement yet: finish a game to unlock “First steps”.</p>
+                    <p className="mt-4">{t('profile.no_achievements')}</p>
                 ) : (
                     <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         {unlocked.map((achievement) => (
@@ -244,13 +246,13 @@ function Profile() {
                 ))}
                 <Link to="/achievements"
                 className="mt-4 inline-block font-medium underline decoration-primary underline-offset-4 hover:decoration-2">
-                    See all achievements and how to unlock them
+                    {t('profile.see_all')}
                 </Link>
             </section>
 
             <section className="mt-10">
                 <div className="flex items-center justify-between border-b border-border pb-2">
-                    <h2 className="text-2xl font-bold">Stats</h2>
+                    <h2 className="text-2xl font-bold">{t('profile.stats')}</h2>
                 </div>
 
                 {statsError ? (

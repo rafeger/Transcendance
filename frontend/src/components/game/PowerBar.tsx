@@ -36,25 +36,25 @@ function PowerBar({ line, myPower, questionType, canUse, justEarned, pending, is
             </p>
         );
     } else if (justEarned) {
-        content = <p className="font-semibold text-warn">⚡ Power earned! Use it on one of the next questions.</p>;
+        content = <p className="font-semibold text-warn">{t('power_bar.power_earned')}</p>;
     } else if (line?.available) {
         const isTrueFalse = questionType === "boolean";
         content = (
             <>
-                <span className="font-semibold text-warn">⚡ Power ready:</span>
+                <span className="font-semibold text-warn">{t('power_bar.power_ready')}</span>
                 <button type="button" onClick={() => onUse("fiftyFifty")}
                 disabled={!canUse || pending || isTrueFalse}
-                title={isTrueFalse ? "Not available on a True / False question" : "Remove two wrong answers"}
+                title={isTrueFalse ? t('power_bar.not_available') : t('power_bar.remove')}
                 className={`${BUTTON} border-yellow-300/60 enabled:hover:bg-yellow-500/20 papyrus:border-warn/60 papyrus:enabled:hover:bg-warn/15`}>
                     50/50
                 </button>
                 <button type="button" onClick={() => onUse("freeze")} disabled={!canUse || pending}
-                title="Stop your timer for 5 seconds"
+                title={t('power_bar.stop_timer')}
                 className={`${BUTTON} border-cyan-300/60 enabled:hover:bg-cyan-500/20 papyrus:border-info/60 papyrus:enabled:hover:bg-info/15`}>
-                    ❄️ Freeze +5 s
+                    {t('power_bar.freeze')}
                 </button>
                 {isTrueFalse && canUse && (
-                    <span className="text-xs text-muted">No 50/50 on True / False.</span>
+                    <span className="text-xs text-muted">{t('power_bar.no_50/50')}</span>
                 )}
             </>
         );

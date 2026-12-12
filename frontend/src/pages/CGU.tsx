@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '../contexts/ThemeContext';
 
 // À compléter avant la mise en ligne
 const SITE_NAME = 'QuizArena';
@@ -57,7 +56,7 @@ function CGU() {
           {t('cgu.title')}
         </h1>
         <p className="mt-2 text-sm text-muted">
-          Dernière mise à jour : {LAST_UPDATED}
+          {t('cgu.last_update')} {LAST_UPDATED}
         </p>
 
         <Section title={t('cgu.title_1')}>
@@ -166,11 +165,9 @@ function CGU() {
 
         <Section title={t('cgu.title_9')}>
           <p>
-            Les présentes conditions sont soumises au droit français. Pour toute
-            question : <Mail />. Le traitement de vos données personnelles est
-            décrit dans la{' '}
+            {t('cgu.text_9_1')} <Mail />{t('cgu.text_9_2')}{' '}
             <a href="/privacy" className="text-sky-400 papyrus:text-primary hover:underline">
-              Politique de confidentialité
+              {t('cgu.text_9_3')}
             </a>
             .
           </p>

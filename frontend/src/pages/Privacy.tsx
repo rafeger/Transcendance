@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '../contexts/ThemeContext';
 
 // À compléter avant la mise en ligne
 const SITE_NAME = 'QuizArena';
@@ -58,17 +57,13 @@ function Privacy() {
   return (
     <main className="stay-dark min-h-screen bg-bg text-fg px-4 py-16">
       <article className="max-w-3xl mx-auto">
-        <h1 className="text-3xl font-bold">Politique de confidentialité</h1>
+        <h1 className="text-3xl font-bold">{t('policy.title')}</h1>
         <p className="mt-2 text-sm text-muted">
-          Dernière mise à jour : {LAST_UPDATED}
+          {t('policy.last_update')} {LAST_UPDATED}
         </p>
 
         <p className="mt-6 text-fg/80 leading-relaxed">
-          {SITE_NAME} est un site de quiz développé dans le cadre d’un projet
-          pédagogique à l’école 42 Paris. Cette page explique quelles données
-          nous collectons, pourquoi, combien de temps nous les gardons et
-          comment exercer vos droits, conformément au Règlement général sur la
-          protection des données (RGPD).
+          {SITE_NAME} {t('policy.title_text')}
         </p>
 
         <Section title={t('policy.title_1')}>
@@ -78,7 +73,7 @@ function Privacy() {
           </p>
         </Section>
 
-        <Section title="2. Données collectées">
+        <Section title={t('policy.title_2')}>
           <div className="overflow-x-auto rounded-lg border border-slate-800 papyrus:border-border">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-900 text-slate-200 papyrus:bg-raised papyrus:text-fg">
@@ -112,18 +107,17 @@ function Privacy() {
           <ul className="list-disc pl-6 space-y-2">
             <li>
               <strong className="text-fg">
-                Créer et gérer votre compte, vous authentifier
+                {t('policy.text_3_1')}
               </strong>{' '}
               {t('policy.text_3_2')}
             </li>
             <li>
-              <strong className="text-fg">Faire fonctionner le jeu</strong>{' '}
-              (parties, classements, profils publics) : exécution du service
-              (art. 6.1.b RGPD).
+              <strong className="text-fg">{t('policy.text_3_3')}</strong>{' '}
+              {t('policy.text_3_4')}
             </li>
             <li>
               <strong className="text-fg">
-                Assurer la sécurité du site
+                {t('policy.text_3_5')}
               </strong>{' '}
               {t('policy.text_3_6')}
             </li>
@@ -137,25 +131,23 @@ function Privacy() {
           <ul className="list-disc pl-6 space-y-2">
             <li>
               <strong className="text-fg">
-                Compte et données de profil
+                {t('policy.text_4_1')}
               </strong>{' '}
               {t('policy.text_4_2')}
             </li>
             <li>
-              <strong className="text-fg">Parties et statistiques</strong> :
-              supprimées en même temps que le compte. Les parties jouées contre
-              d’autres joueurs sont conservées sous forme anonymisée (« joueur
-              supprimé ») pour ne pas fausser leur historique.
+              <strong className="text-fg">{t('policy.text_4_3')}</strong>
+              {t('policy.text_4_4')}
             </li>
             <li>
               <strong className="text-fg">
-                Après une demande de suppression
+                {t('policy.text_4_5')}
               </strong>{' '}
               {t('policy.text_4_6')}
             </li>
             <li>
-              <strong className="text-fg">Cookie d’authentification</strong>{' '}
-              : {COOKIE_DURATION}, ou jusqu’à la déconnexion.
+              <strong className="text-fg">{t('policy.text_4_7')}</strong>{' '}
+              : {COOKIE_DURATION}, {t('policy.text_4_8')}
             </li>
           </ul>
         </Section>
@@ -166,22 +158,17 @@ function Privacy() {
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              Il est marqué <strong className="text-fg">HttpOnly</strong> :
-              il n’est pas lisible par le code JavaScript de la page, ce qui
-              limite les risques de vol de session.
+              {t('policy.text_5_2')} <strong className="text-fg">{t('policy.text_5_3')}</strong> :
+              {t('policy.text_5_4')}
             </li>
             <li>
               {t('policy.text_5_5')}
             </li>
           </ul>
           <p>
-            Nous n’utilisons{' '}
-            <strong className="text-fg">aucun traceur</strong> : pas de
-            cookie publicitaire, pas d’outil de mesure d’audience, pas de réseau
-            social intégré. Ce cookie étant strictement nécessaire au service,
-            il ne requiert pas votre consentement préalable (article 82 de la
-            loi Informatique et Libertés) ; c’est pourquoi aucun bandeau cookies
-            n’est affiché.
+            {t('policy.text_5_6')}{' '}
+            <strong className="text-fg">{t('policy.text_5_7')}</strong> 
+            {t('policy.text_5_8')}
           </p>
         </Section>
 
@@ -197,18 +184,16 @@ function Privacy() {
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              <strong className="text-fg">Droit d’accès</strong> : obtenir
-              une copie des données que nous détenons sur vous.
+              <strong className="text-fg">{t('policy.text_7_2')}</strong> 
+              {t('policy.text_7_3')}
             </li>
             <li>
-              <strong className="text-fg">Droit de rectification</strong> :
-              corriger vos données. Le pseudo, l’email et l’avatar sont
-              modifiables directement depuis la page de profil.
+              <strong className="text-fg">{t('policy.text_7_4')}</strong>
+              {t('policy.text_7_5')}
             </li>
             <li>
-              <strong className="text-fg">Droit à l’effacement</strong> :
-              supprimer votre compte et les données associées, depuis la page de
-              profil ou sur simple demande.
+              <strong className="text-fg">{t('policy.text_7_6')}</strong>
+              {t('policy.text_7_7')}
             </li>
           </ul>
           <p>
@@ -231,10 +216,10 @@ function Privacy() {
 
         <Section title={t('policy.title_8')}>
           <p>
-            Pour toute question sur cette politique ou sur vos données :{' '}
-            <Mail />. Les règles d’utilisation du site sont décrites dans les{' '}
+            {t('policy.text_7_11')}{' '}
+            <Mail />{t('policy.text_7_12')}{' '}
             <a href="/terms" className="text-sky-400 papyrus:text-primary hover:underline">
-              Conditions générales d’utilisation
+              {t('policy.cgu')}
             </a>
             .
           </p>

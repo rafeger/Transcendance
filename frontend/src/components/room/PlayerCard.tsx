@@ -41,7 +41,7 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
 
                         {!isPlayerOnline && (
                             <span className="rounded-full bg-red-500/20 px-2.5 py-0.5 text-xs font-medium text-bad">
-                                Disconnected
+                                {t('player_card.disconnected')}
                             </span>
                         )}
                     </div>
@@ -70,7 +70,7 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
 
                 {isHost && onRemove && (
                     <button onClick={() => onRemove(player.userId)}
-                    className="text-bad hover:underline">Remove</button>
+                    className="text-bad hover:underline">{t('player_card.remove')}</button>
                 )}
             </div>
         </div>

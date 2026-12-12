@@ -76,7 +76,7 @@ function Lobby() {
 
             <section className="mx-auto mt-6 max-w-xl">
                 <Card as="article" padding="lg" className="bg-pink-200 text-center dark:bg-purple-600 papyrus:bg-surface">
-                    <h2 className="text-2xl font-bold">Join a Room</h2>
+                    <h2 className="text-2xl font-bold">{t('join_room.title')}</h2>
                     <p className="mt-2 text-sm">
                         {t('join_room.text')}
                     </p>

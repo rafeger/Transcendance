@@ -5,10 +5,14 @@ import { Button } from './ui';
 import ThemeSwitcher from './ThemeSwitcher';
 import UserMenu from './UserMenu';
 import { useAuth } from '../contexts/useAuth';
+import LanguageSelector from './language/LanguageSelect';
+import { useTranslation } from 'react-i18next';
 
 function Header() {
+  const { t } = useTranslation();
   const { isAuthenticated, isLoading } = useAuth();
   const [isSettingOpen, setSettingOpen] = useState(false);
+  const [isMenuOpen, setMenuOpen] = useState(false);
   // connecté : les réglages sont dans le menu du compte (UserMenu)
   const showSettings = !isLoading && !isAuthenticated;
 
@@ -34,12 +38,17 @@ function Header() {
                 <section className="mt-4 max-w-sm rounded-xl border bg-rose-200 p-5
                 dark:bg-blue-700 papyrus:border-border papyrus:bg-surface">
                   <h2 className="text-xl font-bold">
-                    Settings
+                    {t('header.settings')}
                   </h2>
 
                   <div className="mt-4 flex items-center justify-between gap-4">
-                    <span>Theme</span>
+                    <span>{t('header.theme')}</span>
                     <ThemeSwitcher />
+                  </div>
+
+                  <div className='mt-4 flex items-center justify-between gap-4'>
+                    <span>{t('header.language')}</span>
+                    <LanguageSelector />
                   </div>
                 </section>
               )}
@@ -134,7 +143,7 @@ function Header() {
                 className="rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-400
                 papyrus:bg-primary papyrus:hover:bg-primary-hover"
               >
-                Connexion
+                {t('header.login')}
               </Link>
             )}
           </div>

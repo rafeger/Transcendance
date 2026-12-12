@@ -1,5 +1,6 @@
 import { ResponsiveContainer, PieChart, Pie, Sector, Tooltip } from "recharts";
 import { useTheme } from "../../contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 
 export type CategoryStat = { category: string; games: number; };
 
@@ -12,11 +13,12 @@ const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
 const PAPYRUS_COLORS = ['#8a5a2b', '#2c6419', '#b8860b', '#1b5866'];
 
 function CategoryChart({ categories }: Props) {
+    const { t } = useTranslation();
     const { theme } = useTheme();
     const colors = theme === 'papyrus' ? PAPYRUS_COLORS : COLORS;
 
     if (categories.length === 0) {
-        return <p>No category data available</p>
+        return <p>{t('profile.category_chart.no_cat')}</p>
     }
 
     return (

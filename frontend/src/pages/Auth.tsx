@@ -7,6 +7,7 @@ import { loginSchema, registerSchema } from '../schemas/auth.ts';
 import { useAuth } from '../contexts/useAuth';
 import { Input, Button } from '../components/ui';
 import { apiFetch } from '../lib/api';
+import { useTranslation } from 'react-i18next';
 
 type AuthFormData = {
   email: string;
@@ -15,6 +16,7 @@ type AuthFormData = {
 };
 
 function Auth() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { checkAuth } = useAuth();
@@ -111,10 +113,10 @@ function Auth() {
       <div className="mx-auto max-w-md text-center">
         <h1 className="mb-6 text-3xl font-bold">
           {twofaPending
-            ? 'Two-factor authentication'
+            ? t('auth.factor')
             : isRegister
-              ? 'Create an account'
-              : 'Welcome!'}
+              ? t('auth.sign_up_title')
+              : t('auth.sign_in_title')}
         </h1>
       </div>
 
@@ -134,10 +136,10 @@ function Auth() {
           className="mt-6 mx-auto max-w-md space-y-5 text-center"
         >
           <p className="text-sm text-muted">
-            Entre le code à 6 chiffres de ton application d'authentification.
+            {t('auth.enter_code')}
           </p>
           <Input
-            label="Code"
+            label={t('auth.code')}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             inputMode="numeric"
@@ -149,7 +151,7 @@ function Auth() {
           />
           <div className="flex justify-center gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              Vérifier
+              {t('auth.check')}
             </Button>
             <Button
               type="button"
@@ -161,7 +163,7 @@ function Auth() {
                 setServerError(null);
               }}
             >
-              Annuler
+              {t('auth.cancel')}
             </Button>
           </div>
         </form>
@@ -183,7 +185,7 @@ function Auth() {
                   : 'text-white hover:text-white papyrus:text-fg papyrus:hover:text-fg'
               }`}
             >
-              Sign in
+              {t('auth.button_sign_in')}
             </Button>
             <Button
               type="button"
@@ -195,7 +197,7 @@ function Auth() {
                   : 'text-white hover:text-white papyrus:text-fg papyrus:hover:text-fg'
               }`}
             >
-              Register
+              {t('auth.button_sign_up')}
             </Button>
           </div>
 
@@ -209,7 +211,7 @@ function Auth() {
               className="w-full rounded-md px-4 py-2 font-medium transition
               bg-purple-400 text-white hover:bg-purple-500 papyrus:bg-primary papyrus:hover:bg-primary-hover"
             >
-              Se connecter avec 42
+              {t('auth.login42')}
             </Button>
           </div>
 
@@ -221,9 +223,9 @@ function Auth() {
               <div className="mx-auto w-50">
                 <Input
                   {...register('username')}
-                  label="Username"
+                  label={t('auth.username')}
                   type="text"
-                  placeholder="Your username"
+                  placeholder={t('auth.placeholder_name')}
                 />
                 {errors.username && (
                   <p className="mt-1 text-xs text-error">
@@ -236,10 +238,10 @@ function Auth() {
             <div className="mx-auto w-50">
               <Input
                 {...register('email')}
-                label="Email"
+                label={t('auth.email')}
                 id="email"
                 type="text"
-                placeholder="Your email"
+                placeholder={t('auth.placeholder_email')}
               />
               {errors.email && (
                 <p className="mt-1 text-xs text-error">
@@ -251,11 +253,11 @@ function Auth() {
             <div className="mx-auto w-120 flex pl-35">
               <Input
                 {...register('password')}
-                label="Password"
+                label={t('auth.password')}
                 id="password"
                 type={showPassword ? 'text' : 'password'}
 
-                placeholder="Your password"
+                placeholder={t('auth.placeholder_password')}
               />
               <Button
                 type="button"
@@ -279,10 +281,10 @@ function Auth() {
               className="mt-4"
             >
               {isSubmitting
-                ? 'Loading...'
+                ? t('auth.loading')
                 : isRegister
-                  ? 'Create an account'
-                  : 'Login'}
+                  ? t('auth.sign_up_title')
+                  : t('auth.login')}
             </Button>
           </form>
         </>
