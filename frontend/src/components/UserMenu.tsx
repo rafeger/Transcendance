@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { ChevronDown, LogOut, Trophy, UserRound } from 'lucide-react';
 import { useAuth } from '../contexts/useAuth';
 import { Avatar, Button } from './ui';
 import ThemeSwitcher from './ThemeSwitcher';
@@ -88,6 +88,15 @@ function UserMenu() {
           >
             <UserRound aria-hidden="true" className="size-4 text-muted" />
             Profile
+          </Link>
+          <Link
+            to="/achievements"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-3 rounded-control px-3 py-2 font-medium transition-colors hover:bg-fg/5
+            focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <Trophy aria-hidden="true" className="size-4 text-muted" />
+            Achievements
           </Link>
 
           <hr className="my-2 border-border" />
