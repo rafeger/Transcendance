@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -79,12 +80,14 @@ export class AuthService {
         createdAt: true,
         avatarUrl: true,
         twoFactorEnabled: true,
+        passHash: true,
       },
     });
     if (!user) {
       throw new UnauthorizedException();
     }
-    return withAvatarUrl(user);
+    const { passHash, ...rest } = user;
+    return { ...withAvatarUrl(rest), hasPassword: passHash !== null };
   }
 
   async loginWith42(code: string, redirectUri: string) {
@@ -126,10 +129,9 @@ export class AuthService {
         where: { email },
       });
       if (byEmail) {
-        user = await this.prisma.user.update({
-          where: { email },
-          data: { fortytwoId },
-        });
+        throw new ConflictException(
+          'An account already uses this email: sign in with your password',
+        );
       } else {
         if (await this.prisma.user.findUnique({ where: { userName: login } })) {
           login = `${login}_${fortytwoId}`; // si le pseudo est déjà pris, on ajoute l'id 42 pour le rendre unique
@@ -143,13 +145,17 @@ export class AuthService {
         });
       }
     }
+    if (user.twoFactorEnabled)
+      throw new UnauthorizedException(
+        '2FA account: sign in with your password',
+      );
     return this.jwt.signAsync({ sub: user.id });
   }
 
   async enable2FA(userId: number): Promise<{ otpauthUrl: string }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, twoFactorEnabled: true },
+      select: { id: true, twoFactorEnabled: true, passHash: true },
     });
     if (!user) throw new UnauthorizedException();
     if (user.twoFactorEnabled)
@@ -162,6 +168,10 @@ export class AuthService {
       where: { id: userId },
       data: { twoFactorSecret: this.twofaCrypto.encrypt(secret.base32) }, // CHIFFRÉ
     });
+    if (!user.passHash)
+      throw new ForbiddenException(
+        '2FA is only available for email/password accounts',
+      );
     if (!secret.otpauth_url)
       throw new Error('speakeasy did not return on otpauth_url');
     return { otpauthUrl: secret.otpauth_url }; // le front en fait le QR
@@ -181,7 +191,7 @@ export class AuthService {
       throw new ConflictException('2FA is not enabled');
 
     // 1) ré-auth : mot de passe
-    if (!user.passHash) throw new UnauthorizedException(); // compte OAuth sans mdp (cas limite)
+    if (!user.passHash) throw new UnauthorizedException();
     if (!(await argon2.verify(user.passHash, password))) {
       throw new UnauthorizedException('Invalid credentials');
     }

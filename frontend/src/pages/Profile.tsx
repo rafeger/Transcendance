@@ -191,7 +191,7 @@ function Profile() {
                 )}
             </div>
 
-            <TwoFactorSettings />
+            {user?.hasPassword && <TwoFactorSettings />}
 
             <section className="mt-8">
                 <div className="flex items-center justify-between border-b border-border pb-2">

@@ -51,6 +51,7 @@ export class LoginDto {
 export class Confirm2faDto {
   @IsString()
   @Length(6, 6)
+  @Matches(/^\d{6}$/)
   token: string;
 }
 
@@ -60,5 +61,6 @@ export class Disable2faDto {
 
   @IsString()
   @Length(6, 6)
+  @Matches(/^\d{6}$/)
   token: string; // le code TOTP courant
 }

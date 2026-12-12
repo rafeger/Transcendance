@@ -4,5 +4,6 @@ export type User = {
   userName:     string;
   createdAt:    string;
   avatarUrl:    string;
-  twoFactorEnabled: boolean;  
+  twoFactorEnabled: boolean;
+  hasPassword:  boolean;  
 };
