@@ -24,7 +24,7 @@ function GameTimer({ deadline, durationMs, offset, frozenUntil = null }: GameTim
     const variant = frozen ? "primary" : seconds <= 3 ? "danger" : seconds <= 5 ? "warning" : "primary";
 
     return (
-        <div className={`flex items-center gap-3 ${frozen ? "rounded-lg ring-2 ring-cyan-300/70 ring-offset-4 ring-offset-indigo-900" : ""}`}>
+        <div className={`flex items-center gap-3 ${frozen ? "rounded-lg ring-2 ring-cyan-300/70 ring-offset-4 ring-offset-panel papyrus:ring-info/70" : ""}`}>
             <ProgressBar className="flex-1" value={remaining} max={durationMs}
             label="Time left" valueText={`${seconds} seconds left${frozen ? ", timer frozen" : ""}`} variant={variant} />
             <span className="w-16 text-right font-mono text-lg tabular-nums" aria-hidden="true">
