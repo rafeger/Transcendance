@@ -28,7 +28,7 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
         .sort((a, b) => Number(a.forfeit) - Number(b.forfeit) || b.score - a.score);
 
     return (
-        <section aria-labelledby="scoreboard-title" className="rounded-2xl bg-indigo-900 p-4">
+        <section aria-labelledby="scoreboard-title" className="rounded-2xl bg-panel p-4 shadow-sm">
             <h2 id="scoreboard-title" className="mb-3 text-lg font-semibold">Scores</h2>
             <ol className="space-y-2">
                 {rows.map((row, i) => {
@@ -38,10 +38,10 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
                         <li 
                             key={row.userId}
                             className={`flex items-center gap-2 rounded-xl p-2 ${
-                                row.userId === myId ? "bg-indigo-700" : "bg-indigo-950"
+                                row.userId === myId ? "bg-raised" : "bg-inset"
                             } ${row.forfeit ? "opacity-50" : ""}`}
                         >
-                        <span className="w-5 text-center text-sm text-slate-400">{i + 1}</span>
+                        <span className="w-5 text-center text-sm text-muted">{i + 1}</span>
                         <img 
                             src={row.player?.avatarUrl ?? DEFAULT_AVATAR} 
                             alt=""
@@ -67,22 +67,22 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
                                 </span>
                             )}
                             {row.hasPower && !row.forfeit && (
-                                <span className="text-yellow-300" title="Has a power">
+                                <span className="text-warn" title="Has a power">
                                     ⚡<span className="sr-only"> has a power</span>
                                 </span>
                             )}
                             {row.answered && (
-                                <span className="text-green-300" title="Answered">
+                                <span className="text-good" title="Answered">
                                     ✓<span className="sr-only"> answered</span>
                                 </span>
                             )}
                         </span>
                         {row.disconnected && !row.forfeit && (
-                            <span className="text-xs text-yellow-300">disconnected</span>
+                            <span className="text-xs text-warn">disconnected</span>
                         )}
-                        {row.forfeit && <span className="text-xs text-red-300">left</span>}
+                        {row.forfeit && <span className="text-xs text-bad">left</span>}
                         {game.phase === "REVEAL" && row.gained !== null && row.gained > 0 && (
-                            <span className="text-sm text-green-300">+{row.gained}</span>
+                            <span className="text-sm text-good">+{row.gained}</span>
                         )}
                         <span className="w-12 text-right font-mono tabular-nums">{row.score}</span>
                     </li>

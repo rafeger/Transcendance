@@ -14,9 +14,9 @@ import PowerBar from "./PowerBar";
 import Scoreboard from "./Scoreboard";
 
 const DIFFICULTY_STYLE = {
-    easy: "bg-green-600/30 text-green-200",
-    medium: "bg-yellow-600/30 text-yellow-200",
-    hard: "bg-red-600/30 text-red-200",
+    easy: "bg-green-600/30 text-green-200 papyrus:bg-good/15 papyrus:text-good",
+    medium: "bg-yellow-600/30 text-yellow-200 papyrus:bg-warn/15 papyrus:text-warn",
+    hard: "bg-red-600/30 text-red-200 papyrus:bg-bad/15 papyrus:text-bad",
 } as const;
 
 // Écran de jeu (#23) : affiché par la page Room tant que le salon n'est pas
@@ -110,13 +110,13 @@ function GameScreen({ room }: { room: RoomState }) {
     }
 
     return (
-        <main className="min-h-screen bg-slate-950 px-4 py-8 text-white sm:py-12">
+        <main className="stay-dark min-h-screen bg-bg px-4 py-8 text-fg sm:py-12">
             <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_18rem]">
                 <div className="min-w-0">
                     <header className="mb-6 flex flex-wrap items-center justify-between gap-2">
                         <h1 className="text-2xl font-bold">{room.name}</h1>
                         {question && game.phase !== "FINISHED" && (
-                            <p className="text-slate-300">
+                            <p className="text-fg/80">
                                 Question {question.index + 1} / {question.total}
                             </p>
                         )}
@@ -140,7 +140,7 @@ function GameScreen({ room }: { room: RoomState }) {
                     <Scoreboard game={game} playerIds={room.players.map((p) => p.userId)} myId={myId} />
                     {game.phase !== "FINISHED" && (
                         <button onClick={handleLeave} disabled={pending}
-                        className="mt-4 w-full rounded-lg border border-white/20 py-2 text-sm text-slate-300 hover:bg-red-600 disabled:opacity-40">
+                        className="mt-4 w-full rounded-lg border border-border py-2 text-sm text-fg/80 hover:bg-red-600 hover:text-white disabled:opacity-40">
                             Leave the game
                         </button>
                     )}
@@ -153,9 +153,9 @@ function GameScreen({ room }: { room: RoomState }) {
 function CountdownView({ countdownAt, offset }: { countdownAt: number | null; offset: number }) {
     const remaining = useRemainingMs(countdownAt, offset);
     return (
-        <section className="flex min-h-64 flex-col items-center justify-center rounded-2xl bg-indigo-900 p-8"
+        <section className="flex min-h-64 flex-col items-center justify-center rounded-2xl bg-panel p-8 shadow-sm"
         aria-live="polite">
-            <p className="text-slate-300">Get ready…</p>
+            <p className="text-fg/80">Get ready…</p>
             <p className="mt-4 text-7xl font-bold tabular-nums">
                 {countdownAt === null ? "…" : Math.max(1, Math.ceil(remaining / 1000))}
             </p>
@@ -189,16 +189,16 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: Q
     const frozenNames = othersFrozen.map((u) => game.players[u.userId]?.displayName ?? "A player").join(", ");
 
     return (
-        <section className="rounded-2xl bg-indigo-900 p-5 sm:p-6">
+        <section className="rounded-2xl bg-panel p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap gap-2 text-sm">
-                <span className="rounded-full bg-white/10 px-3 py-1">{question.category}</span>
+                <span className="rounded-full bg-fg/10 px-3 py-1">{question.category}</span>
                 <span className={`rounded-full px-3 py-1 ${DIFFICULTY_STYLE[question.difficulty]}`}>
                     {question.difficulty}
                 </span>
             </div>
 
             {reveal ? (
-                <p className="mb-4 text-slate-300">
+                <p className="mb-4 text-fg/80">
                     {isLast ? "Final results" : "Next question"} in {Math.ceil(nextIn / 1000)}s
                 </p>
             ) : (
@@ -206,7 +206,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower }: Q
                     <GameTimer deadline={myDeadline} durationMs={question.durationMs} offset={game.offset}
                     frozenUntil={game.myPower?.frozenUntil ?? null} />
                     {myTimeLeft === 0 && frozenWait > 0 && (
-                        <p className="mt-2 text-sm text-cyan-200">
+                        <p className="mt-2 text-sm text-info">
                             ❄️ {frozenNames} froze the timer: results in {Math.ceil(frozenWait / 1000)}s
                         </p>
                     )}

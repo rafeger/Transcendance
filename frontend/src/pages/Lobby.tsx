@@ -5,12 +5,10 @@ import CreateRoomForm from '../components/lobby/CreateRoomForm';
 import { useRoom } from '../contexts/useRoom';
 import type { CreateRoomInput, RoomResult } from '../contexts/RoomContext';
 import type { RoomState } from '../types/room';
-import { useTheme } from '../contexts/ThemeContext';
 import { Card, Button, Input, useToast } from '../components/ui';
 import { roomErrorMessage } from '../lib/roomErrors';
 
 function Lobby() {
-    const { isDark } = useTheme();
     const navigate = useNavigate();
     const { showToast } = useToast();
     const [codeQuiz, setCodeQuiz] = useState("");
@@ -50,9 +48,7 @@ function Lobby() {
     }
 
     return (
-        <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+        <main className="min-h-screen bg-page px-4 py-16">
             <div className="mx-auto max-w-3xl">
             <h1 className="text-center text-4xl font-bold">Lobby Quiz Arena</h1>
                 <p className="text-center mt-4">Join your friends be ready to play!</p>
@@ -71,17 +67,13 @@ function Lobby() {
             )}
 
             <section className="mt-10 mx-auto max-w-3xl">
-                <Card padding="lg" className={`${isDark
-                                ? "bg-purple-600"
-                                : "bg-pink-200"}`}>
+                <Card padding="lg" className="bg-pink-200 dark:bg-purple-600 papyrus:bg-surface">
                     <CreateRoomForm onCreate={handleCreateRoom} />
                 </Card>
             </section>
 
             <section className="mx-auto mt-6 max-w-xl">
-                <Card as="article" padding="lg" className={`text-center ${isDark
-                                ? "bg-purple-600"
-                                : "bg-pink-200"}`}>
+                <Card as="article" padding="lg" className="bg-pink-200 text-center dark:bg-purple-600 papyrus:bg-surface">
                     <h2 className="text-2xl font-bold">Join a Room</h2>
                     <p className="mt-2 text-sm">
                         Enter the quiz code to join your friends

@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
-import { useTheme } from '../contexts/ThemeContext';
 
 type Friend = {
   id: number;
@@ -9,7 +8,6 @@ type Friend = {
 };
 
 function Friends() {
-  const { isDark } = useTheme();
   const {
     data: friends,
     isPending,
@@ -21,11 +19,9 @@ function Friends() {
 
   if (isPending) {
     return (
-      <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+      <main className="min-h-screen bg-page px-4 py-16">
         <div className="mx-auto max-w_3xl">
-          <p className="text-slate-400">Loading friends...</p>
+          <p className="text-muted">Loading friends...</p>
         </div>
       </main>
     );
@@ -33,20 +29,16 @@ function Friends() {
 
   if (isError) {
     return (
-      <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+      <main className="min-h-screen bg-page px-4 py-16">
         <div className="mx-auto max-w_3xl">
-          <p className="text-slate-400">Impossible to load friends.</p>
+          <p className="text-muted">Impossible to load friends.</p>
         </div>
       </main>
     );
   }
 
   return (
-    <main className={`min-h-screen px-4 py-16 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+    <main className="min-h-screen bg-page px-4 py-16">
       <div className="mx-auto max-w_3xl">
         <h1 className="text-3xl font-bold">My Friends</h1>
       </div>
@@ -54,7 +46,7 @@ function Friends() {
       <section className="mt-8">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">My friends list</h2>
-          <span className="text-sm text-slate-400">
+          <span className="text-sm text-muted">
             {friends.length} ami(s)
           </span>
         </div>
@@ -66,7 +58,7 @@ function Friends() {
                 <h3 className="truncate font-semibold">{friend.username}</h3>
                 <p
                   className={`mt-1 text-sm ${
-                    friend.online ? 'text-emerald-400' : 'text-slate-500'
+                    friend.online ? 'text-emerald-400 papyrus:text-good' : 'text-slate-500 papyrus:text-muted'
                   }`}
                 >
                   {friend.online ? 'Connected' : 'Disconnected'}
@@ -75,7 +67,7 @@ function Friends() {
             </div>
           ))}
           {friends.length === 0 && (
-            <p className="rounded-xl bg-slate-900 p-6 text-center text-slate-400">
+            <p className="rounded-xl bg-slate-900 p-6 text-center text-slate-400 papyrus:bg-surface papyrus:text-muted">
               You still don't have any friends.
             </p>
           )}
