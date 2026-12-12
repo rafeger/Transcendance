@@ -220,5 +220,40 @@ describe.skipIf(!url)('StatsService sur Postgres (#28)', () => {
     expect([dan.score, dan.wins, eve.score, eve.wins]).toEqual([0, 1, 0, 0]);
     expect(dan.rank).toBeLessThan(eve.rank);
     expect(forAna.meta.total).toBeGreaterThanOrEqual(2);
+    expect(forAna.sort).toBe('score');
+  });
+
+  it('classement par XP (#45) : ex aequo au même rang, niveau calculé, sans XP pas classé', async () => {
+    const setXp = (who: keyof typeof users, xp: number) =>
+      prisma.user.update({ where: { id: users[who].id }, data: { xp } });
+    await setXp('ana', 300); // niveau 3 (250 → 450)
+    await setXp('ben', 300);
+    await setXp('dan', 50);
+    try {
+      const forAna = await stats.getLeaderboard(1, users.ana.id, 'xp');
+      const forDan = await stats.getLeaderboard(1, users.dan.id, 'xp');
+      const forBen = await stats.getLeaderboard(1, users.ben.id, 'xp');
+      expect(forAna.sort).toBe('xp');
+      expect(forAna.me).toMatchObject({
+        xp: 300,
+        level: 3,
+        score: 800,
+        wins: 1,
+      });
+      expect(forBen.me!.rank).toBe(forAna.me!.rank); // même XP, même rang
+      expect(forDan.me).toMatchObject({ xp: 50, level: 1 });
+      expect(forDan.me!.rank).toBeGreaterThan(forAna.me!.rank);
+      // eve n'a pas d'XP ; cyd non plus (et aucune partie)
+      expect((await stats.getLeaderboard(1, users.eve.id, 'xp')).me).toBeNull();
+      expect((await stats.getLeaderboard(1, users.cyd.id, 'xp')).me).toBeNull();
+      // trié par XP
+      const xps = forAna.data.map((l) => l.xp);
+      expect(xps).toEqual([...xps].sort((a, b) => b - a));
+      // l'XP et le niveau figurent aussi dans le classement par points
+      const byScore = await stats.getLeaderboard(1, users.ana.id);
+      expect(byScore.me).toMatchObject({ xp: 300, level: 3 });
+    } finally {
+      for (const who of ['ana', 'ben', 'dan'] as const) await setXp(who, 0);
+    }
   });
 });
