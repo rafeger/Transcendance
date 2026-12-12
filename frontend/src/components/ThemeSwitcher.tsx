@@ -1,4 +1,4 @@
-import { useId, useTransition } from 'react';
+import { useId } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { THEME_LABELS, THEMES } from '../lib/themes';
 import { useTranslation } from 'react-i18next';
