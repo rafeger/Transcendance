@@ -33,7 +33,9 @@ export function TwoFactorSettings() {
   const startEnroll = async () => {
     setError(null);
     try {
-      const res = await apiFetch<{ otpauthUrl: string }>('/auth/2fa/enable', { method: 'POST' });
+      const res = await apiFetch<{ otpauthUrl: string }>('/auth/2fa/enable', {
+        method: 'POST',
+      });
       setOtpauthUrl(res.otpauthUrl);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Error');
@@ -44,14 +46,17 @@ export function TwoFactorSettings() {
   const confirm = async () => {
     setError(null);
     try {
-      const res = await apiFetch<{ recoveryCodes: string[] }>('/auth/2fa/confirm', {
-        method: 'POST',
-        body: JSON.stringify({ token: code }),
-      });
+      const res = await apiFetch<{ recoveryCodes: string[] }>(
+        '/auth/2fa/confirm',
+        {
+          method: 'POST',
+          body: JSON.stringify({ token: code }),
+        },
+      );
       setRecoveryCodes(res.recoveryCodes); // affichés UNE seule fois
       setOtpauthUrl(null);
       setCode('');
-      await checkAuth();                    // rafraîchit user.twoFactorEnabled
+      await checkAuth(); // rafraîchit user.twoFactorEnabled
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Error');
     }
@@ -74,9 +79,11 @@ export function TwoFactorSettings() {
 
   return (
     <section className="mt-10">
-      <div className="flex items-center justify-between border-b border-white/20 pb-2">
+      <div className="flex items-center justify-between border-b border-border pb-2">
         <h2 className="text-2xl font-bold">Two-factor authentication</h2>
-        <span className={`text-sm ${enabled ? 'text-emerald-400' : 'text-slate-400'}`}>
+        <span
+          className={`text-sm ${enabled ? 'text-success' : 'text-muted'}`}
+        >
           {enabled ? 'Enabled' : 'Disabled'}
         </span>
       </div>
@@ -95,47 +102,85 @@ export function TwoFactorSettings() {
                 <li key={c}>{c}</li>
               ))}
             </ul>
-            <Button type="button" variant="primary" className="mt-4"
-              onClick={() => setRecoveryCodes(null)}>
+            <Button
+              type="button"
+              variant="primary"
+              className="mt-4"
+              onClick={() => setRecoveryCodes(null)}
+            >
               I saved them
             </Button>
           </div>
         ) : enabled ? (
           // 2FA active -> désactivation protégée
-          <form onSubmit={(e) => { e.preventDefault(); disable(); }} className="space-y-3">
-            <p className="text-sm text-white/80">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              disable();
+            }}
+            className="space-y-3"
+          >
+            <p className="text-sm text-muted">
               To disable 2FA, confirm your password and a current code.
             </p>
-            <input type="password" placeholder="Password" value={password}
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="block w-64 rounded-md border px-3 py-2 text-black" />
-            <input inputMode="numeric" maxLength={6} placeholder="6-digit code" value={code}
+              className="block w-64 rounded-md border px-3 py-2 text-black"
+            />
+            <input
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="6-digit code"
+              value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="block w-64 rounded-md border px-3 py-2 text-black" />
-            <Button type="submit" variant="ghost">Disable 2FA</Button>
+              className="block w-64 rounded-md border px-3 py-2 text-black"
+            />
+            <Button type="submit" variant="ghost">
+              Disable 2FA
+            </Button>
           </form>
         ) : otpauthUrl ? (
           // enrôlement en cours -> QR + 1er code
           <div className="space-y-3">
-            <p className="text-sm text-white/80">
-              Scan this QR code in your authenticator app, then enter the generated code.
+            <p className="text-sm text-muted">
+              Scan this QR code in your authenticator app, then enter the
+              generated code.
             </p>
             <div className="inline-block rounded-lg bg-white p-3">
               <QRCodeSVG value={otpauthUrl} size={160} />
             </div>
-            <input inputMode="numeric" maxLength={6} placeholder="6-digit code" value={code}
+            <input
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="6-digit code"
+              value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="block w-64 rounded-md border px-3 py-2 text-black" />
+              className="block w-64 rounded-md border px-3 py-2 text-black"
+            />
             <div className="flex gap-3">
-              <Button type="button" variant="primary" onClick={confirm}>Confirm</Button>
-              <Button type="button" variant="ghost" onClick={reset}>Cancel</Button>
+              <Button type="button" variant="primary" onClick={confirm}>
+                Confirm
+              </Button>
+              <Button type="button" variant="ghost" onClick={reset}>
+                Cancel
+              </Button>
             </div>
           </div>
         ) : (
           // 2FA désactivée -> activer
           <div>
-            <p className="text-sm text-white/80">Add a second factor to secure your account.</p>
-            <Button type="button" variant="primary" className="mt-3" onClick={startEnroll}>
+            <p className="text-sm text-muted">
+              Add a second factor to secure your account.
+            </p>
+            <Button
+              type="button"
+              variant="primary"
+              className="mt-3"
+              onClick={startEnroll}
+            >
               Enable 2FA
             </Button>
           </div>
