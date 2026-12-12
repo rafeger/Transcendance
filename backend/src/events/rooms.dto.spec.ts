@@ -99,7 +99,18 @@ describe('CreateRoomDto', () => {
     ).toEqual(['maxPlayers']);
   });
 
-  const room = { name: 'Quiz', maxPlayers: 4, isPublic: true };
+  it('accepts a known mode or none; refuses all others', () => {
+    const base = { name: 'Quiz', maxPlayers: 4, isPublic: true };
+    expect(errorsOf(CreateRoomDto, base)).toEqual([]);
+    expect(errorsOf(CreateRoomDto, { ...base, mode: 'TOURNAMENT' })).toEqual(
+      [],
+    );
+    expect(errorsOf(CreateRoomDto, { ...base, mode: 'RANKED' })).toEqual([
+      'mode',
+    ]);
+  });
+
+  const room ={ name: 'Quiz', maxPlayers: 4, isPublic: true };
 
   it('accepte des réglages choisis dès la création, ou aucun', () => {
     expect(errorsOf(CreateRoomDto, { ...room, settings: MIX_5 })).toEqual([]);

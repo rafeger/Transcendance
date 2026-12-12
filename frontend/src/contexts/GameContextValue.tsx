@@ -1,8 +1,9 @@
 import { useEffect, useReducer, useRef, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { socket } from '../lib/socket';
-import { gameReducer, INITIAL_GAME } from '../lib/gameReducer';
+import { matchName } from '../lib/tournament';
 import { useToast } from '../components/ui';
+import { gameReducer, INITIAL_GAME } from '../lib/gameReducer';
 import { GameContext } from './GameContext';
 import type { RoomResult } from './RoomContext';
 import { useAuth } from './useAuth';
@@ -20,6 +21,7 @@ import type {
   ProgressPayload,
   QuestionPayload,
   RevealPayload,
+  YourTurnPayload,
 } from '../types/game';
 
 const ANSWER_TIMEOUT_MS = 5_000;
@@ -30,6 +32,7 @@ const ANSWER_TIMEOUT_MS = 5_000;
 export function GameProvider({ children }: { children: ReactNode }) {
   const [game, dispatch] = useReducer(gameReducer, INITIAL_GAME);
   const { currentRoom, syncedGame } = useRoom();
+  const { showToast } = useToast();
 
   // la valeur la plus récente, lisible dans les callbacks sans les recréer
   const gameRef = useRef(game);
@@ -81,12 +84,29 @@ export function GameProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // tournoi : « à toi de jouer », reçu seulement par les 2 joueurs du duel,
+  // affiché où qu'ils soient dans l'app
+  useEffect(() => {
+    const onYourTurn = (p: YourTurnPayload) => {
+      const opponent =
+        gameRef.current.players[p.opponentId]?.displayName ?? 'your opponent';
+      showToast({
+        variant: 'success',
+        title: '🏆 Your turn!',
+        message: `${matchName(p.round, p.position, p.lastRound)}: you play ${opponent}.`,
+        duration: 8_000,
+      });
+    };
+    socket.on('tournament:your-turn', onYourTurn);
+    return () => {
+      socket.off('tournament:your-turn', onYourTurn);
+    };
+  }, [showToast]);
   // fin de partie : XP et succès (#45), juste après game:over. Ils vont au
   // podium (état), en toasts pour moi, et le profil / classement sont
   // rechargés : un succès débloqué y apparaît aussitôt
   const { user } = useAuth();
   const myId = user?.id;
-  const { showToast } = useToast();
   const queryClient = useQueryClient();
   useEffect(() => {
     const onRewards = (payload: GameRewardsPayload) => {

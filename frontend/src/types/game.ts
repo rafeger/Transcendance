@@ -112,6 +112,11 @@ export type Ack<T extends object = object> = ({ ok: true } & T) | AckError;
 // ---------------------------------------------------------------------------
 
 export type RoomStatus = 'LOBBY' | 'PLAYING' | 'FINISHED';
+export const ROOM_MODES = ['CASUAL', 'TOURNAMENT'] as const;
+export type RoomMode = (typeof ROOM_MODES)[number];
+export const TOURNAMENT_MIN_PLAYERS = 4;
+export const TOURNAMENT_MAX_PLAYERS = 4;
+export const TOURNAMENT_PAUSE_MS = 5_000;
 
 export interface PlayerProfile {
   userId: number;
@@ -125,6 +130,32 @@ export interface RoomPlayer extends PlayerProfile {
   connected: boolean;
 }
 
+export interface TournamentMatch {
+  round: number;
+  position: number;
+  playerIds: [number | null, number | null];
+  gameId: number | null;
+  winnerId: number | null;
+  status: 'PENDING' | 'LIVE' | 'DONE';
+}
+
+export interface TournamentState {
+  tournamentId: number;
+  matches: TournamentMatch[];
+  currentMatch: number | null;
+  winnerId: number | null;
+}
+
+
+export interface YourTurnPayload extends ServerStamp {
+  roomCode: string;
+  round: number;
+  /** in the last round: 0 = final, 1 = 3rd-place match */
+  position: number;
+  lastRound: number;
+  opponentId: number;
+}
+
 export interface RoomState {
   code: string;
   name: string;
@@ -135,6 +166,8 @@ export interface RoomState {
   settings: RoomSettings;
   /** Ordre d'arrivée : le premier est l'hôte d'origine. */
   players: RoomPlayer[];
+  mode: RoomMode;
+  tournament: TournamentState | null;
 }
 
 export interface RoomSummary {
@@ -143,12 +176,14 @@ export interface RoomSummary {
   hostName: string;
   playerCount: number;
   maxPlayers: number;
+  mode: RoomMode;
 }
 
 export interface CreateRoomPayload {
   name: string;
   maxPlayers: number;
   isPublic: boolean;
+  mode?: RoomMode;
   /** Réglages choisis dès la création (sinon DEFAULT_SETTINGS). */
   settings?: RoomSettings;
 }
@@ -289,7 +324,6 @@ export interface RankingLine {
   correctCount: number;
   totalCorrectMs: number;
   forfeit: boolean;
-  /** 1 = vainqueur. */
   rank: number;
 }
 
@@ -402,6 +436,7 @@ export interface ClientToServerEvents {
   'room:leave': (ack: AckFn) => void;
   'room:ready': (payload: ReadyPayload, ack: AckFn) => void;
   'room:settings': (payload: SettingsPayload, ack: AckFn) => void;
+  'tournament:start': (ack: AckFn) => void;
   // 'room:start': (ack: AckFn) => void;
   'answer:submit': (payload: AnswerPayload, ack: AckFn) => void;
   'power:use': (
@@ -427,4 +462,6 @@ export interface ServerToClientEvents {
   'player:disconnected': (payload: PlayerDisconnectedPayload) => void;
   'player:reconnected': (payload: PlayerEventPayload) => void;
   'player:forfeit': (payload: PlayerEventPayload) => void;
+  'tournament:state': (payload: TournamentState & ServerStamp) => void;
+  'tournament:your-turn': (payload: YourTurnPayload) => void;
 }

@@ -1,6 +1,6 @@
 # Spécification du jeu — règles du quiz & protocole temps réel
 
-> Issues #7 (spécification), #20 (salons), #21 (moteur), #23 (écran de jeu), #29 (personnalisation : temps par question, pouvoirs)
+> Issues #7 (spécification), #20 (salons), #21 (moteur), #23 (écran de jeu), #29 (personnalisation : temps par question, pouvoirs), #101 (tournoi, §4)
 > Statut : **v2** — alignée sur le code de la branche 21 (salons d'Andrea, #20, inclus).
 > **Le serveur fait autorité.** Le client affiche, le serveur décide (timer, score, bonne réponse).
 
@@ -205,7 +205,7 @@ if (!res.ok) showError(res.code); // ex. 'ROOM_FULL'
 | Événement       | Payload                                                       | Condition                                                   | Effet / réponse                                                                                                                                                                                                                                                                                                       | Statut     |
 | --------------- | ------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | `session:sync`  | —                                                             | connecté                                                    | `{ ok, rooms: RoomSummary[], currentRoom: RoomState \| null, currentGame: GameSnapshot \| null }`. Envoyé par le front en réponse à `session:ready`.                                                                                                                                                                  | fait       |
-| `room:create`   | `{ name, maxPlayers, isPublic, settings? }`                   | dans aucun salon                                            | Crée le salon, l'émetteur devient hôte. `settings` (facultatif) : réglages choisis dès la création, mêmes règles que `room:settings` ; les questions disponibles sont vérifiées **avant** de créer le salon (`QUESTIONS_UNAVAILABLE`, rien n'est créé). Sans `settings` : 5 questions, Mix, Mix, 15 s. `{ ok, room }` | fait       |
+| `room:create`   | `{ name, maxPlayers, isPublic, mode?, settings? }`            | dans aucun salon                                            | Crée le salon, l'émetteur devient hôte. `settings` (facultatif) : réglages choisis dès la création, mêmes règles que `room:settings` ; les questions disponibles sont vérifiées **avant** de créer le salon (`QUESTIONS_UNAVAILABLE`, rien n'est créé). Sans `settings` : 5 questions, Mix, Mix, 15 s. `mode` : `CASUAL` (par défaut) ou `TOURNAMENT` (§4). `{ ok, room }` | fait       |
 | `room:join`     | `{ roomCode }`                                                | dans aucun salon (ou déjà dans celui-ci)                    | Rejoint un salon en `LOBBY`. Code insensible à la casse et aux espaces. `{ ok, room }`                                                                                                                                                                                                                                | fait       |
 | `room:leave`    | —                                                             | —                                                           | Quitte le salon (rien si on n'est dans aucun salon ; forfait si partie en cours). `{ ok }`                                                                                                                                                                                                                            | fait       |
 | `room:ready`    | `{ ready: boolean }`                                          | `LOBBY`                                                     | Change son statut « prêt ». Si le salon est alors plein et que tous sont prêts, il passe en `PLAYING` et la partie est préparée : l'accusé de ce dernier « prêt » arrive après la préparation (`QUESTIONS_UNAVAILABLE` ou `NOT_ENOUGH_PLAYERS` possibles ; le salon revient alors au `LOBBY`). `{ ok }`               | fait       |
@@ -214,11 +214,12 @@ if (!res.ok) showError(res.code); // ex. 'ROOM_FULL'
 | `answer:submit` | `{ questionIndex, choiceId }`                                 | phase `QUESTION`                                            | Enregistre la réponse (une seule fois), sans dire si elle est juste. `{ ok }`                                                                                                                                                                                                                                         | fait       |
 | `power:use`     | `{ questionIndex, power: 'fiftyFifty' \| 'freeze' }`          | phase `QUESTION`, pas encore répondu, un pouvoir en réserve | Utilise le pouvoir (§1.7). `{ ok, use: { power, removed: choiceId[], deadline, frozenUntil \| null } }` : `removed` = choix retirés (50/50), `deadline` = mon échéance                                                                                                                                                | #29        |
 | `room:rematch`  | —                                                             | `FINISHED`, hôte                                            | Retour au `LOBBY`, mêmes joueurs, tous « non prêt ». `{ ok }`                                                                                                                                                                                                                                                         | fait       |
+| `tournament:start` | — | `LOBBY`, salon `TOURNAMENT`, hôte (organisateur), salon plein et tous prêts | Verrouille le salon (`PLAYING`), tire le tableau et lance le premier duel (§4). Erreurs : `NOT_HOST`, `NOT_ENOUGH_PLAYERS`, `INVALID_STATE` (salon classique, déjà lancé), `QUESTIONS_UNAVAILABLE` (tournoi annulé, retour au `LOBBY`). `{ ok }` | fait |
 | `room:kick`     | `{ userId }`                                                  | `LOBBY`, hôte                                               | Retire un joueur (bouton « Remove » du lobby).                                                                                                                                                                                                                                                                        | facultatif |
 
 Validation des payloads :
 
-- `name` : 1 à 30 caractères (espaces de début et de fin retirés) ; `maxPlayers` : entier de 2 à 6 ; `isPublic` : booléen ;
+- `name` : 1 à 30 caractères (espaces de début et de fin retirés) ; `maxPlayers` : entier de 2 à 6 (exactement 4 pour un tournoi) ; `isPublic` : booléen ; `mode` : `CASUAL` ou `TOURNAMENT`, facultatif ;
 - `roomCode` : chaîne de 1 à 10 caractères ;
 - `settings` de `room:create` : facultatif, mêmes règles que `room:settings` ci-dessous ;
 - `questionCount` ∈ {5, 10, 15} ; `category` : `opentdbId` existant (liste : `GET /api/categories`) ou `null` ; `difficulty` ∈ {`easy`, `medium`, `hard`} ou `null` ; `secondsPerQuestion` ∈ {10, 15, 20, 30}. Les quatre champs sont obligatoires.
@@ -241,6 +242,8 @@ Validation des payloads :
 | `player:disconnected` | salon                               | `{ ts, userId, graceUntil }`                                                                                                                                                                                                                       | fait                  |
 | `player:reconnected`  | salon                               | `{ ts, userId }`                                                                                                                                                                                                                                   | fait                  |
 | `player:forfeit`      | salon                               | `{ ts, userId }`                                                                                                                                                                                                                                   | fait                  |
+| `tournament:state` | salon | `TournamentState` + `ts` : le tableau du tournoi, à chaque changement (aussi dans `RoomState.tournament`) | fait |
+| `tournament:your-turn` | tous les sockets des **2 joueurs** du duel qui commence | `{ ts, roomCode, round, position, lastRound, opponentId }` — « à toi de jouer » (dernier tour : `position` 0 = finale, 1 = 3e place) | fait |
 
 Dans `question:new`, `category` est le **nom** de la catégorie (pour l'affichage), `difficulty` vaut `easy` / `medium` / `hard`, `type` vaut `multiple` ou `boolean`, `text` est du **texte brut** (à afficher comme texte, jamais via `dangerouslySetInnerHTML`). `deadline` est un instant serveur (epoch ms).
 
@@ -392,6 +395,47 @@ Ces données alimentent l'historique et les statistiques du profil (page stats, 
 
 Seules les parties `FINISHED` comptent. Formes exactes : `backend/src/stats/stats.dto.ts`.
 
+---
+
+## 4. Mode tournoi (#101)
+
+Tournoi à élimination directe : des duels de quiz en 1 contre 1 qui réutilisent le moteur de partie (§1, §2). Le salon **est** le tournoi : les inscrits y restent du début à la fin (tableau, duels des autres en spectateur, chat, reconnexion).
+
+### 4.1 Création, inscription, lancement
+
+- Création : `room:create` avec `mode: 'TOURNAMENT'` et `maxPlayers: 4` (constantes `TOURNAMENT_MIN_PLAYERS` / `TOURNAMENT_MAX_PLAYERS` = 4 ; autre nombre refusé : `NOT_ENOUGH_PLAYERS` ou `ROOM_FULL`). L'hôte est l'**organisateur**.
+- Inscription : rejoindre le salon (`room:join`) puis se dire prêt (`room:ready`), comme pour une partie classique. Le salon apparaît dans la liste publique avec `mode: 'TOURNAMENT'`.
+- Lancement : **pas de lancement automatique** quand tout le monde est prêt. L'organisateur envoie `tournament:start` (bouton « Start tournament »), possible seulement si le salon est plein et que tous sont prêts. Le salon passe en `PLAYING` et n'accepte plus personne.
+
+### 4.2 Tableau
+
+- Au lancement, le serveur enregistre le `Tournament` en base puis tire au sort le tableau : 2 demi-finales, le **match pour la 3e place** (les 2 perdants des demi-finales), puis la finale (`TournamentMatch` : `round` 0 = demi-finales, 1 = dernier tour ; `position` dans le tour, au dernier tour 0 = finale et 1 = 3e place ; `playerIds` ; `gameId` ; `winnerId` ; `status` `PENDING` / `LIVE` / `DONE`).
+- `TournamentState` = `{ tournamentId, matches, currentMatch, winnerId }`. `currentMatch` = indice du duel en cours (`null` entre deux duels) ; `winnerId` = champion, `null` tant que la finale n'est pas jouée.
+- Ordre des duels : demi-finale 1, demi-finale 2, 3e place, finale (toujours en dernier : c'est le dernier élément de `matches`). Le tableau est envoyé au salon à chaque changement (`tournament:state` et `room:state`).
+
+### 4.3 Un duel
+
+- Chaque duel est une partie normale (§1) avec **seulement ses 2 joueurs** (`Game` en mode `DUEL`, réglages du salon). Avant le duel, ses 2 joueurs reçoivent `tournament:your-turn` (toast « Your turn! » où qu'ils soient dans l'app).
+- Les messages de jeu vont à tout le salon : les autres inscrits **regardent** (question, chronomètre, révélation). Ils ne peuvent ni répondre ni utiliser de pouvoir (`INVALID_STATE`).
+- Fin du duel : le vainqueur passe au tour suivant (**qualification automatique**) ; en demi-finale, le perdant va au match pour la 3e place. Égalité parfaite (§1.3, départage compris ; en pratique 0 point chacun) : le duel est **rejoué** par les mêmes joueurs.
+- Pause de `TOURNAMENT_PAUSE_MS` (5 s) entre deux duels : tableau mis à jour, « Next duel in 5s ».
+- Après la finale : `Tournament` passe en `FINISHED` avec `winnerId`, le salon passe en `FINISHED` (écran du champion, classement 1 à 4 : finale puis 3e place). `room:rematch` (« New tournament ») ramène au `LOBBY` avec un tableau vide.
+
+### 4.4 Absence et forfait
+
+- Pendant son duel : règles du §1.4 (départ ou 15 s sans revenir = forfait, l'adversaire gagne).
+- Avant son duel : un joueur qui a quitté le salon perd par **forfait** sans jouer, l'adversaire passe (`DONE` sans `gameId`, « Won by forfeit »). Si les deux sont partis, l'un des deux est tiré au sort pour que le tableau se termine.
+- Salon vidé : le tournoi passe en `CANCELLED`. Questions insuffisantes pour un duel : tournoi `CANCELLED`, salon de retour au `LOBBY` (l'organisateur peut changer les réglages et relancer).
+
+### 4.5 Persistance
+
+| Moment       | Écriture                                                                                                                                              | Statut |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Lancement    | `Tournament` (nom et code du salon, organisateur, inscrits, statut `IN_PROGRESS`).                                                                    | fait   |
+| Chaque duel  | `Game` lié au tournoi (`tournamentId`, `round`, `position`) ; résultats enregistrés comme toute partie (§3, stats comprises). Un duel rejoué = plusieurs `Game` pour le même match (index, pas d'unicité). | fait   |
+| Fin          | `Tournament` en `FINISHED` avec `winnerId` (le champion).                                                                                             | fait   |
+
+Au démarrage, le backend passe en `CANCELLED` les tournois restés `IN_PROGRESS` (comme les parties, §3). Migrations : `tournament`, `tournament_replay`.
 ### 3.1 Progression : XP, niveaux et succès (#45)
 
 Règles dans `backend/src/progression/progression.ts` (pur, testé), appliquées **dans la transaction de fin de partie** : XP et succès sont écrits avec les résultats, ou pas du tout, et l'idempotence (§3) vaut pour eux aussi.

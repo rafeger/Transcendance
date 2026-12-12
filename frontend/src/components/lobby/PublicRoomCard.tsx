@@ -12,6 +12,10 @@ export default function PublicRoomCard({ room, onJoin, disabled = false }: Props
     return (
         <div className="rounded-xl border border-gray-700 bg-gray-900 p-4 papyrus:border-border papyrus:bg-surface">
             <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold text-white">{room.name}</h3>
+                <span className="text-sm text-green-400">
+                    {room.mode === "TOURNAMENT" ? "Tournament · Waiting" : "Waiting"}
+                </span>
                 <h3 className="text-lg font-bold text-white papyrus:text-fg">{room.name}</h3>
                 <span className="text-sm text-green-400 papyrus:text-good">Waiting</span>
             </div>
