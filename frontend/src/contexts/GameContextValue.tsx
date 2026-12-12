@@ -1,13 +1,17 @@
 import { useEffect, useReducer, useRef, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { socket } from '../lib/socket';
 import { gameReducer, INITIAL_GAME } from '../lib/gameReducer';
+import { useToast } from '../components/ui';
 import { GameContext } from './GameContext';
 import type { RoomResult } from './RoomContext';
+import { useAuth } from './useAuth';
 import { useRoom } from './useRoom';
 import type {
   ChoiceId,
   CountdownPayload,
   GameOverPayload,
+  GameRewardsPayload,
   PlayerDisconnectedPayload,
   PlayerEventPayload,
   PowerKind,
@@ -76,6 +80,44 @@ export function GameProvider({ children }: { children: ReactNode }) {
       socket.off('power:used', onPowerUsed);
     };
   }, []);
+
+  // fin de partie : XP et succès (#45), juste après game:over. Ils vont au
+  // podium (état), en toasts pour moi, et le profil / classement sont
+  // rechargés : un succès débloqué y apparaît aussitôt
+  const { user } = useAuth();
+  const myId = user?.id;
+  const { showToast } = useToast();
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const onRewards = (payload: GameRewardsPayload) => {
+      dispatch({ type: 'rewards', payload });
+      for (const key of ['progress', 'stats', 'matches', 'leaderboard']) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
+      const mine = payload.rewards.find((r) => r.userId === myId);
+      if (!mine) return;
+      for (const achievement of mine.achievements) {
+        showToast({
+          title: 'Achievement unlocked!',
+          message: `${achievement.icon} ${achievement.name} — ${achievement.description}`,
+          variant: 'success',
+          duration: 8_000,
+        });
+      }
+      if (mine.progress.level > mine.previousLevel) {
+        showToast({
+          title: 'Level up!',
+          message: `You reached level ${mine.progress.level}.`,
+          variant: 'success',
+          duration: 6_000,
+        });
+      }
+    };
+    socket.on('game:rewards', onRewards);
+    return () => {
+      socket.off('game:rewards', onRewards);
+    };
+  }, [myId, showToast, queryClient]);
 
   // après un session:sync (connexion, F5) : on repart de l'état du serveur
   useEffect(() => {

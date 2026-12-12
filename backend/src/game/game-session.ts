@@ -69,6 +69,8 @@ export interface PlayerStats {
   answeredCount: number;
   /** Temps moyen de ces réponses (ms, secondes gelées exclues) ; null si aucune. */
   avgResponseMs: number | null;
+  /** Plus longue série de bonnes réponses d'affilée (succès, #45). */
+  bestStreak: number;
 }
 
 /** Résultat final, transmis à `onFinished` (pour l'enregistrement en base). */
@@ -78,6 +80,8 @@ export interface SessionResult {
   winnerId: number | null;
   /** true si la partie s'est arrêtée avant la dernière question (forfaits). */
   endedEarly: boolean;
+  /** Nombre de questions prévues. */
+  questionCount: number;
   stats: PlayerStats[];
 }
 
@@ -112,6 +116,10 @@ interface PlayerState {
   powerAvailable: boolean;
   correctStreak: number;
   missedStreak: number;
+  /** Bonnes réponses d'affilée en cours, et le record de la partie (#45) :
+   *  à part de correctStreak, remis à zéro à chaque pouvoir gagné. */
+  runStreak: number;
+  bestStreak: number;
 }
 
 interface Submission {
@@ -221,6 +229,8 @@ export class GameSession {
       powerAvailable: false,
       correctStreak: 0,
       missedStreak: 0,
+      runStreak: 0,
+      bestStreak: 0,
     }));
     this.questions = options.questions;
     this.emit = options.emit;
@@ -467,6 +477,7 @@ export class GameSession {
       const sub = this.submissions.get(player.userId);
       const powerUsed = this.powerUses.get(player.userId)?.power ?? null;
       if (!sub) {
+        player.runStreak = 0;
         return {
           userId: player.userId,
           choiceId: null,
@@ -490,6 +501,10 @@ export class GameSession {
         player.score += points;
         player.correctCount += 1;
         player.totalCorrectMs += responseMs;
+        player.runStreak += 1;
+        player.bestStreak = Math.max(player.bestStreak, player.runStreak);
+      } else {
+        player.runStreak = 0;
       }
       return {
         userId: player.userId,
@@ -543,6 +558,7 @@ export class GameSession {
       ranking,
       winnerId,
       endedEarly,
+      questionCount: this.questions.length,
       stats: this.players.map((p) => ({
         userId: p.userId,
         answeredCount: p.answeredCount,
@@ -550,6 +566,7 @@ export class GameSession {
           p.answeredCount > 0
             ? Math.round(p.totalAnswerMs / p.answeredCount)
             : null,
+        bestStreak: p.bestStreak,
       })),
     });
   }

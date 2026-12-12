@@ -479,8 +479,13 @@ describe('GameSession', () => {
       vi.advanceTimersByTime(QUESTION_DURATION_MS + REVEAL_DURATION_MS);
 
       expect(game.results[0].stats).toEqual([
-        { userId: ALICE, answeredCount: 2, avgResponseMs: 2_000 },
-        { userId: BOB, answeredCount: 1, avgResponseMs: 4_000 },
+        {
+          userId: ALICE,
+          answeredCount: 2,
+          avgResponseMs: 2_000,
+          bestStreak: 1,
+        },
+        { userId: BOB, answeredCount: 1, avgResponseMs: 4_000, bestStreak: 0 },
       ]);
     });
 
@@ -495,7 +500,30 @@ describe('GameSession', () => {
         userId: BOB,
         answeredCount: 0,
         avgResponseMs: null,
+        bestStreak: 0,
       });
+    });
+  });
+
+  describe('séries et nombre de questions (succès, #45)', () => {
+    it("meilleure série de bonnes réponses d'affilée, malgré les pouvoirs gagnés", () => {
+      // 7 questions : alice juste ×4, faux, juste ×2 ; bob juste, pas de réponse, juste ×5
+      const questions = Array.from({ length: 7 }, () => capitals);
+      const game = setup({ questions });
+      startToFirstQuestion(game);
+      const alice = ['b', 'b', 'b', 'b', 'a', 'b', 'b'] as const;
+      const bob = ['b', null, 'b', 'b', 'b', 'b', 'b'] as const;
+      for (let i = 0; i < questions.length; i += 1) {
+        playQuestion(game, i, { [ALICE]: alice[i], [BOB]: bob[i] });
+      }
+      const result = game.results[0];
+      expect(result.questionCount).toBe(7);
+      // la série de 3 donne un pouvoir et remet correctStreak à zéro :
+      // bestStreak, lui, continue de compter
+      expect(result.stats.map((s) => [s.userId, s.bestStreak])).toEqual([
+        [ALICE, 4],
+        [BOB, 5],
+      ]);
     });
   });
 

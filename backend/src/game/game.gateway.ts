@@ -253,10 +253,19 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
   }
 
   // fin de partie : enregistrement en base, le salon passe en FINISHED et
-  // les joueurs y restent (podium, rematch)
+  // les joueurs y restent (podium, rematch). XP et succès arrivent juste
+  // après game:over, une fois la transaction validée (game:rewards).
   private handleFinished(code: string, result: SessionResult): void {
     this.results
       .save(result)
+      .then((rewards) => {
+        if (!rewards) return; // déjà enregistrée : rien de neuf à annoncer
+        this.emitToRoom(code, 'game:rewards', {
+          ts: Date.now(),
+          gameId: result.gameId,
+          rewards,
+        });
+      })
       .catch((error: unknown) =>
         this.logger.error(
           `Could not save game ${result.gameId}`,

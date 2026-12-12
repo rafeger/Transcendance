@@ -2,6 +2,7 @@ import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import type { JwtPayload } from '../auth/jwt-auth.guard.js';
 import {
+  LeaderboardQueryDto,
   StatsPageQueryDto,
   type Leaderboard,
   type MatchHistory,
@@ -29,12 +30,15 @@ export class StatsController {
     return this.stats.getMatchHistory(userName, query.page);
   }
 
-  /** GET /api/leaderboard?page=1 — classement (points, puis victoires), 10 par page, et ma ligne. */
+  /**
+   * GET /api/leaderboard?page=1&sort=score|xp — classement par points (puis
+   * victoires, par défaut) ou par XP, 10 par page, et ma ligne.
+   */
   @Get('leaderboard')
   getLeaderboard(
-    @Query() query: StatsPageQueryDto,
+    @Query() query: LeaderboardQueryDto,
     @Req() req: Request & { user: JwtPayload },
   ): Promise<Leaderboard> {
-    return this.stats.getLeaderboard(query.page, req.user.sub);
+    return this.stats.getLeaderboard(query.page, req.user.sub, query.sort);
   }
 }

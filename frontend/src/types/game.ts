@@ -299,6 +299,55 @@ export interface GameOverPayload extends ServerStamp {
   gameId: number;
 }
 
+// --- Récompenses (gamification, #45) ---------------------------------------
+// Envoyées juste après game:over, une fois les résultats enregistrés en base
+// (XP et succès sont attribués dans la même transaction).
+
+/** XP gagnée, poste par poste. */
+export interface XpBreakdown {
+  /** Partie finie sans forfait. */
+  participation: number;
+  /** 10 par bonne réponse. */
+  correctAnswers: number;
+  victory: number;
+}
+
+/** Niveau d'un joueur et bornes de sa barre d'XP. */
+export interface LevelProgress {
+  /** XP totale. */
+  xp: number;
+  level: number;
+  /** XP totale au début du niveau actuel. */
+  levelXp: number;
+  /** XP totale pour atteindre le niveau suivant. */
+  nextLevelXp: number;
+}
+
+/** Un succès, tel qu'affiché. */
+export interface AchievementInfo {
+  code: string;
+  name: string;
+  description: string;
+  icon: string;
+}
+
+export interface PlayerRewards {
+  userId: number;
+  xpGained: number;
+  breakdown: XpBreakdown;
+  /** Niveau avant la partie : différent de progress.level = niveau gagné. */
+  previousLevel: number;
+  progress: LevelProgress;
+  /** Succès débloqués par cette partie. */
+  achievements: AchievementInfo[];
+}
+
+export interface GameRewardsPayload extends ServerStamp {
+  gameId: number;
+  /** Un par joueur de la partie (forfaits compris), compte supprimé exclu. */
+  rewards: PlayerRewards[];
+}
+
 export interface PlayerEventPayload extends ServerStamp {
   userId: number;
 }
@@ -374,6 +423,7 @@ export interface ServerToClientEvents {
   'question:reveal': (payload: RevealPayload) => void;
   'power:used': (payload: PowerUsedPayload) => void;
   'game:over': (payload: GameOverPayload) => void;
+  'game:rewards': (payload: GameRewardsPayload) => void;
   'player:disconnected': (payload: PlayerDisconnectedPayload) => void;
   'player:reconnected': (payload: PlayerEventPayload) => void;
   'player:forfeit': (payload: PlayerEventPayload) => void;

@@ -71,6 +71,24 @@ model User {
 
   totalScore   Int    @default(0)
   gamesPlayed  Int    @default(0)
+  xp           Int    @default(0) // XP totale ; le niveau s'en déduit (progression.ts, #45)
+  achievements UserAchievement[]
+
+  @@index([xp]) // classement par XP
+}
+
+// Succès débloqués (#45). Le catalogue (nom, description, condition) est dans
+// le code : src/progression/progression.ts ; ici, seulement qui a quoi et quand.
+model UserAchievement {
+  userId     Int
+  code       String // identifiant du succès dans le catalogue (ex. first_win)
+  unlockedAt DateTime @default(now())
+  gameId     Int? // partie qui l'a débloqué ; null si la partie est supprimée
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game       Game?    @relation(fields: [gameId], references: [id], onDelete: SetNull)
+
+  @@id([userId, code]) // un succès une seule fois par joueur
+  @@index([gameId])
 }
 
 model Game {
@@ -83,6 +101,7 @@ model Game {
   difficulty  Difficulty? // null = Mix (toutes difficultés)
   questions  GameQuestion[]
   players    GamePlayer[]
+  achievements UserAchievement[]
   startedAt   DateTime?
   endedAt     DateTime?
 
