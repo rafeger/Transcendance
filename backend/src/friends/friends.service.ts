@@ -14,6 +14,7 @@ import { PublicUserDto  } from '../users/users.dto.js';
 import { FriendshipStatus } from '../generated/prisma/enums.js';
 import { withAvatarUrl } from '../users/avatar.utils.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { EventsGateway } from '../events/events.gateway.js';
 
 const PUBLIC_USER_SELECT = {
   id: true,
@@ -34,18 +35,22 @@ const FRIENDSHIP_INCLUDE = {
 export class FriendsService {
     private readonly logger = new Logger(FriendsService.name);
     
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly eventsGateway: EventsGateway,
+    ) {}
     
     
     async sendRequest(userId: number, friendId: number): Promise<FriendshipDto> {
         if (userId === friendId) {
-            throw new BadRequestException;
+            throw new BadRequestException();
         }
+
         const user = await this.prisma.user.findUnique({
             where: { id: friendId },
         });
         if (!user) {
-            throw new NotFoundException();
+            throw new NotFoundException('User not found');
         }
         
         const existingFriend = await this.prisma.friendship.findFirst({
@@ -54,14 +59,21 @@ export class FriendsService {
             }
         });
         if (existingFriend) {
-            throw new ConflictException('You are already friends');
+            const message = existingFriend.status === 'PENDING'
+            ? 'A friend request is already pending'
+            : 'You are already friends'
+            throw new ConflictException(message);
         }
         
         const friendship = await this.prisma.friendship.create({
             data: { userId: userId, friendId: friendId, status: 'PENDING'},
             include: FRIENDSHIP_INCLUDE,
         });
-        return this.formatFriendship(friendship);
+
+        const formattedFriendship = this.formatFriendship(friendship);
+
+        this.eventsGateway.emitToUser(friendId, 'friend:request_received', formattedFriendship);
+        return formattedFriendship;
     }
     
     async acceptRequest(userId: number, requestId: number): Promise<{message: string} & FriendshipDto> {
@@ -85,9 +97,16 @@ export class FriendsService {
             include: FRIENDSHIP_INCLUDE,
         });
         
+        const formattedFriendship = this.formatFriendship(accepted);
+
+         this.eventsGateway.emitToUser(accepted.userId, 'friend:request_accepted', { 
+            message: `${accepted.friend.userName} accepted your friend request`, 
+            ...formattedFriendship
+        });
+
         return { 
             message: `${accepted.user.userName} has been added to your profile`, 
-            ...this.formatFriendship(accepted)
+            ...formattedFriendship
         };
     }
     
@@ -129,9 +148,15 @@ export class FriendsService {
         await this.prisma.friendship.delete({
             where: { id: existingFriend.id},
         });
-        // message: `${friend.displayName} has been removed from your list`
-        return {  deleted: true };
         
+        // message: `${friend.displayName} has been removed from your list`
+        // On notifie l'ami supprimé (friendId) pour que sa liste se mette à jour en direct
+        this.eventsGateway.emitToUser(friendId, 'friend:removed', {
+            friendshipId: existingFriend.id,
+            removedByUserId: userId,
+        });
+
+        return {  deleted: true };
     }
 
     async getReceivedRequests(userId: number): Promise<FriendshipDto[]> {

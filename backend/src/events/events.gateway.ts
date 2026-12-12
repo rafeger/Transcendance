@@ -400,7 +400,7 @@ export class EventsGateway
   }
 
   // sends message to all sockets of one
-  private emitToUser(userId: number, event: string, data: object): void {
+  public emitToUser(userId: number, event: string, data: Record<string, any>): void {
     for (const socket of this.registry.getSockets(userId)) {
       socket.emit(event, data);
     }
