@@ -175,7 +175,7 @@ function Profile() {
 
             <div className="mt-4">
                 <Button type="button" variant="primary" size="md" 
-                onClick={() => setAddFriend(!addFriend)}>Add a friend</Button>
+                onClick={() => setAddFriend(!addFriend)}>{t('profile.add_friend')}</Button>
 
                 {addFriend && (
                     <form onSubmit={handleFriend} 
@@ -186,7 +186,7 @@ function Profile() {
                         className="min-w-0 rounded-lg border border-border
                         bg-surface p-2 text-fg" />
 
-                        <Button type="submit" variant="primary" size="md">Send</Button>
+                        <Button type="submit" variant="primary" size="md">{t('profile.send')}</Button>
                     </form>
                 )}
             </div>
@@ -198,7 +198,7 @@ function Profile() {
                     <h2 className="text-2xl font-bold">Informations</h2>
                     {!isEdit && (
                         <Button type="button" onClick={handleEdit}
-                        variant="primary" size="md">Modify Profile</Button>
+                        variant="primary" size="md">{t('profile.modify')}</Button>
                     )}
                 </div>
 
@@ -212,15 +212,15 @@ function Profile() {
                         error={errors.bio?.message} />
 
                         <Button type="submit" variant="secondary"
-                        size="md" className="mr-2">Submit</Button>
+                        size="md" className="mr-2">{t('profile.submit')}</Button>
 
                         <Button type="button" onClick={handleCancel}
-                        variant="danger" size="md">Cancel</Button>
+                        variant="danger" size="md">{t('profile.cancel')}</Button>
                     </form>
                 ) : (
                     <div className="mt-6 space-y-4 p-2">
-                        <p>Username: {profile.username || "No information"}</p>
-                        <p>Biography: {profile.bio || "No information"}</p>
+                        <p>{t('profile.label_username')}: {profile.username || t('profile.no_info')}</p>
+                        <p>{t('profile.bio')}: {profile.bio || t('profile.no_info')}</p>
                     </div>
                 )}
             </section>
@@ -254,21 +254,21 @@ function Profile() {
                 </div>
 
                 {statsError ? (
-                    <p className="mt-4 text-error">Could not load your stats.</p>
+                    <p className="mt-4 text-error">{t('profile.stats_cards.error_stats')}</p>
                 ) : !stats ? (
-                    <p className="mt-4">Loading…</p>
+                    <p className="mt-4">{t('profile.stats_cards.loading')}</p>
                 ) : (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 mt-4">
-                        <StatCard title="Games played" value={stats.gamesPlayed} />
-                        <StatCard title="Games won" value={stats.wins} />
-                        <StatCard title="Win rate" value={winRate} />
-                        <StatCard title="Best score" value={stats.bestScore} />
-                        <StatCard title="Correct answers"
+                        <StatCard title={t('profile.stats_cards.games_played')} value={stats.gamesPlayed} />
+                        <StatCard title={t('profile.stats_cards.games_won')} value={stats.wins} />
+                        <StatCard title={t('profile.stats_cards.win_rate')} value={winRate} />
+                        <StatCard title={t('profile.stats_cards.best_score')} value={stats.bestScore} />
+                        <StatCard title={t('profile.stats_cards.correct_answers')}
                         value={stats.correctRate === null ? "—" : `${stats.correctRate}%`} />
-                        <StatCard title="Average answer time"
+                        <StatCard title={t('profile.stats_cards.average')}
                         value={stats.avgResponseMs === null ? "—" : `${(stats.avgResponseMs / 1000).toFixed(1)} s`} />
-                        <StatCard title="Total points" value={stats.totalScore} />
-                        <StatCard title="Favorite category" value={stats.favoriteCategory ?? "—"} />
+                        <StatCard title={t('profile.stats_cards.total_pts')} value={stats.totalScore} />
+                        <StatCard title={t('profile.stats_cards.favorite_category')} value={stats.favoriteCategory ?? "—"} />
                     </div>
                 )}
             </section>

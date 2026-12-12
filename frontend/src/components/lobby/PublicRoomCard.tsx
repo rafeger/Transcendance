@@ -1,4 +1,5 @@
 import type { RoomSummary } from "../../types/room";
+import { useTranslation } from "react-i18next";
 
 type Props = {
     room: RoomSummary;
@@ -7,6 +8,7 @@ type Props = {
 };
 
 export default function PublicRoomCard({ room, onJoin, disabled = false }: Props) {
+    const { t } = useTranslation();
     const isFull = room.playerCount >= room.maxPlayers;
 
     return (

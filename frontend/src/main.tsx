@@ -6,6 +6,7 @@ import { ThemeProvider } from './contexts/ThemeContext.tsx';
 import { AuthProvider } from './contexts/AuthContextValue.tsx';
 import App from './App.tsx'
 import "./index.css";
+import './i18n.ts';
 import { RoomProvider } from './contexts/RoomContextValue.tsx';
 import { GameProvider } from './contexts/GameContextValue.tsx';
 import { ToastProvider } from './components/ui/ToastProvider.tsx';

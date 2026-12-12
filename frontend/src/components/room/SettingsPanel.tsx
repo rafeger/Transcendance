@@ -1,6 +1,7 @@
 import type { RoomSettings } from "../../types/game";
 import { DIFFICULTY_LABELS, useCategories } from "../../lib/categories";
 import SettingsFields from "./SettingsFields";
+import { useTranslation } from "react-i18next";
 
 type SettingsPanelProps = {
     settings: RoomSettings;
@@ -12,6 +13,7 @@ type SettingsPanelProps = {
 // Réglages de la partie dans la salle d'attente. L'hôte les modifie (chaque
 // changement est envoyé au serveur avec room:settings) ; les autres les voient.
 function SettingsPanel({ settings, isHost, disabled = false, onChange }: SettingsPanelProps) {
+    const { t } = useTranslation();
     const { data: categories = [] } = useCategories();
 
     if (isHost) {

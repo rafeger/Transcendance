@@ -4,6 +4,7 @@ import { BiSolidTrophy } from 'react-icons/bi';
 import { GiBrain } from 'react-icons/gi';
 import { SiQuizlet } from 'react-icons/si';
 import { Card, Button } from '../components/ui';
+import { useTranslation } from 'react-i18next';
 
 
 function Home() {
@@ -18,7 +19,7 @@ function Home() {
         font-semibold text-purple-500 dark:border-white/20 dark:bg-purple-700 dark:text-pink-500
         papyrus:border-border papyrus:bg-surface papyrus:text-brand-2"
         >
-          The challenge begins here
+          {t('home.challenge_begins')}
         </span>
 
         <h1 className="mt-8 mb-12 max-w-4xl text-4xl font-extrabold tracking-tight text-purple-500

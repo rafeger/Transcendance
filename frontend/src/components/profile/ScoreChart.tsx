@@ -24,7 +24,7 @@ function ScoreChart({ scores }: Props) {
 
     return (
         <div className='mt-6 rounded-xl border border-muted bg-surface p-4'>
-            <h2 className='mb-4 text-xl font-bold'>Score evolution</h2>
+            <h2 className='mb-4 text-xl font-bold'>{t('profile.score_chart.title')}</h2>
 
             <div className='h-72 w-full'>
                 <ResponsiveContainer width="100%" height="100%">

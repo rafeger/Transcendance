@@ -1,5 +1,6 @@
 import type { MatchSummary } from "../../types/stats";
 import { Button, Card } from "../ui";
+import { useTranslation } from "react-i18next";
 
 type Props = {
     matches: MatchSummary[];
@@ -20,9 +21,10 @@ function resultOf(match: MatchSummary): string {
 
 // Historique des parties, 10 par page (la pagination est faite par le serveur).
 function History({ matches, userName, page, totalPages, onPageChange }: Props) {
+    const { t } = useTranslation();
     return (
         <section className="mt-10">
-            <h2 className="mb-6 text-2xl font-bold">Match history</h2>
+            <h2 className="mb-6 text-2xl font-bold">{t('profile.history.title')}</h2>
 
             {matches.length === 0 ? (
                 <p className="text-center text-muted">No match played yet.</p>
@@ -37,12 +39,12 @@ function History({ matches, userName, page, totalPages, onPageChange }: Props) {
                             <div>
                                 <p>{match.date ? new Date(match.date).toLocaleDateString("fr-FR") : "—"}
                                     {" · "}{match.category ?? "Mix"}{match.difficulty && ` · ${match.difficulty}`}</p>
-                                <p>Opponents: {opponents.map((p) => p.userName).join(", ") || "—"}</p>
+                                <p>{t('profile.history.opponents')}: {opponents.map((p) => p.userName).join(", ") || "—"}</p>
                             </div>
 
                             <div className="text-right">
                                 <p>Score: {match.score} - {bestOpponent}</p>
-                                <p>{resultOf(match)} · {match.correctCount}/{match.questionCount} correct</p>
+                                <p>{resultOf(match)} · {match.correctCount}/{match.questionCount} {t('profile.history.correct')}</p>
                             </div>
                         </div>
                     </Card>
@@ -54,7 +56,7 @@ function History({ matches, userName, page, totalPages, onPageChange }: Props) {
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
                     <Button type="button" variant="secondary"
                     disabled={page === 1}
-                    onClick={() => onPageChange(page - 1)}>Previous</Button>
+                    onClick={() => onPageChange(page - 1)}>{t('profile.history.previous')}</Button>
 
                     {Array.from({ length: totalPages }, (_, index) => index + 1).map((n) => (
                         <Button key={n} type="button"
@@ -64,7 +66,7 @@ function History({ matches, userName, page, totalPages, onPageChange }: Props) {
 
                     <Button type="button" variant="secondary"
                     disabled={page === totalPages}
-                    onClick={() => onPageChange(page + 1)}>Next</Button>
+                    onClick={() => onPageChange(page + 1)}>{t('profile.history.next')}</Button>
                 </div>
                 )}
             </>

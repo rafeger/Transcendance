@@ -1,4 +1,5 @@
 import type { GameView } from "../../lib/gameReducer";
+import { useTranslation } from "react-i18next";
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
 
@@ -12,6 +13,7 @@ type ScoreboardProps = {
 // Classement en direct : score, qui a répondu à la question en cours,
 // points gagnés à la révélation, déconnexions et forfaits.
 function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
+    const { t } = useTranslation();
     const ids = [...new Set([...playerIds, ...Object.keys(game.scores).map(Number)])];
     const rows = ids
         .map((userId) => ({
@@ -49,11 +51,11 @@ function Scoreboard({ game, playerIds, myId }: ScoreboardProps) {
                             />
                         <div className="flex flex-1 items-center gap-2 overflow-hidden">
                             <span className="truncate">
-                                {row.player?.displayName ?? `Player ${row.userId}`}
-                                {row.userId === myId && " (You)"}
+                                {row.player?.displayName ?? `${t('scoreboard.player')} ${row.userId}`}
+                                {row.userId === myId && t('scoreboard.you')}
                             </span>
                             <span
-                                title={isPlayerOnline ? "Online" : "Disconnected"}
+                                title={isPlayerOnline ? t('scoreboard.online') : t('scoreboard.disconnected')}
                                 className={`h-2.5 w-2.5 shrink-0 rounded-full ${
                                     isPlayerOnline ? "bg-green-500" : "bg-red-500"}`}
                             />

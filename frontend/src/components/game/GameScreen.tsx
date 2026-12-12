@@ -15,6 +15,7 @@ import Scoreboard from "./Scoreboard";
 import TournamentBracket from "./TournamentBracket";
 import { matchName } from "../../lib/tournament";
 import { Champion, DuelOver } from "./TournamentResult";
+import { useTranslation } from "react-i18next";
 
 const DIFFICULTY_STYLE = {
     easy: "bg-green-600/30 text-green-200 papyrus:bg-good/15 papyrus:text-good",
@@ -26,6 +27,7 @@ const DIFFICULTY_STYLE = {
 // dans le LOBBY. Tout vient du serveur via useGame() ; cet écran ne fait
 // qu'afficher et envoyer les réponses.
 function GameScreen({ room }: { room: RoomState }) {
+    const { t } = useTranslation();
     const { game, submitAnswer, activatePower } = useGame();
     const { user } = useAuth();
     const { rematch, leaveRoom } = useRoom();
@@ -95,12 +97,12 @@ function GameScreen({ room }: { room: RoomState }) {
             if (announced.current.has(key)) continue;
             announced.current.add(key);
             if (used.userId === myId || serverNow - used.ts > 2_000) continue;
-            const name = game.players[used.userId]?.displayName ?? "A player";
+            const name = game.players[used.userId]?.displayName ?? t('game_screen.a_player');
             showToast({
                 variant: "info",
                 message: used.power === "freeze"
-                    ? `❄️ ${name} froze their timer (+5 s).`
-                    : `½ ${name} used a 50/50.`,
+                    ? `❄️ ${name} ${t('game_screen.message_froze')} (+5 s).`
+                    : `½ ${name} ${t('game_screen.message_used')} 50/50.`,
             });
         }
     }, [game.powersUsed, game.players, game.offset, myId, showToast]);
@@ -185,6 +187,7 @@ function GameScreen({ room }: { room: RoomState }) {
 
 function CountdownView({ countdownAt, offset }: { countdownAt: number | null; offset: number }) {
     const remaining = useRemainingMs(countdownAt, offset);
+    const { t } = useTranslation();
     return (
         <section className="flex min-h-64 flex-col items-center justify-center rounded-2xl bg-panel p-8 shadow-sm"
         aria-live="polite">
@@ -221,6 +224,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower, spe
     const latestFrozen = othersFrozen.length ? Math.max(...othersFrozen.map((u) => u.deadline)) : null;
     const frozenWait = useRemainingMs(reveal ? null : latestFrozen, game.offset);
     const frozenNames = othersFrozen.map((u) => game.players[u.userId]?.displayName ?? "A player").join(", ");
+    const { t } = useTranslation();
 
     return (
         <section className="rounded-2xl bg-panel p-5 shadow-sm sm:p-6">
@@ -266,13 +270,13 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower, spe
                     ? (reveal ? "Answer revealed." : "Watching: the players are answering…")
                     : reveal
                     ? (myResult?.correct
-                        ? `Correct! +${myResult.points} points`
+                        ? `${t('game_screen.correct')} +${myResult.points} ${t('game_screen.pts')}`
                         : myResult?.choiceId
-                          ? "Wrong answer."
-                          : "Time is up, no answer.") + (myResult?.powerGranted ? " You earned a power!" : "")
+                          ? t('game_screen.wrong')
+                          : t('game_screen.time_up')) + (myResult?.powerGranted ? t('game_screen.power') : "")
                     : game.myAnswer
-                      ? "Answer locked, waiting for the others…"
-                      : "Press 1 to 4 or click an answer."}
+                      ? t('game_screen.locked')
+                      : t('game_screen.click')}
             </p>
         </section>
     );

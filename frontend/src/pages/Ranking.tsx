@@ -3,6 +3,7 @@ import { Card, Button } from "../components/ui";
 import { useAuth } from "../contexts/useAuth";
 import { useLeaderboard } from "../lib/stats";
 import type { LeaderboardLine, LeaderboardSort } from "../types/stats";
+import { useTranslation } from "react-i18next";
 
 const SORTS: { value: LeaderboardSort; label: string }[] = [
     { value: "score", label: "Points" },
@@ -25,6 +26,7 @@ function Ranking() {
     const { data, isError } = useLeaderboard(currentPage, sort);
     const me = data?.me ?? null;
     const totalPages = Math.max(1, data?.meta.totalPages ?? 1);
+    const { t } = useTranslation();
 
     return (
         <main className="min-h-screen bg-page px-4 py-12">
@@ -46,7 +48,7 @@ function Ranking() {
                     </div>
                 </div>
                 <Card padding="md" className="mb-8 bg-surface">
-                    <h2 className="mb-3 text-xl font-semibold">Your ranking</h2>
+                    <h2 className="mb-3 text-xl font-semibold">{t('ranking.ranking_text')}</h2>
 
                     {me ? (
                         <div className="flex items-center justify-between">
@@ -69,7 +71,7 @@ function Ranking() {
                 </Card>
 
                 <Card padding="md" className='bg-surface'>
-                    <h2 className="mb-6 text-xl font-semibold">Global ranking</h2>
+                    <h2 className="mb-6 text-xl font-semibold">{t('ranking.global')}</h2>
                     {data && data.data.length === 0 && (
                         <p className="text-center text-muted">
                             {sort === "xp" ? "Nobody has earned XP yet." : "No finished game yet."}
@@ -107,7 +109,7 @@ function Ranking() {
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
                         <Button type="button" variant="secondary"
                         disabled={currentPage === 1}
-                        onClick={() => setCurrentPage((page) => page - 1)}>Previous</Button>
+                        onClick={() => setCurrentPage((page) => page - 1)}>{t('ranking.previous')}</Button>
 
                         {Array.from({ length: totalPages }, (_, index) => index + 1)
                         .map((page) => (
@@ -118,7 +120,7 @@ function Ranking() {
 
                         <Button type="button" variant="secondary"
                         disabled={currentPage === totalPages}
-                        onClick={() => setCurrentPage((page) => page + 1)}>Next</Button>
+                        onClick={() => setCurrentPage((page) => page + 1)}>{t('ranking.next')}</Button>
                     </div>
                 </Card>
             </div>

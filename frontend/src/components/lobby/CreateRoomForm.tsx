@@ -9,6 +9,7 @@ import {
     type RoomSettings,
 } from "../../types/game";
 import SettingsFields from "../room/SettingsFields";
+import { useTranslation } from "react-i18next";
 
 // const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 // const NAME_MAX_LENGTH = 30;
@@ -19,6 +20,7 @@ type CreateRoomProps = {
 };
 
 function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
+    const { t } = useTranslation();
     const [name, setName] = useState("");
     const [maxPlayers, setMaxPlayers] = useState(4);
     const [isPublic, setIsPublic] = useState(true);
@@ -47,15 +49,15 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
 
     return (
         <section>
-            <h2 className="text-2xl font-bold">Create a Room</h2>
+            <h2 className="text-2xl font-bold">{t('create_room.title_create')}</h2>
             <p className="mt-2 text-sm">
-                Create a room and invite your friends to play
+                {t('create_room.text_create')}
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4 mt-6">
                 <div>
-                    <Input label="Room name" id="roomName" type="text" value={name}
-                    placeholder="Enter a room name"
+                    <Input label={t('create_room.label_name')} id="roomName" type="text" value={name}
+                    placeholder={t('create_room.placeholder_name')}
                     onChange={(e) => setName(e.target.value)} />
 
                     {error && (
@@ -84,7 +86,7 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 </div>
 
                 <fieldset>
-                    <legend className="mb-2 font-semibold">Game settings</legend>
+                    <legend className="mb-2 font-semibold">{t('create_room.game_settings')}</legend>
                     <SettingsFields settings={settings} disabled={submitting} onChange={setSettings} />
                     <p className="mt-2 text-xs text-muted">
                         You can still change them in the waiting room.
@@ -94,11 +96,10 @@ function CreateRoomForm({ onCreate, submitting = false }: CreateRoomProps) {
                 <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" checked={isPublic}
                     onChange={(e) => setIsPublic(e.target.checked)} />
-                    Public room (listed in the lobby). Otherwise, only people
-                    with the code can join.
+                    {t('create_room.checkbox')}
                 </label>
 
-                <Button type="submit" loading={submitting}>Create room</Button>
+                <Button type="submit" loading={submitting}>{t('create_room.title_create')}</Button>
             </form>
         </section>
     );

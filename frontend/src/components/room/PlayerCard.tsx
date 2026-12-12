@@ -1,4 +1,5 @@
 import type { RoomPlayer } from "../../types/room";
+import { useTranslation } from "react-i18next";
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
 
 type PlayerCardProps = {
@@ -10,7 +11,7 @@ type PlayerCardProps = {
 
 
 function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardProps) {
-
+    const { t } = useTranslation();
     const isPlayerOnline = player.connected !== false;
 
     return (
@@ -28,11 +29,11 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
                     <div className="flex items-center gap-2">
                         <p className="font-semibold">
                             {player.displayName}
-                            {isCurrentPlayer && " (You)"}
+                            {isCurrentPlayer && ` ${t('player_card.you')}`}
                         </p>
 
                         <span 
-                            title={isPlayerOnline ? "Online" : "Disconnected"}
+                            title={isPlayerOnline ? t('player_card.online') : t('player_card.disconnected')}
                             className={`h-2.5 w-2.5 rounded-full ${
                                 isPlayerOnline ? "bg-green-500" : "bg-red-500"
                                 }`}
@@ -61,10 +62,10 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
                 }`}
                 >
                     {!isPlayerOnline
-                        ? "Offline" 
+                        ? t('player_card.disconnected')
                         : player.ready 
-                            ? "Ready" 
-                            : "Not ready"}
+                            ? t('waiting_room.ready')
+                            : t('waiting_room.not_ready')}
                 </span>
 
                 {isHost && onRemove && (

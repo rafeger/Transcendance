@@ -22,7 +22,7 @@ function CategoryChart({ categories }: Props) {
     return (
         <section className="mt-6 rounded-xl border border-muted bg-surface p-4">
             <h2 className="mb-4 text-xl font-bold">
-                Games by category
+                {t('profile.category_chart.title')}
             </h2>
 
             <div className="h-80 w-full">

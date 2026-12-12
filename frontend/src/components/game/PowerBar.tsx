@@ -1,4 +1,5 @@
 import { POWER_STREAK, type PowerKind, type PowerLine, type PowerUse, type QuestionType } from "../../types/game";
+import { useTranslation } from "react-i18next";
 
 type PowerBarProps = {
     /** Ma réserve et mes séries (undefined avant la 1re révélation). */
@@ -24,13 +25,14 @@ const BUTTON =
 // Pouvoirs (GAME_SPEC §1.7) : une série de 3 bonnes réponses (ou de 3 ratées)
 // en donne un, à utiliser avant de répondre : 50/50 ou gel du chrono.
 function PowerBar({ line, myPower, questionType, canUse, justEarned, pending, isLastQuestion, onUse }: PowerBarProps) {
+    const { t } = useTranslation();
     let content;
     if (myPower) {
         content = (
             <p className="text-info">
                 {myPower.power === "freeze"
-                    ? "❄️ Time frozen: your timer stops for 5 seconds."
-                    : "½ 50/50 used: two wrong answers are gone."}
+                    ? t('power_bar.froze')
+                    : t('power_bar.50/50')}
             </p>
         );
     } else if (justEarned) {
@@ -71,12 +73,13 @@ function PowerBar({ line, myPower, questionType, canUse, justEarned, pending, is
 
 // « 2/3 correct in a row » : où j'en suis de la prochaine série
 function StreakProgress({ line }: { line: PowerLine | undefined }) {
+    const { t } = useTranslation();
     const correct = line?.correctStreak ?? 0;
     const missed = line?.missedStreak ?? 0;
     const count = Math.max(correct, missed);
     const text = count === 0
-        ? `Next power: ${POWER_STREAK} correct (or ${POWER_STREAK} missed) answers in a row.`
-        : `Next power: ${count}/${POWER_STREAK} ${correct >= missed ? "correct" : "missed"} in a row.`;
+        ? `${t('power_bar.next_power')}: ${POWER_STREAK} ${t('power_bar.correct_or')} ${POWER_STREAK} ${t('power_bar.missed_answers')}`
+        : `${t('power_bar.next_power')}: ${count}/${POWER_STREAK} ${correct >= missed ? t('power_bar.correct') : t('power_bar.missed')} ${t('power_bar.in_a_row')}`;
     return (
         <p className="flex items-center gap-2 text-fg/80">
             <span aria-hidden="true" className="flex gap-1">
