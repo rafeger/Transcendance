@@ -15,14 +15,14 @@ function ProgressBar({ level, currentXP, requiredXP }: ProgressBarProps) {
                 </div>
 
                 <span className="rounded-lg bg-purple-500/20 px-3 py-2 font-bold
-                text-purple-500">{currentXP} / {requiredXP} XP</span>
+                text-purple-500 papyrus:bg-raised papyrus:text-brand-2">{currentXP} / {requiredXP} XP</span>
             </div>
 
             <div className="h-4 w-full overflow-hidden rounded-full bg-slate-200
-            dark:bg-slate-700" role="progressbar" aria-valuenow={progress}
+            dark:bg-slate-700 papyrus:bg-raised" role="progressbar" aria-valuenow={progress}
             aria-valuemin={0} aria-valuemax={100} aria-label="XP Progress">
                 <div className="h-full rounded-full bg-gradient-to-r from-purple-500
-                to-cyan-400 transition-all duration-700"
+                to-cyan-400 transition-all duration-700 papyrus:from-brand-1 papyrus:to-primary"
                 style={{ width: `${progress}%` }} />
             </div>
 

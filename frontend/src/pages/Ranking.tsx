@@ -1,23 +1,19 @@
 import { useState } from "react";
 import { Card, Button } from "../components/ui";
 import { useAuth } from "../contexts/useAuth";
-import { useTheme } from "../contexts/ThemeContext";
 import { useLeaderboard } from "../lib/stats";
 
 // Classement réel (API #28) : par points, puis victoires ; 10 joueurs par
 // page, et ma ligne à part.
 function Ranking() {
     const { user } = useAuth();
-    const { isDark } = useTheme();
     const [currentPage, setCurrentPage] = useState(1);
     const { data, isError } = useLeaderboard(currentPage);
     const me = data?.me ?? null;
     const totalPages = Math.max(1, data?.meta.totalPages ?? 1);
 
     return (
-        <main className={`min-h-screen px-4 py-12 ${isDark ?
-    "bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700" :
-    "bg-gradient-to-r bg-blue-200 via-cyan-200 to-emerald-200"}`}>
+        <main className="min-h-screen bg-page px-4 py-12">
             <div className="mx-auto max-w-5xl">
                 <h1 className="mb-8 text-3xl font-bold">LeaderBoard</h1>
                 <Card padding="md" className="mb-8 bg-surface">

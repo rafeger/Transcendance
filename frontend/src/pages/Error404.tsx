@@ -12,12 +12,12 @@ function Error404() {
 
   }
   return (
-    <main className="flex flex-col min-h-screen bg-slate-950 text-white px-4 py-16 justify-center text-center">
+    <main className="stay-dark flex flex-col min-h-screen bg-bg text-fg px-4 py-16 justify-center text-center">
       <span className="text-8xl font-extrabold tracking-tight">404</span>
       <h1 className="text-8xl font-extrabold tracking-tight">
         Page not found!
       </h1>
-      <p className="mt-4 max-w-md leading-7 text-slate-400 mx-auto mt-8">
+      <p className="mt-4 max-w-md leading-7 text-muted mx-auto mt-8">
         Oops! The page you're looking for doesn't exist or has been moved.
       </p>
 
