@@ -124,6 +124,7 @@ function GameScreen({ room }: { room: RoomState }) {
 
                     {game.phase === "FINISHED" && game.over ? (
                         <Podium over={game.over} players={game.players} myId={myId}
+                        rewards={game.rewards?.rewards.find((r) => r.userId === myId)}
                         isHost={isHost} hostName={host?.displayName} pending={pending}
                         onRematch={handleRematch} onLeave={handleLeave} />
                     ) : game.phase === "QUESTION" || game.phase === "REVEAL" ? (
