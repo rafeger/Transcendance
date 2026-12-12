@@ -14,6 +14,8 @@ type FriendCardProps = {
 }
 
 function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefuse, onAdd }: FriendCardProps) {
+    
+    if (!friend) return null;
     const isFriendOnline = friend.connected !== false;
 
         return (
