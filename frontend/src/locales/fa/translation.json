@@ -1,0 +1,168 @@
+{
+    "home": {
+        "challenge_begins": "چالش از اینجا آغاز می‌شود",
+        "test_knowledges": "دانش خود را بسنجید.",
+        "begin": "شروع بازی",
+        "title_knowledges": "دانش",
+        "text_knowledges": "موضوعات جدیدی را کشف کنید",
+        "title_scores": "امتیازها",
+        "text_scores": "نتایج بگیرید و پیشرفت خود را دنبال کنید!",
+        "title_challenges": "چالش‌ها",
+        "text_challenges": "دانش خود را به آزمون بگذارید"
+    },
+    "quiz": {
+        "text_join": "به دوستانتان بپیوندید و برای بازی آماده شوید!"
+    },
+    "create_room": {
+        "title_create": "ساخت اتاق",
+        "text_create": "یک اتاق بسازید و دوستانتان را به بازی دعوت کنید",
+        "label_name": "نام اتاق",
+        "placeholder_name": "یک نام برای اتاق وارد کنید",
+        "label_max_players": "حداکثر بازیکنان",
+        "players": "{{count}} بازیکن",
+        "checkbox": "اتاق عمومی (در لابی فهرست می‌شود). در غیر این صورت، فقط افراد دارای کد می‌توانند بپیوندند."
+    },
+    "join_room": {
+        "title": "پیوستن به اتاق",
+        "text": "برای پیوستن به دوستانتان کد آزمون را وارد کنید",
+        "text_notif": "شما در اتاق هستید",
+        "button": "بازگشت به اتاق من",
+        "waiting": "در انتظار",
+        "host": "میزبان",
+        "players": "بازیکنان",
+        "room_full": "اتاق پر است",
+        "join_room": "پیوستن به اتاق",
+        "placeholder": "کد آزمون را وارد کنید",
+        "public": "اتاق‌های عمومی",
+        "available": "اتاق در دسترس",
+        "no_public": "هنوز اتاق عمومی‌ای وجود ندارد. یکی بسازید!"
+    },
+    "profile": {
+        "add_friend": "افزودن دوست",
+        "placeholder_friend": "نام کاربری را وارد کنید...",
+        "send": "ارسال",
+        "modify": "ویرایش نمایه",
+        "label_username": "نام کاربری",
+        "bio": "بیوگرافی",
+        "label_bio": "بیوگرافی (اختیاری)",
+        "submit": "ثبت",
+        "cancel": "انصراف",
+        "no_info": "بدون اطلاعات",
+        "stats": "آمار",
+        "informations": "اطلاعات",
+        "stats_error": "بارگذاری آمار ممکن نشد.",
+        "loading": "در حال بارگذاری…",
+
+        "progress_bar": {
+            "level": "سطح",
+            "until": "XP تا سطح بعدی"
+        },
+
+        "stats_cards": {
+            "games_played": "بازی‌های انجام‌شده",
+            "games_won": "بازی‌های برده‌شده",
+            "win_rate": "نرخ برد",
+            "best_score": "بهترین امتیاز",
+            "correct_answers": "پاسخ‌های درست",
+            "avg_time": "میانگین زمان پاسخ",
+            "total_points": "امتیاز کل",
+            "favorite_category": "دسته‌بندی محبوب"
+        },
+
+        "score_chart": {
+            "no_data": "داده‌ای برای مسابقه موجود نیست",
+            "title": "روند امتیاز"
+        },
+
+        "category_chart": {
+            "title": "بازی‌ها بر اساس دسته‌بندی"
+        },
+
+        "history": {
+            "title": "تاریخچه مسابقات",
+            "no_match": "هنوز مسابقه‌ای انجام نشده است.",
+            "opponents": "حریفان",
+            "rank": "رتبه",
+            "previous": "قبلی",
+            "next": "بعدی"
+        }
+    },
+    "ranking": {
+        "leaderboard": "جدول رده‌بندی",
+        "ranking_text": "رتبه شما",
+        "pts": "امتیاز",
+        "games": "بازی",
+        "won": "برد",
+        "finish_to_rank": "برای ورود به رتبه‌بندی یک بازی را به پایان برسانید.",
+        "no_finished": "هنوز بازی تمام‌شده‌ای وجود ندارد.",
+        "you": "(شما)",
+        "loading": "در حال بارگذاری…",
+        "unavailable": "رده‌بندی در دسترس نیست",
+        "global": "رده‌بندی کلی",
+        "previous": "قبلی",
+        "next": "بعدی"
+    },
+    "auth": {
+        "sign_in_title": "خوش آمدید!",
+        "sign_up_title": "ایجاد حساب کاربری",
+        "button_sign_in": "ورود",
+        "button_sign_up": "ثبت‌نام",
+        "login42": "ورود با ۴۲",
+        "username": "نام کاربری",
+        "email": "ایمیل",
+        "password": "رمز عبور",
+        "login": "ورود",
+        "register": "ثبت‌نام",
+        "placeholder_name": "نام کاربری شما",
+        "placeholder_email": "ایمیل شما",
+        "placeholder_password": "رمز عبور شما"
+    },
+    "header": {
+        "settings": "تنظیمات",
+        "light": "روشن",
+        "dark": "تیره",
+        "open_menu": "باز کردن منو",
+        "theme": "پوسته",
+        "language": "زبان",
+        "home": "خانه",
+        "quiz": "آزمون",
+        "lobby": "لابی",
+        "profile": "نمایه",
+        "friends": "دوستان",
+        "ranking": "رده‌بندی"
+    },
+    "game": {
+        "draw": "مساوی شد!",
+        "winner": "{{name}} برنده شد!",
+        "you_finished": "شما با رتبه #{{rank}} و {{score}} امتیاز ({{correct}} پاسخ درست) به پایان رساندید.",
+        "podium": "سکوی قهرمانی",
+        "final_ranking": "رتبه‌بندی نهایی",
+        "correct": "{{count}} درست",
+        "left": "خارج شد",
+        "play_again": "بازی دوباره",
+        "waiting_rematch": "در انتظار شروع بازی جدید توسط {{host}}…",
+        "the_host": "میزبان",
+        "leave_room": "خروج از اتاق",
+        "quiz_finished": "آزمون تمام شد!",
+        "your_score": "امتیاز شما: {{score}}/{{total}}",
+        "question_progress": "سؤال: {{current}} / {{total}}",
+        "finish_quiz": "پایان آزمون",
+        "next_question": "سؤال بعدی"
+    },
+    "avatar": {
+        "change": "تغییر آواتار",
+        "remove": "حذف",
+        "save": "ذخیره",
+        "cancel": "انصراف",
+        "preview_hint": "پیش‌نمایش: پیش از ذخیره، برش را بررسی کنید.",
+        "formats_hint": "PNG، JPEG یا WebP — به‌صورت مربع بریده می‌شود.",
+        "err_format": "فرمت‌های مجاز: PNG، JPEG یا WebP.",
+        "err_too_large": "تصویر خیلی بزرگ است (حداکثر ۱۰ مگابایت).",
+        "err_unreadable": "خواندن این تصویر ممکن نشد."
+    },
+    "footer": {
+        "right": "تمامی حقوق محفوظ است.",
+        "privacy": "سیاست حفظ حریم خصوصی",
+        "terms": "شرایط استفاده"
+    }
+}
