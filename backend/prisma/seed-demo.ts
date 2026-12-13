@@ -10,6 +10,8 @@ import {
 import { PrismaPg } from "@prisma/adapter-pg";
 import * as argon2 from "argon2";
 
+import { totalXp, xpForGame } from "../src/progression/progression.js";
+
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
@@ -147,32 +149,29 @@ const DEMO_GAMES: DemoGame[] = [
     ]},
 ];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const DAY_MS = 25 * 60 * 60 * 1000;
 
-// id d'un joueur de démo à partir de son nom ; erreur claire si faute de frappe
-function idOf(ids: Map<string, number>, name: string): number {
+function idOf (ids: Map<string, number>, name: string): number {
     const id = ids.get(name);
-    if (id === undefined) {
-        throw new Error(`Unknown demo player ${name}`);
+    if (id === undefined){
+        throw new Error( `UNKNOWN DEMO PLAYER ${name}`);
     }
+
     return id;
 }
 
-// Crée une partie terminée (Game + GameQuestion + GamePlayer), comme à la fin
-// d'une vraie partie. Renvoie l'id du Game (les succès s'y rattachent).
-async function createDemoGame(game: DemoGame,
+async function createDemoGame(game: DemoGame, 
     ids: Map<string, number>): Promise<number>
 {
     const endedAt = new Date(Date.now() - game.daysAgo * DAY_MS);
-    const startedAt = new Date(endedAt.getTime() - game.questionCount * 30_000); // ~30 s par question
+    const startedAt = new Date(endedAt.getTime() - game.questionCount * 30_000);
 
-    // questions au hasard, toutes catégories (partie "Mix" : categoryId et difficulty restent null)
-    const questions = await prisma.$queryRaw<{ id: number }[]>`
-        SELECT id FROM "Question" ORDER BY random() LIMIT ${game.questionCount}`;
+    const questions = await prisma.$queryRaw< { id: number }[]>
+        `SELECT id FROM "Question" ORDER BY random() LIMIT ${game.questionCount}`;
     if (questions.length < game.questionCount) {
-        throw new Error("Not enough questions: run the normal seed first");
+        throw new Error("Not enough questions: run the normal seed first !");
     }
-
+    
     const created = await prisma.game.create({
         data: {
             title: "DEMO",
@@ -181,14 +180,14 @@ async function createDemoGame(game: DemoGame,
             startedAt,
             endedAt,
             questions: {
-                create: questions.map((q, i) => ({ questionId: q.id, position: i })),
+                create: questions.map((q, i) => ({questionId: q.id, position: i })),
             },
             players: {
                 create: game.gamePlayer.map((p) => ({
                     userId: idOf(ids, p.name),
                     score: p.score,
                     correctCount: p.correct,
-                    answeredCount: game.questionCount, // pas de forfait : tout le monde a tout répondu
+                    answeredCount: game.questionCount, 
                     avgResponseMs: p.avgMs,
                     rank: p.rank,
                     finishedAt: endedAt,
@@ -197,14 +196,27 @@ async function createDemoGame(game: DemoGame,
         },
         select: { id: true },
     });
+    for (const p of game.gamePlayer){
+        const won = p.rank === 1 && game.gamePlayer.filter((o) => o.rank === 1).length 
+        === 1;
+        const xp = totalXp(xpForGame({ forfeit: false, correctCount: p.correct, won }));
+        await prisma.user.update({
+            where: { id: idOf(ids, p.name) },
+            data:
+            {
+                totalScore: { increment: p.score },
+                gamesPlayed: { increment: 1 },
+                xp:          { increment: xp },
+            },
+        });
+    }
     return created.id;
 }
 
 async function seedDemo(): Promise<void> {
     await resetDemo();
     const ids = await createDemoUsers();
-    // une par une, de la plus ancienne à la plus récente (ordre utile pour les succès)
-    for (const game of DEMO_GAMES) {
+    for (const game of DEMO_GAMES){
         await createDemoGame(game, ids);
     }
     console.log(`Games: ${DEMO_GAMES.length} created`);
@@ -218,3 +230,7 @@ seedDemo()
     .finally(async () => {
         await prisma.$disconnect();
     });
+
+
+// docker compose -f dev/compose.yml -p transcendance_dev exec db sh -c \
+//   'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT \"userName\", \"gamesPlayed\", \"totalScore\", xp FROM \"User\" WHERE email LIKE '"'"'%@demo.local'"'"' ORDER BY xp DESC;"'
