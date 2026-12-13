@@ -5,6 +5,7 @@ config({ path: "../.env" });
 import {
   PrismaClient,
   Prisma,
+  Mode
 } from "../src/generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 import * as argon2 from "argon2";
@@ -17,6 +18,22 @@ type DemoUser = {
     email: string;
     password: string;
     bio?: string;
+};
+
+type DemoPlayer = {
+    name: string; 
+    score: number;
+    correct: number; 
+    rank: number;
+    avgMs: number;
+    streak: number;
+};
+
+type DemoGame = {
+    daysAgo: number;  
+    mode: Mode;
+    questionCount: number
+    players: DemoPlayer[];
 };
 
 const DEMO_USERS: DemoUser[] = [
@@ -44,8 +61,28 @@ async function resetDemo(): Promise<void> {
     console.log(`Reset: ${games.count} games, ${deleted.count} users deleted`);
 }
 
+async function createDemoUsers(): Promise<Map<string, number>>
+{
+    const hashes = await Promise.all(
+        // give one user u, return ..
+        DEMO_USERS.map((u) => argon2.hash(u.password,
+            { type: argon2.argon2id }),
+    ));
+    const data = DEMO_USERS.map((u, i) => ({
+        userName: u.userName,
+        email: u.email,
+        passHash: hashes[i],
+        bio: u.bio,
+    }))
+    const rows = await prisma.user.createManyAndReturn({ data: data, select: { id: true, userName: true}});
+    const map = new Map<string, number>(rows.map((r) => [r.userName, r.id]));
+    console.log(`Users: ${rows.length} created`);
+    return (map);
+}
+
 async function seedDemo(): Promise<void> {
     await resetDemo();
+    const ids = await createDemoUsers();
 }
 
 seedDemo()
