@@ -27,7 +27,7 @@ function TournamentBracket({ tournament, players, myId }: TournamentBracketProps
             <div className="space-y-4">
                 {groups.map((group) => (
                     <div key={group.name}>
-                        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
                             {group.name}
                         </h3>
                         <ol className="space-y-2">
@@ -53,10 +53,10 @@ function MatchLine({ match, players, myId }: {
     const { t } = useTranslation();
 
     return (
-        <li className={`rounded-xl p-2 text-sm ${live ? "bg-indigo-600 ring-2 ring-green-400" : "bg-indigo-950"}`}>
+        <li className={`rounded-xl p-2 text-sm ${live ? "bg-raised ring-2 ring-good" : "bg-inset"}`}>
             <div className="flex items-center gap-2">
                 <Slot userId={match.playerIds[0]} match={match} players={players} myId={myId} />
-                <span className="text-xs text-slate-400">vs</span>
+                <span className="text-xs text-muted">vs</span>
                 <Slot userId={match.playerIds[1]} match={match} players={players} myId={myId} />
             </div>
             {live && <p className="mt-1 text-xs font-semibold text-green-300">{t('bracket.live')}</p>}
@@ -73,7 +73,7 @@ function Slot({ userId, match, players, myId }: {
 }) {
     const { t } = useTranslation();
     if (userId === null) {
-        return <span className="flex-1 truncate text-center text-slate-500">?</span>;
+        return <span className="flex-1 truncate text-center text-muted">?</span>;
     }
     const won = match.winnerId === userId;
     const lost = match.winnerId !== null && !won;
