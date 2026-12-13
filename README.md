@@ -271,90 +271,182 @@ erDiagram
 | <Multiplayer>      | <...>       | <login>   |
 | <Leaderboard>      | <...>       | <login>   |
 | <...>              | <...>       | <...>     |
-| Log in with 42     | Sign in / sign up through 42's OAuth 2.0; an existing account is linked by email | jodde |
+| Log in with 42     | Sign in / sign up through 42's OAuth 2.0 (separate from email/password accounts) | jodde |
 
 ---
 
 ## Modules
 
-| Module             | Type        | Points  | Member(s) |
-| ------------------ | ----------- | ------- | --------- |
-| <Module name>      | Major       | 2       | <login>   |
-| <Module name>      | Minor       | 1       | <login>   |
-| <Module of choice> | Major/Minor | <2/1>   | <login>   |
-| Remote authentication (OAuth 2.0 with 42) | Major | 2 | jodde |
-| **Total**          |             | **<N>** |           |
+<!-- WORKING DRAFT (2026-12-13) — built from the team's module review of 2026-12-09 and the current `main`.
+     Before submission: remove the Status column and every module that is not fully working and demonstrable
+     ("a non-functional module = 0 points"). -->
+
+| Module                                                              | Type  |Pts| Member(s)                 | Status 
+| --------------------------------------------------------------------| ----  | - | --------------------------| 
+| Use a framework for both the frontend and backend (React + NestJS)  | Major | 2 | team                      | ✅ 
+| Real-time features with WebSockets (Socket.IO)                      | Major | 2 | lzannis, rafeger, ankim   | ✅ 
+| Complete web-based game (real-time multiplayer quiz)                | Major | 2 | rafeger, ankim, thhuynh   | ✅ 
+| Remote players (separate computers, reconnection)                   | Major | 2 | lzannis, rafeger          | ✅ 
+| Multiplayer game (more than two players: 2 to 6)                    | Major | 2 | rafeger, ankim            | ✅ 
+| Use an ORM for the database (Prisma)                                | Minor | 1 | ankim                     | ✅ 
+| Game statistics and match history                                   | Minor | 1 | rafeger, thhuynh          | ✅ 
+| Game customization options                                          | Minor | 1 | rafeger, thhuynh          | ✅ 
+| Remote authentication (OAuth 2.0 with 42)                           | Minor | 1 | jodde                     | ✅ 
+| Complete 2FA (TOTP)                                                 | Minor | 1 | jodde                     | ✅ 
+| Tournament system                                                   | Minor | 1 | ankim                     | ✅ 
+| Gamification system                                                 | Minor | 1 | rafeger                   | ✅ 
+| Spectator mode                                                      | Minor | 1 | ankim                     | ⚠️ to confirm: only the other players of a tournament room watch the duel |
+| Custom-made design system (≥ 10 reusable components)                | Minor | 1 | rafeger                   | ⚠️ candidate, not yet claimed: 11 components in `components/ui` |
+| Standard user management and authentication                         | Major | 2 | rafeger, thhuynh, lzannis | 🔄 friends + online status missing (#36) |
+| Allow users to interact with other users (chat, profile, friends)   | Major | 2 | thhuynh, jodde, lzannis   | 🔄 chat (#108) and friends (#36) in progress |
+| Support for multiple languages (≥ 3)                                | Minor | 1 | thhuynh, jodde            | 🔄 EN / FR / KO (+ FA) in progress |
+| Right-to-left (RTL) language support (Persian)                      | Minor | 1 | jodde                     | 🔄 in progress |
+
+| **Total** | | **17** merged · up to **25** | | |
+
+> **Points rule (subject):** 14 points are required; points above 14 only count as a bonus, **5 points maximum**.
+> Merged modules already give **17** (14 + 3 bonus) without the two ⚠️ candidates.
 
 ### Module details
 
-#### <Module name> (Major / Minor)
+<!-- One block per module. "Why" is mandatory for modules of choice; keep "Implementation" short and concrete. -->
 
-- **Why:** <justification — mandatory for "Modules of choice">
-- **Implementation:** <how it was implemented>
-- **Member(s):** <login>
+#### Framework for frontend and backend (Major)
 
-#### Remote authentication — OAuth 2.0 with 42 (Major)
+- **Implementation:** React 19 + Vite on the frontend; NestJS (TypeScript) on the backend, with modules, dependency injection and global validation.
+- **Member(s):** team
+
+#### Real-time features — WebSockets (Major)
+
+- **Implementation:** Socket.IO gateway; JWT read from the HttpOnly cookie at the handshake; one room channel per game room; live room state, game events and presence.
+- **Member(s):** lzannis, rafeger, ankim
+
+#### Complete web-based game (Major)
+
+- **Implementation:** real-time quiz on OpenTDB questions. The server is authoritative: timer, answers and points are computed server-side; the correct answer only leaves the server at the reveal. Clear rules and win / draw conditions (`GAME_SPEC.md`).
+- **Member(s):** rafeger (engine, game screen), ankim (rooms), thhuynh (lobby)
+
+#### Remote players (Major)
+
+- **Implementation:** players on different machines join the same room over HTTPS / WSS; a disconnected player keeps their seat for a grace period and resynchronises on reconnection (`session:sync`).
+- **Member(s):** lzannis, rafeger
+
+#### Multiplayer game — more than two players (Major)
+
+- **Implementation:** 2 to 6 players per room; every player sees the same question at the same time; a question closes when all connected players have answered or the server timer expires.
+- **Member(s):** rafeger, ankim
+
+#### ORM (Minor)
+
+- **Implementation:** Prisma schema and versioned migrations; raw SQL (`$queryRaw`) kept for the queries that need it (random draw, aggregates).
+- **Member(s):** ankim
+
+#### Game statistics and match history (Minor)
+
+- **Implementation:** stats API (games, wins, average answer time, favourite category), paginated match history and leaderboard; profile charts.
+- **Member(s):** rafeger (API), thhuynh (pages)
+
+#### Game customization (Minor)
+
+- **Implementation:** host settings with defaults — number of questions, category, difficulty (or Mix), time per question; power-ups (50/50, freeze); three visual themes.
+- **Member(s):** rafeger, thhuynh
+
+#### Remote authentication — OAuth 2.0 with 42 (Minor)
 
 - **Why:** lets 42 users sign in without creating another password; authentication is delegated to a trusted provider (the school), so the app never handles their 42 password.
-- **Implementation:** manual Authorization Code flow (no Passport). `GET /api/auth/42` generates a random `state` (short-lived cookie) and redirects to 42's `/oauth/authorize`. `GET /api/auth/42/callback` verifies `state` (CSRF protection), exchanges the `code` for an access token server-side (`x-www-form-urlencoded`), fetches the profile from `/v2/me`, then creates or links the account by the stable `fortytwoId` (email and username conflicts handled). It issues the same HttpOnly JWT session cookie as password login, so the rest of the app is unchanged. The `client_secret` stays server-side in `.env`; the flow runs over HTTPS.
+- **Implementation:** manual Authorization Code flow (no Passport). `GET /api/auth/42` generates a random `state` (short-lived cookie) and redirects to 42's `/oauth/authorize`. `GET /api/auth/42/callback` verifies `state` (CSRF protection), exchanges the `code` for an access token server-side (`x-www-form-urlencoded`), fetches the profile from `/v2/me`, then creates the account by the stable `fortytwoId` (an email already used by a password account is refused rather than linked, so 42 login cannot bypass that account's 2FA; username conflicts get a suffix). It issues the same HttpOnly JWT session cookie as password login, so the rest of the app is unchanged. The `client_secret` stays server-side in `.env`; the flow runs over HTTPS.
 - **Member(s):** jodde
 
-<!-- Repeat for each module -->
+#### Two-factor authentication — TOTP (Minor)
+
+- **Implementation:** QR-code enrolment, two-step login with a short-lived pending token, secret encrypted at rest (AES-256-GCM), hashed recovery codes, protected deactivation (password + code). Reserved to email/password accounts.
+- **Member(s):** jodde
+
+#### Tournament system (Minor)
+
+- **Implementation:** 4 or 8 players, server-side bracket (who plays whom, in which order), third-place match, walkovers; results stored in the database.
+- **Member(s):** ankim
+
+#### Gamification (Minor)
+
+- **Implementation:** XP and levels, 12 achievements, XP leaderboard; stored in the database and shown with progress bars and an end-of-game rewards summary.
+- **Member(s):** rafeger
+
+#### Spectator mode (Minor) — _to confirm_
+
+- **Implementation:** during a tournament, the players of the room watch the current duel live. To claim the module: check that any user can watch an ongoing game.
+- **Member(s):** ankim
+
+#### Standard user management (Major) — _in progress_
+
+- **Implementation:** editable profile, avatar upload with a default avatar, profile page; friends and online status in progress (#36).
+- **Member(s):** rafeger (avatar), thhuynh (profile page), lzannis (profile API, friends)
+
+#### Allow users to interact (Major) — _in progress_
+
+- **Implementation:** basic chat scoped to the game room, profile pages, friends system — all three required.
+- **Member(s):** thhuynh, jodde (chat), lzannis (friends)
+
+#### Multiple languages (Minor) — _in progress_
+
+- **Implementation:** react-i18next, English / French / Korean (+ Persian), language switcher; all user-facing text must be translatable.
+- **Member(s):** thhuynh, jodde
+
+#### Right-to-left language support (Minor) — _in progress_
+
+- **Implementation:** Persian; `dir="rtl"` set on `<html>` when the language changes; logical Tailwind classes (`start` / `end`, `ps` / `pe`…) so the whole layout is mirrored, not only the text.
+- **Member(s):** jodde
 
 ---
-
-## Routes and security
-HTTP
-{/api, GET} x non IDOR by design
-{/api/ping, GET} x non IDOR by design
-{/api/health, GET} x non IDOR by design
-{/api/users/me, GET} x non IDOR by design
-{/api/users/me, PATCH} x non IDOR by design
-{/api/users/me/avatar, POST} x non IDOR by design
-{/api/users/me/avatar, DELETE} x non IDOR by design
-{/api/users, GET} => | lists all users | ⚠️ to test (data exposure) |
-{/api/users/:username, GET} => | client-controlled object id (:username) | ⚠️ IDOR test — priority |
-{/api/categories, GET} x non IDOR by design
-{/api/auth/register, POST} x non IDOR by design
-{/api/auth/login, POST} x non IDOR by design
-{/api/auth/me, GET} x non IDOR by design
-{/api/auth/logout, POST} x non IDOR by design
-{/api/auth/42, GET} x non IDOR by design
-{/api/auth/42/callback, GET} x non IDOR by design
-
-
-WEBSOCKETS
-\"chatMessage
-\"session:sync
-\"room:create
-\"room:join
-\"room:leave
-\"room:ready
-\"room:settings
-\"room:start
-\"answer:submit
-\"room:rematch
 
 ## Individual Contributions
 
 ### rafeger
 
-- **Contributed to:** <features / modules / components>
-- **Challenges & solutions:** <...>
+- **Contributed to:**
+  - [Project] Monorepo initialisation and team conventions (#53), README skeleton (#64)
+  - [Game] Quiz rules and real-time protocol specification — `GAME_SPEC.md` (#63)
+  - [UI] Design system: Tailwind theme tokens and reusable components (#71); papyrus theme, account menu and logout (#117)
+  - [Legal] First drafts of the Privacy Policy and Terms of Service pages (#76)
+  - [Users] Avatar upload with a default avatar (#84)
+  - [Game] Server-authoritative game engine (#98) and game screen: questions, timer, ranking (#99)
+  - [Stats] Stats API: history and leaderboard (#105)
+  - [Gamification] XP, levels and achievements (#118)
+
+- **Challenges & solutions:** _(to complete)_
+  - **[Game] Server-authoritative engine**
+    - the game session is a pure class (no socket, no database): it receives the players and the questions, emits through a callback and reads time from an injected clock → fully unit-testable without waiting
+    - anti-cheat: the correct answer only leaves the server at the reveal; deadlines and points are computed from server time
+  - **[UI] Themes**
+    - colours defined as tokens (CSS variables) switched by a class on `<html>`: components never need to know the active theme; contrast checked against WCAG AA (`docs/THEMES.md`)
+  - **[Gamification] XP and achievements**
+    - rewards saved in the same transaction as the game results; idempotent (a game is only saved once, even if two calls race)
 
 ### thhuynh
 
-- **Contributed to:** <...>
-- **Challenges & solutions:** <...>
+- **Contributed to:**
+  - [Frontend] Project skeleton: React, Vite, routing, Tailwind, layout (#61)
+  - [Users] Profile page: view and edit (#68)
+  - [Game] Lobby page and waiting room (#77, #82)
+  - [Stats] Stats page: charts, match history, leaderboard (#95)
+  - [UI] First version of the papyrus theme (branch 34, integrated in #117)
+  - [i18n] English / French / Korean translations _(in progress)_
+  - [Chat] Room chat: frontend _(in progress)_
+
+- **Challenges & solutions:** _(to complete)_
 
 ### jodde
 
 - **Contributed to:**
   - [Infra] Docker Compose and Makefile: one-command launch
   - [Auth] Email + password sign-up and login (backend)
+  - [Infra] Nginx reverse proxy over HTTPS / TLS
   - [Backend] Question selection service
-  - [Security] Application-wide hardening (issue #31, in progress)
-  - [Auth] OAuth 2.0 "Log in with 42"
+  - [Security] Application-wide hardening (#31)
+  - [Auth] OAuth 2.0 "Log in with 42" (#30, #109)
+  - [Auth] Two-factor authentication (TOTP) (#41)
+  - [i18n] Persian translation and right-to-left layout _(in progress)_
+  - [Chat] Room chat: backend _(in progress)_
 
 - **Challenges & solutions:**
   - **[Infra] One-command launch (Docker Compose + Makefile)**
@@ -382,17 +474,48 @@ WEBSOCKETS
   - **[Auth] OAuth 2.0 "Log in with 42"**
     - manual Authorization Code flow (chosen over Passport to fully understand and debug it)
     - CSRF protection via a random `state` verified at the callback
-    - account creation/linking by the stable `fortytwoId`; `passHash` made optional, and password login rejects accounts without one
+    - account creation by the stable `fortytwoId`; `passHash` made optional, and password login rejects accounts without one
+    - no automatic linking with an existing email/password account: it would let a 42 login bypass that account's 2FA, or take over an account pre-registered with someone else's email
+  - **[Auth] Two-factor authentication (TOTP)**
+    - two-step login: a short-lived "pending" token (5 min) rejected everywhere (HTTP guard and WebSocket handshake) until the code is verified
+    - TOTP secret encrypted at rest (AES-256-GCM); recovery codes hashed with argon2id; brute force limited (5 attempts / min)
+    - 2FA reserved to email/password accounts (42 accounts already rely on 42's own 2FA)
 
 ### lzannis
 
-- **Contributed to:** <...>
-- **Challenges & solutions:** <...>
+- **Contributed to:**
+  - [Product] Backlog, user journeys and mock-ups (Excalidraw) (#62)
+  - [Real-time] Authenticated Socket.IO gateway (#74)
+  - [Auth] Sign-up and login pages, protected routes (#81)
+  - [Users] Profile API and pages rework (#90, #92, #93)
+  - [Game] Client-side disconnection and reconnection (#102)
+  - [Docs] Wiki pages (explanations + tests) for issues #8, #18, #24, #25, #35
+  - [Social] Friends system and online status _(in progress)_
+
+- **Challenges & solutions:** _(to complete)_
+  - **[Real-time] Authenticated gateway**
+    - JWT read from the HttpOnly cookie at the WebSocket handshake; a socket registry handles several tabs for the same user
+  - **[Auth] Frontend forms**
+    - the same validation rules on both sides: zod schemas (frontend) mirroring the backend DTOs
+  - **[Game] Reconnection**
+    - connected / disconnected status shown live; room state restored after a reload
 
 ### ankim
 
-- **Contributed to:** <...>
-- **Challenges & solutions:** <...>
+- **Contributed to:**
+  - [CI] GitHub Actions: lint, build, dependency audit (#65)
+  - [Database] Prisma schema v1 and migrations (#69)
+  - [Data] OpenTDB question import and offline snapshot (#75)
+  - [Game] Rooms / lobbies management (#96)
+  - [Tournament] Tournament system and spectator mode (#114)
+  - [Backend] NestJS backend skeleton (#6) _(to confirm)_
+  - [Demo] Demo data for the evaluation _(in progress)_
+
+- **Challenges & solutions:** _(to complete)_
+  - **[Data] Question import**
+    - OpenTDB rate limits → questions imported once into a JSON snapshot (5,296 questions, 24 categories) and seeded into the database at launch: no external call during a game
+  - **[Tournament]**
+    - bracket logic written as pure, tested functions (4 or 8 players, third-place match, walkovers, tied duels replayed); stale tournaments cancelled when the server restarts
 
 ---
 
@@ -400,8 +523,110 @@ WEBSOCKETS
 
 ### References
 
-- [Open Trivia Database — API documentation](https://opentdb.com/api_config.php)
-- [Docker documentation](https://docs.docker.com/)
+**Frontend — React, TypeScript, Tailwind**
+- [React — official tutorial (FR)](https://fr.react.dev/learn)
+- [React Tutorial for Beginners — Programming with Mosh (video)](https://www.youtube.com/watch?v=SqcY0GlETPk)
+- [TypeScript handbook — Utility types](https://www.typescriptlang.org/docs/handbook/utility-types.html)
+- [Discover TypeScript — OpenClassrooms (FR)](https://openclassrooms.com/fr/courses/8039116-decouvrez-typescript)
+- [Tailwind CSS — Installation with Vite](https://tailwindcss.com/docs/installation/using-vite)
+
+**Forms and validation — React Hook Form, Zod, class-validator**
+- [React Hook Form — Get started](https://react-hook-form.com/get-started/)
+- [React form validation with React Hook Form and Zod — SitePoint](https://www.sitepoint.com/react-form-validation-hook-form-zod/)
+- [React Hook Form with Zod validation: a complete guide with TypeScript — Medium](https://medium.com/@toukir.ahamed.pigeon/react-hook-form-with-zod-validation-a-complete-guide-with-typescript-aacbcb370a8b)
+- [Zod and React Hook Form — Thomas Lambert (FR)](https://www.thomas-lambert-dev.com/articles/zod-react-hook-form/)
+- [Créer vos formulaires avec React Hook Form — Louis-Étienne Girard (FR)](https://www.louisetiennegirard.fr/blog/creer-vos-formulaires-avec-react-hook-form)
+- [Formulaires et validation en React — Andy Cinquin (FR)](https://andy-cinquin.fr/course/frameworks-javascript/formation-complete-react/formulaires-validation)
+- [Tuto react-hook-form et Zod combinés — From Adam to Deve (FR, video)](https://www.youtube.com/watch?v=bZNwQ5Pvt2s)
+- [class-validator cheatsheet: NestJS validation patterns — DEV](https://dev.to/seenu-subhash/class-validator-cheatsheet-useful-decorators-and-nestjs-validation-patterns-2025-1c43)
+
+**Internationalization**
+- [React i18next (Complete Tutorial) — Cosden Solutions (video)](https://www.youtube.com/watch?v=U4_P_l3L_EA)
+
+**Backend — NestJS**
+- [NestJS documentation](https://docs.nestjs.com/)
+- [NestJS — First steps](https://docs.nestjs.com/first-steps)
+- [Construisez un backend avec Node.js et NestJS — OpenClassrooms (FR)](https://openclassrooms.com/fr/courses/8972111-construisez-un-backend-avec-node-js-et-nestjs/9052727-comprenez-le-role-de-node-js-dans-une-application-web)
+
+**Real-time — WebSockets**
+- [Socket.IO — Tutorial](https://socket.io/docs/v4/tutorial/introduction)
+- [Using WebSockets in NestJS — GeeksforGeeks](https://www.geeksforgeeks.org/javascript/using-websockets-in-nestjs/)
+
+**Database — PostgreSQL, Prisma**
+- [Prisma — Relations](https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/relations)
+- [Prisma — One-to-many relations](https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/relations/one-to-many-relations)
+- [Prisma — Environment variables](https://www.prisma.io/docs/orm/v7/more/dev-environment/environment-variables)
+- [Prisma ORM Full Course 2025 — PedroTech (video)](https://www.youtube.com/watch?v=gimSKEsWYb4)
+- [Relational vs document databases — Prisma Data Guide](https://www.prisma.io/dataguide/types/relational-vs-document-databases)
+- [Database normalization explained: 1NF, 2NF, 3NF, BCNF — Centron](https://www.centron.de/en/tutorials/database-normalization-explained-1nf-2nf-3nf-bcnf-guide)
+
+**Security — sessions, 2FA**
+- [OWASP — Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+- [TOTP demystified: how time-based one-time passwords secure your logins — Medium](https://medium.com/@raditya.mit/totp-demystified-how-time-based-one-time-passwords-secure-your-logins-3798339ed29c)
+
+**Infrastructure — containers, reverse proxy**
 - [Podman documentation](https://docs.podman.io/)
-- <framework docs>
-- <articles / tutorials>
+- [Docker documentation](https://docs.docker.com/)
+- [How to build and run Next.js applications with Docker Compose and Nginx — Docker blog](https://www.docker.com/blog/how-to-build-and-run-next-js-applications-with-docker-compose-nginx/)
+
+**Data source — questions**
+- [Open Trivia Database](https://opentdb.com/)
+- [Open Trivia Database — API documentation](https://opentdb.com/api_config.php)
+
+**Team workflow**
+- [Useful GitHub workflow for the PR review process — Medium](https://medium.com/@rajajawahar77/useful-github-workflow-for-the-pr-review-process-31a7855eaa1e)
+
+### AI usage
+
+AI assistants were used as a **support tool**, not as a substitute for the team's work: every line that
+was kept was read, understood and, where needed, rewritten by the member in charge, so that each of us
+can explain and modify it during the evaluation. Code was always reviewed by at least one other team
+member before being merged.
+
+_Tools: Claude (Anthropic) — each member adds the tools they used._
+
+| Area | How AI was used | Parts of the project |
+| ---- | --------------- | -------------------- |
+| **Planning** | Splitting the project into coherent tasks to create the GitHub issues, estimating and balancing the effort between members, and listing the expected outcome of each issue. Grouping the issues into **5 milestones, one per week**, so that the project progressed step by step in a logical order. | GitHub issues and milestones |
+| **Research** | Writing summary notes on the technical knowledge needed before starting a task, and recommending documentation and articles to read (see [References](#references)). | Infrastructure, authentication, database, real-time, i18n |
+| **Learning** | Testing the knowledge we had acquired by asking us questions, helping us work out the answers, and widening the topic to understand its stakes beyond the project itself (e.g. security trade-offs, alternatives to the chosen technology). | All modules, preparation of the evaluation |
+| **Code review** | Pointing out blocking issues and omissions (bugs, security gaps, unhandled edge cases, subject requirements) and suggesting possible solutions, which the author then chose, adapted and implemented. | Pull requests before peer review |
+| **Project follow-up** | Gathering the status of the project and of the remaining tasks; helping to identify priorities (merge order, modules to secure) and to make technical trade-offs. | Weekly follow-up, merge planning |
+| **README** | Preparing summary material by collecting, from the Git history, the merged pull requests and the GitHub wiki, the work done by each developer. This produced a **working draft** that each developer then completed and amended according to their own work and knowledge. | Team Information, Modules, Individual Contributions, References |
+
+---
+
+## License & Credits
+
+### Project
+
+This project was created as part of the 42 curriculum, for educational purposes.
+_License: to be decided by the team (no `LICENSE` file yet) — without one, the code remains under the authors' copyright._
+
+### Question data — Open Trivia Database
+
+The quiz questions come from the [Open Trivia Database](https://opentdb.com/), licensed under
+[Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
+
+- **Attribution:** OpenTDB is credited here, in the Terms of Service and in the question snapshot itself
+  (`backend/prisma/seed/questions.json`, fields `source` and `license`).
+- **ShareAlike:** our offline snapshot of the questions is a derivative of their database, so it is shared
+  under the same CC BY-SA 4.0 license.
+
+### Main open-source libraries
+
+| Library | Used for | License |
+| ------- | -------- | ------- |
+| [NestJS](https://nestjs.com/) | Backend framework | MIT |
+| [Prisma](https://www.prisma.io/) | ORM and database migrations | Apache-2.0 |
+| [React](https://react.dev/) | Frontend framework | MIT |
+| [Tailwind CSS](https://tailwindcss.com/) | Styling | MIT |
+| [Socket.IO](https://socket.io/) | Real-time communication (server and client) | MIT |
+| [i18next](https://www.i18next.com/) / [react-i18next](https://react.i18next.com/) | Internationalization | MIT |
+| [React Hook Form](https://react-hook-form.com/) / [Zod](https://zod.dev/) | Forms and validation | MIT |
+| [Recharts](https://recharts.org/) | Statistics charts | MIT |
+| [argon2](https://github.com/ranisalt/node-argon2) | Password hashing | MIT |
+| [speakeasy](https://github.com/speakeasyjs/speakeasy) / [qrcode.react](https://github.com/zpao/qrcode.react) | 2FA (TOTP) and QR codes | MIT / ISC |
+| [Lucide](https://lucide.dev/) | Icons | ISC |
+
+All these licenses allow use in this project; their full texts are included with each package in `node_modules`.
