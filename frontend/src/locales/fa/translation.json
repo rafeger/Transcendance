@@ -306,4 +306,11 @@
         "err_unreadable": "خواندن این تصویر ممکن نشد."
     },
     
+    "game": {
+        "quiz_finished": "آزمون تمام شد!",
+        "your_score": "امتیاز شما: {{score}}/{{total}}",
+        "question_progress": "سؤال: {{current}} / {{total}}",
+        "finish_quiz": "پایان آزمون",
+        "next_question": "سؤال بعدی"
+    }
 }

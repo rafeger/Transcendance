@@ -408,5 +408,23 @@
         "text_9_1": "Les présentes conditions sont soumises au droit français. Pour toute question : ",
         "text_9_2": ". Le traitement de vos données personnelles est décrit dans la",
         "text_9_3": "Politique de confidentialité"
+    },
+    "game": {
+        "quiz_finished": "Quiz terminé !",
+        "your_score": "Votre score : {{score}}/{{total}}",
+        "question_progress": "Question : {{current}} / {{total}}",
+        "finish_quiz": "Terminer le quiz",
+        "next_question": "Question suivante"
+    },
+    "avatar": {
+        "change": "Changer l'avatar",
+        "remove": "Retirer",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "preview_hint": "Aperçu : vérifiez le recadrage avant d'enregistrer.",
+        "formats_hint": "PNG, JPEG ou WebP — recadrée en carré.",
+        "err_format": "Formats acceptés : PNG, JPEG ou WebP.",
+        "err_too_large": "Image trop lourde (10 Mo maximum).",
+        "err_unreadable": "Impossible de lire cette image."
     }
 }
