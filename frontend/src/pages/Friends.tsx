@@ -1,17 +1,19 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
-import { useTheme } from '../contexts/ThemeContext';
+// import { useTheme } from '../contexts/ThemeContext';
 import { useState, useEffect } from "react";
 import { Input, Button, useToast } from "../components/ui";
 import { useAuth } from '../contexts/useAuth';
 import FriendCard from '../components/friends/FriendCard';
 import type { FriendUser, FriendRelationStatus, FriendshipDto } from '../types/friends';
+import { socket } from '../lib/socket';
+
 
 
 function Friends() {
 
   const { showToast } = useToast();
-  const { isDark } = useTheme();
+  // const { isDark } = useTheme();
   const { user: currentUser } = useAuth();
   const queryClient = useQueryClient();
 
@@ -64,11 +66,12 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      //showToast("Demande d'ami envoyé !", 'success');
       showToast({ variant: "success", message: "Demande d'ami envoyé !" });
     },
-    onError: () => {
-      showToast({variant:'error', message: "Impossible d'envoyer la demande."});
+    onError: (err: Error) => {
+      showToast({
+        variant: 'error', 
+        message: err.message || "Impossible d'envoyer la demande."});
     }
   });
 
@@ -81,8 +84,10 @@ function Friends() {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       showToast({variant:'success', message: "Demande d'ami acceptée !" });
     },
-    onError: () => {
-      showToast({variant:'error', message:"Impossible d'accepter la demande." });
+    onError: (err :Error) => {
+      showToast({
+        variant: 'error', 
+        message: err.message || "Impossible d'accepter la demande." });
     }
   });
 
@@ -95,8 +100,10 @@ function Friends() {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       showToast({variant:'info', message: "Demande supprimée."});
     },
-    onError: () => {
-      showToast({variant: 'error', message: "Impossible de supprimer la demande."});
+    onError: (err: Error) => {
+      showToast({
+        variant: 'error', 
+        message: err.message || "Impossible de supprimer la demande."});
     },
   });
 
@@ -109,13 +116,43 @@ function Friends() {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       showToast({ variant: 'info', message: "Ami retire de votre liste." });
     },
-    onError: () => {
-      showToast({ variant: 'error', message: "Impossible de retirer cet ami." });
+    onError: (err: Error) => {
+      showToast({ 
+        variant: 'error', 
+        message: err.message || "Impossible de retirer cet ami." });
     },
   });
 
+  useEffect(() => {
+    const handleRequestReceived = () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      showToast({variant:'info', message: "Demande d'ami reçue !."});
+    };
+
+    const handleRequestAccepted = () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      showToast({
+        variant:'success', 
+        message: friends?.message || "Votre demande d'ami a été acceptée !" });
+    };
+
+    const handleFriendsRemoved = () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+    };
+
+    socket.on('friend:request_received', handleRequestReceived);
+    socket.on('friend:request_accepted', handleRequestAccepted);
+    socket.on('friend:removed', handleFriendsRemoved);
+
+    return () => {
+      socket.off('friend:request_received', handleRequestReceived);
+      socket.off('friend:request_accepted', handleRequestAccepted);
+      socket.off('friend:removed', handleFriendsRemoved)
+    };
+  }, [queryClient, showToast]);
+
   const getRelationInfo = (targetUser: FriendUser) => {
-    const isFriend = friends.some((f) => friends.id === targetUser.id);
+    const isFriend = friends.some((f) => f.id === targetUser.id);
     if (isFriend) return { state: 'FRIEND' as FriendRelationStatus};
 
     const sentReq = sentRequests.find((req) => req.friendId === targetUser.id);
@@ -202,7 +239,7 @@ function Friends() {
                         friend={targetUser}
                         friendState={state}
                         onAdd={(userId) => sendRequestMutation.mutate(userId)}
-                        onRemove={(userId) => removeFriendMutation(userId)}
+                        onRemove={(userId) => removeFriendMutation.mutate(userId)}
                         onCancel={ requestId ? () => 
                           cancelOrRejectMutation.mutate(requestId) : undefined }
                         onAccept={ requestId ? () => 
@@ -278,18 +315,13 @@ function Friends() {
 
           <div className="mt-4 space-y-3">
             {friends.map((friend) => (
-              <div key={friend.id} className="flex items-center gap-4">
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-semibold">{friend.userName}</h3>
-                  <p
-                    className={`mt-1 text-sm ${
-                      friend.connected ? 'text-emerald-400' : 'text-slate-500'
-                    }`}
-                  >
-                    {friend.connected ? 'Connected' : 'Disconnected'}
-                  </p>
-                </div>
-              </div>
+              <FriendCard
+              key={friend.id}
+              friend={friend}
+              friendState='FRIEND'
+              onRemove={(userId) => removeFriendMutation.mutate(userId)}
+              />
+            
             ))}
             {friends.length === 0 && (
               <p className="rounded-xl bg-slate-900 p-6 text-center text-slate-400">
