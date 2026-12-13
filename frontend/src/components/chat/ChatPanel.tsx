@@ -19,14 +19,16 @@ function ChatPanel() {
     if (!currentRoom) return null;
 
     return (
-        <section className="flex h-[500px] flex-col rounded-2xl border border-slate-700 bg-slate-900 p-4 text-white">
-            <h2 className="mb-4 border-b border-slate-700 pb-3 text-lg font-bold">
+        <section className="flex h-[500px] flex-col rounded-2xl border border-border bg-panel p-4 text-fg">
+            <h2 className="mb-4 border-b border-borderpb-3 text-lg font-bold">
                 Chat du salon
             </h2>
 
             <div className="flex-1 space-y-3 overflow-y-auto">
                 {messages.length === 0 && (
-                    <p className="text-center text-sm text-slate-400">Aucun message pour le moment</p>
+                    <p className="text-center text-sm text-muted-foreground">
+                        Aucun message pour le moment
+                    </p>
                 )}
 
                 {messages.map((message) => (

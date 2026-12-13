@@ -19,16 +19,16 @@ function ChatInput({ onSend }: ChatInputProps) {
 
     return (
         <form onSubmit={handleSubmit}
-        className="flex items-center gap-2 border-t border-slate-700 pt-3">
+        className="flex items-center gap-2 border-t border-border pt-3">
             <input type="text" value={message}
             onChange={(event) => setMessage(event.target.value)}
             placeholder="Ecrire un message..." maxLength={500}
-            className="min-w-0 flex-1 rounded-xl border border-slate-600 bg-slate-800 px-4 py-3
-            text-sm text-white outline-none placeholder:text-slate-400 focus:border-indigo-500" />
+            className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-4 py-3
+            text-sm text-fg outline-none placeholder:text-muted focus:border-primary" />
 
             <button type="submit" disabled={!message.trim()}
-            className="rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition
-            hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40">
+            className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition
+            hover:bg-primaary-hover disabled:cursor-not-allowed disabled:opacity-40">
                 Envoyer
             </button>
         </form>
