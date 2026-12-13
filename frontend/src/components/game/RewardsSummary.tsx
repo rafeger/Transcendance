@@ -17,7 +17,7 @@ function RewardsSummary({ rewards }: { rewards: PlayerRewards }) {
     const levelUp = progress.level > previousLevel;
 
     return (
-        <div className="mx-auto mt-6 max-w-md rounded-xl bg-inset p-4 text-left">
+        <div className="mx-auto mt-6 max-w-md rounded-xl bg-inset p-4 text-start">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="text-2xl font-bold text-good">+{xpGained} XP</span>
                 {parts.length > 0 && <span className="text-sm text-fg/80">{parts.join(" · ")}</span>}

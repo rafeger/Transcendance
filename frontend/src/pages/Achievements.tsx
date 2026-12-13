@@ -86,16 +86,16 @@ function Achievements() {
                                 <table className="w-full text-sm">
                                     <caption className="sr-only">Total XP needed for each level</caption>
                                     <thead>
-                                        <tr className="text-left text-muted">
+                                        <tr className="text-start text-muted">
                                             <th scope="col" className="pb-1 font-medium">Level</th>
-                                            <th scope="col" className="pb-1 text-right font-medium">Total XP</th>
+                                            <th scope="col" className="pb-1 text-end font-medium">Total XP</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {rules.levels.slice(1, 10).map((row) => (
                                             <tr key={row.level} className="border-t border-border">
                                                 <td className="py-1">{row.level}</td>
-                                                <td className="py-1 text-right">{row.xp}</td>
+                                                <td className="py-1 text-end">{row.xp}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -104,7 +104,7 @@ function Achievements() {
 
                             <Card as="article" padding="md" className="bg-surface">
                                 <h3 className="mb-3 text-lg font-semibold">Achievements</h3>
-                                <ul className="list-disc space-y-2 pl-5 text-sm">
+                                <ul className="list-disc space-y-2 ps-5 text-sm">
                                     <li>Each achievement unlocks once, at the end of a game, and stays on your profile.</li>
                                     <li>Some build up over several games: a bar shows how far you are.</li>
                                     <li>Others are feats to pull off in a single game.</li>

@@ -70,7 +70,7 @@ function UserMenu() {
       {open && (
         <div
           id={panelId}
-          className="absolute top-full right-0 mt-3 w-80 rounded-card border border-border bg-surface p-2 text-fg shadow-xl"
+          className="absolute top-full end-0 mt-3 w-80 rounded-card border border-border bg-surface p-2 text-fg shadow-xl"
         >
           <div className="flex items-center gap-3 px-3 py-2">
             <Avatar name={user.userName} src={user.avatarUrl} size="md" />

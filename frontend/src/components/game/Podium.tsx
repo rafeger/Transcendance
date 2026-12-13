@@ -60,15 +60,15 @@ function Podium({ over, rewards, players, myId, isHost, hostName, pending, onRem
                 ))}
             </ol>
 
-            <h3 className="mt-8 text-left text-lg font-semibold">{t('podium.final_ranking')}</h3>
-            <ol className="mt-3 space-y-2 text-left">
+            <h3 className="mt-8 text-start text-lg font-semibold">{t('podium.final_ranking')}</h3>
+            <ol className="mt-3 space-y-2 text-start">
                 {over.ranking.map((r) => (
                     <li key={r.userId}
                     className={`flex items-center gap-3 rounded-xl p-3 ${r.userId === myId ? "bg-raised" : "bg-inset"}`}>
                         <span className="w-6 font-bold">{r.rank}.</span>
                         <span className="flex-1 truncate">{name(r.userId)}{r.forfeit && t('podium.left')}</span>
                         <span className="text-sm text-muted">{r.correctCount} {t('podium.correct')}</span>
-                        <span className="w-16 text-right font-mono tabular-nums">{r.score}</span>
+                        <span className="w-16 text-end font-mono tabular-nums">{r.score}</span>
                     </li>
                 ))}
             </ol>

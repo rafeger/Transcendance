@@ -91,12 +91,12 @@ function Ranking() {
                                 <img src={player.avatarUrl} alt="" className="size-8 rounded-full object-cover" />
                                 <span className="truncate font-medium">{player.userName}
                                     {isMe && (
-                                        <span className="ml-2 text-sm text-primary">{t('ranking.you')}</span>
+                                        <span className="ms-2 text-sm text-primary">{t('ranking.you')}</span>
                                     )}
                                 </span>
                             </div>
 
-                            <span className="shrink-0 text-right font-semibold">{main(player, sort)}
+                            <span className="shrink-0 text-end font-semibold">{main(player, sort)}
                                 <span className="block text-xs font-normal text-muted">
                                     {details(player, sort)}
                                 </span>

@@ -66,7 +66,7 @@ function CGU() {
         </Section>
 
         <Section title={t('cgu.title_2')}>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               {t('cgu.text_2_1')}
             </li>
@@ -85,7 +85,7 @@ function CGU() {
 
         <Section title={t('cgu.title_3')}>
           <p>{t('cgu.text_3_1')}</p>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               {t('cgu.text_3_2')}
             </li>
@@ -109,7 +109,7 @@ function CGU() {
           <p>
             {t('cgu.text_4_1')}
           </p>
-          <ol className="list-decimal pl-6 space-y-2">
+          <ol className="list-decimal ps-6 space-y-2">
             <li>{t('cgu.text_4_2')}</li>
             <li>{t('cgu.text_4_3')}</li>
             <li>
