@@ -391,8 +391,37 @@ WEBSOCKETS
 
 ### ankim
 
-- **Contributed to:** <...>
+- **Contributed to:**
+- [Infra] CI/CD Github Workflows: clean continuous integration
+- [Backend] NestJS Skeleton
+- [Data] Importation of OpenTDB via API
+- [Data] Creation and establishment of Prisma + schemas
+- [Backend] Creation of rooms + implementation
+- [Backend] Creation of tournament logic
+
 - **Challenges & solutions:** <...>
+
+[Infra] CI/CD GitHub Workflows: clean continuous integration
+- GitHub Actions on every push/PR: backend, frontend and Docker jobs.
+- Clean install, lint, build, tests and a security audit.
+[Backend] NestJS Skeleton
+- NestJS app split into modules (auth, users, game, events, stats… -- created after, using the base).
+- Shared Prisma service, config, REST + WebSockets, runs in Docker.
+[Data] Importation of OpenTDB via API technology
+- Script that pulls Open Trivia DB questions and handles the rate limit.
+- Decodes them, adds category/difficulty and saves them for the seed.
+[Data] Creation and establishment of Prisma + schemas
+- Using API technology
+- PostgreSQL schema: users, questions, games, players, answers.
+- Versioned migrations and a seed, so everyone has the same database.
+[Backend] Creation of rooms + implementation
+- Using gateway I.O technology
+- Real-time rooms with a code, public/private, 2–6 players, ready system.
+- Handles disconnects, forfeits and rematches; starts automatically.
+[Backend] Creation of tournament logic
+- Using gateway I.O technology
+- 4-player knockout bracket started by the host.
+- Winners move up automatically, ties replayed, absent players forfeit, "your turn" notice.
 
 ---
 
