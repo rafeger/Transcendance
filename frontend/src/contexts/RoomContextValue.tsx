@@ -49,7 +49,14 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       content: cleanContent,
     });
   }
-
+  function onChatMessage(message: ChatMessage) {
+    setMessages((previous) => {
+      if (previous.some((item) => item.id === message.id)) {
+        return (previous);
+      }
+      return [...previous, message];
+    });
+  }
   // listen to server as long as open 
   useEffect(() => {
     // sync to server every connection
@@ -156,14 +163,6 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     return request('room:rematch');
   }
 
-  function onChatMessage(message: ChatMessage) {
-    setMessages((previous) => {
-      if (previous.some((item) => item.id === message.id)) {
-        return (previous);
-      }
-      return [...previous, message];
-    });
-  }
 
   return (
     <RoomContext.Provider
