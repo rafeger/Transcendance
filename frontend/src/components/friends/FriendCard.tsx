@@ -20,7 +20,7 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
     const isFriendOnline = friend.connected !== false;
 
         return (
-        <div className={`flex items-center justify-between rounded-xl bg-indigo-950 p-4 transition-opacity ${
+        <div className={`flex items-center justify-between rounded-xl border border-border bg-surface p-4 text-fg transition-opacity ${
                     !isFriendOnline ? "opacity-60" : ""
                 }`}
             >
@@ -41,12 +41,12 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                             }`}
                     />
                     {!isFriendOnline && (
-                        <span className="rounded-full bg-red-500/20 px-2.5 py-0.5 text-xs font-medium text-red-400">
+                        <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-500">
                             Disconnected
                         </span>
                     )}
                 </div>
-                <p className="text-xs text-slate-400">
+                <p className="flex flex-wrap gap-2 text-xs text-muted">
                     Membre depuis {new Date(friend.createdAt).toLocaleDateString('fr-FR')}
                 </p>
                 <p className="text-xs text-slate-400">
@@ -57,7 +57,7 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
             <div className="flex items-center gap-3">
                 { friendState === 'FRIEND' &&
                 <>
-                <span className="rounded-full bg-emerald-600/40 px-2 py-2 text-xs font-medium text-emerald-400">
+                <span className="rounded-full bg-emerald-500/40 px-3 py-1 text-xs font-medium text-emerald-500">
                 Ami
                 </span>
                 {onRemove && (
@@ -72,8 +72,8 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
 
                 { friendState === 'SENT' && (
                     <>
-                    <span className="rounded-full bg-amber-600/40 px-2 py-2 text-xs font-medium text-amber-300">
-                    Demande Envoyee
+                    <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-500">
+                    Demande Envoyée
                     </span>
                     {onCancel && (
                         <Button onClick={() => onCancel()}
@@ -87,13 +87,13 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
 
                 { friendState === 'RECEIVED' && (
                     <>
-                    <span className="rounded-full bg-amber-600/40 px-2 py-2 text-xs font-medium text-amber-300">
+                    <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-500">
                     Demande Reçue
                     </span>
 
                     { onAccept && (
                         <Button onClick={() => onAccept()}
-                        className="text-sm text-green-400 hover:text-green-300"
+                        className="text-sm text-emerald-400 hover:text-emerald-300"
                         >
                             Accepter
                         </Button>

@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
-// import { useTheme } from '../contexts/ThemeContext';
 import { useState, useEffect } from "react";
 import { Input, Button, useToast } from "../components/ui";
 import { useAuth } from '../contexts/useAuth';
@@ -13,7 +12,6 @@ import { socket } from '../lib/socket';
 function Friends() {
 
   const { showToast } = useToast();
-  // const { isDark } = useTheme();
   const { user: currentUser } = useAuth();
   const queryClient = useQueryClient();
 
@@ -164,15 +162,10 @@ function Friends() {
     return { state: 'NONE' as FriendRelationStatus };
   };
 
-  //const bgClass = isDark
-  //? 'bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700'
-  //: 'bg-gradient-to-r from-blue-200 via-cyan-200 to-emerald-200';
-
-
   if (isFriendsPending) {
     return (
-      <main className="min-h-screen px-4 py-16">
-        <div className="mx-auto max-w_3xl">
+      <main className="min-h-screen bg-page px-4 py-16">
+        <div className="mx-auto max-w-3xl">
           <p className="text-muted">Loading friends...</p>
         </div>
       </main>
@@ -181,7 +174,7 @@ function Friends() {
 
   if (isFriendsError) {
     return (
-      <main className="min-h-screen px-4 py-16">
+      <main className="min-h-screen bg-page px-4 py-16">
         <div className="mx-auto max-w-3xl">
           <p className="text-slate-400">Impossible to load friends.</p>
         </div>
@@ -194,8 +187,8 @@ function Friends() {
   
 
   return (
-    <main className="min-h-screen px-4 py-16">
-      <div className="mx-auto max-w_3xl">
+    <main className="min-h-screen bg-page px-4 py-16">
+      <div className="mx-auto max-w-3xl">
         <section>
           <div className="flex items-center justify-between">
             <h1 className="text-3xl font-bold">My Friends</h1>
@@ -210,7 +203,7 @@ function Friends() {
           </div>
 
           {showSearch && (
-            <div className='mt-4 rounded-xl bg-slate-900/70 p-4 backdrop-blur-sm'>
+            <div className='mt-4 rounded-xl border border-border bg-surface p-4'>
               <Input
                 type="text"
                 value={searchQuery}
