@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Input, Button, useToast } from "../components/ui";
 import { profileSchema, type ProfileFormData } from "../schemas/profile";
 import { useForm } from 'react-hook-form';
@@ -42,8 +42,8 @@ function Profile() {
 
     
     const [isEdit, setEdit] = useState(false);
-    const [addFriend, setAddFriend] = useState(false);
-    const [friendUsername, setFriendUsername] = useState("");
+    // const [addFriend, setAddFriend] = useState(false);
+    // const [friendUsername, setFriendUsername] = useState("");
     
     // statistiques réelles (API #28), rechargées à chaque visite du profil
     const userName = user?.userName;
@@ -148,14 +148,6 @@ function Profile() {
         setEdit(false);
     }
 
-    function handleFriend(event: React.SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        if (!friendUsername.trim()) return ;
-        console.log("You send a friend request to: ", friendUsername);
-        setFriendUsername("");
-        setAddFriend(false);
-    }
 
     return (
         <main className="min-h-screen bg-page px-4 py-16">
@@ -174,21 +166,9 @@ function Profile() {
             )}
 
             <div className="mt-4">
-                <Button type="button" variant="primary" size="md" 
-                onClick={() => setAddFriend(!addFriend)}>Add a friend</Button>
-
-                {addFriend && (
-                    <form onSubmit={handleFriend} 
-                    className="mt-4 flex gap-2">
-                        <input type="text" value={friendUsername}
-                        onChange={(e) => setFriendUsername(e.target.value)}
-                        placeholder="Enter an username..."
-                        className="min-w-0 rounded-lg border border-border
-                        bg-surface p-2 text-fg" />
-
-                        <Button type="submit" variant="primary" size="md">Send</Button>
-                    </form>
-                )}
+                <Link to="/friends">
+                <Button type="button" variant="primary" size="md">Add a friend</Button>
+                </Link>
             </div>
 
             {user?.hasPassword && <TwoFactorSettings />}

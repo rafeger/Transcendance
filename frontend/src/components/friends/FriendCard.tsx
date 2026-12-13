@@ -7,11 +7,11 @@ const DEFAULT_AVATAR = "/api/avatars/default.svg";
 type FriendCardProps = {
     friend: FriendUser;
     friendState: FriendRelationStatus;
-    onRemove: (userId: number) => void;
-    onCancel: () => void;
-    onAccept: () => void;
-    onRefuse: () => void;
-    onAdd: (userId: number) => void;
+    onRemove?: (userId: number) => void;
+    onCancel?: () => void;
+    onAccept?: () => void;
+    onRefuse?: () => void;
+    onAdd?: (userId: number) => void;
 }
 
 function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefuse, onAdd }: FriendCardProps) {

@@ -127,11 +127,11 @@ function Friends() {
       showToast({variant:'info', message: "Demande d'ami reçue !."});
     };
 
-    const handleRequestAccepted = () => {
+    const handleRequestAccepted = (payload?: { message?: string }) => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       showToast({
         variant:'success', 
-        message: friends?.message || "Votre demande d'ami a été acceptée !" });
+        message: payload?.message || "Votre demande d'ami a été acceptée !" });
     };
 
     const handleFriendsRemoved = () => {
@@ -205,6 +205,7 @@ function Friends() {
           {showSearch && (
             <div className='mt-4 rounded-xl border border-border bg-surface p-4'>
               <Input
+                label="Search an username"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -233,12 +234,12 @@ function Friends() {
                         friendState={state}
                         onAdd={(userId) => sendRequestMutation.mutate(userId)}
                         onRemove={(userId) => removeFriendMutation.mutate(userId)}
-                        onCancel={ requestId ? () => 
-                          cancelOrRejectMutation.mutate(requestId) : undefined }
-                        onAccept={ requestId ? () => 
-                          acceptRequestMutation.mutate(requestId) : undefined }
-                        onRefuse={ requestId ? () =>
-                          cancelOrRejectMutation.mutate(requestId) : undefined }
+                        onCancel={() => {
+                          if (requestId) cancelOrRejectMutation.mutate(requestId) }}
+                        onAccept={() => {
+                          if (requestId) acceptRequestMutation.mutate(requestId) }}
+                        onRefuse={() => {
+                          if (requestId) cancelOrRejectMutation.mutate(requestId) }}
                       />
                     );
                   })
