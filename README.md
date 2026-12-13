@@ -43,61 +43,25 @@ Players can <...>. Questions are sourced from the [Open Trivia Database (OpenTDB
 
 mettre des screens pour chaque truc mentionne au dessus .
 
-### Configuration (`.env`)
+## Instructions
 
-Copy the example file and fill in the values:
-
-```bash
-cp .env.example .env
-```
-
-| Variable      | Description                | Example         |
-| ------------- | -------------------------- | --------------- |
-| `DB_HOST`     | Database host              | `db`            |
-| `DB_NAME`     | Database name              | `transcendence` |
-| `DB_USER`     | Database user              | `<user>`        |
-| `DB_PASSWORD` | Database password          | 'openssl rand -hex 16'    (generate secret according to the security requirements)     |
-| `JWT_SECRET`  | Secret used to sign tokens | 'openssl rand -base64 32' (generate secret according to the security requirements)     |
-| `TWOFA_ENC_KEY`| TOTP secret               | 'openssl rand -base64 32'  (generate secret according to the security requirements)    |
-| `OAUTH_CLIENT_ID`     | 42 app UID (provided by 42, never self-generated)         | `u-s4t2ud-...`
-| `OAUTH_CLIENT_SECRET` | 42 app secret (provided by 42, never self-generated)      | `s-s4t2ud-…`                                  |
-
-
-> ⚠️ Never commit the `.env` file. Only `.env.example` is versioned.
->
-> ℹ️ There is no `OAUTH_REDIRECT_URI` variable: the 42 OAuth callback is derived automatically from the address you open in the browser. See **42 OAuth login (local & remote setup)** below.
-
-### Installation & Run
+### Installation
 
 ```bash
 # 1. Clone the repository
 git clone git@github.com:rafeger/Transcendance.git
 # 2. Configuration
 cd Transcendance
-cp .env.example .env #-> fill in variables in .env (JWT_PASSWORD and DB_PASSWORD at least) => see Configuration section
-# 3. Run in production mode
-make
-# 4. Navigate the app
-http:\\localhost:8443
-
-
-
- # 4. Open the app
-# https://localhost:<port>
+cp .env.example .env #-> fill in variables in .env (POSTGRES_PASSWORD + DATABASE_URL, JWT_SECRET and TWOFA_ENC_KEY at least) => see Configuration section
 ```
 
-### 42 OAuth login (local & remote setup)
-
-The OAuth callback URL is built automatically from the address you open in the browser, so the same build works on `localhost` or on a machine's IP. You only register a 42 application and set its credentials in `.env` — there is **no** `OAUTH_REDIRECT_URI` variable.
-
-**For the default local setup (including a corrector running the app on the host machine), use `localhost`** and register `https://localhost:8443/api/auth/42/callback`.
+### Configuration 
 
 1. **(Remote access only) Find the host machine's IP:**
-
+The OAuth callback URL is built automatically from the address you open in the browser, so the same build works on `localhost` or on a machine's IP. You only register a 42 application and set its credentials in `.env`.
    ```sh
    ip a        # e.g. 10.171.60.34
    ```
-
    For a local run, use `localhost` instead of the IP everywhere below.
 
 2. **Register a 42 application** — intra → _Settings → API → Register a new app_:
@@ -109,36 +73,64 @@ The OAuth callback URL is built automatically from the address you open in the b
    - **Redirect URI:** `https://localhost:8443/api/auth/42/callback`
      _(42 allows several — also add `https://<MACHINE_IP>:8443/api/auth/42/callback` for remote access)_
 
-3. **Set the credentials in `.env`** (map the 42 fields):
 
-   | 42 intra field | `.env` variable       |
-   | -------------- | --------------------- |
-   | **UID**        | `OAUTH_CLIENT_ID`     |
-   | **Secret**     | `OAUTH_CLIENT_SECRET` |
+3. **Fill in .env file**  with credentials
 
-   > Do **not** add `OAUTH_REDIRECT_URI` — the callback is derived from the request host automatically.
+| Variable              | Description                | Example                                                                                |
+| --------------------- | -------------------------- | -------------------------------------------------------------------------------------- |
+| `NODE_ENV`            | Backend environment        | `production` (keep the default)                                                        |
+| `PORT`                | Backend port inside the container | `3000` (keep the default)                                                       |
+| `POSTGRES_USER`       | Database user              | `<user>`                                                                               |
+| `POSTGRES_PASSWORD`   | Database password          | 'openssl rand -hex 16'    (generate secret according to the security requirements)     |
+| `POSTGRES_DB`         | Database name              | `transcendance`                                                                        |
+| `DATABASE_URL`        | Connection string used by Prisma — **must repeat the same user, password and database name** as above | `postgresql://<user>:<password>@db:5432/transcendance` (`db` = database service name) |
+| `VITE_API_URL`        | Backend URL for the frontend in dev mode | `http://localhost:3000` (keep the default)                                |
+| `JWT_SECRET`          | Secret used to sign tokens | 'openssl rand -base64 32' (generate secret according to the security requirements)     |
+| `TWOFA_ENC_KEY`       | Key encrypting the 2FA (TOTP) secrets — 32 bytes, base64 | 'openssl rand -base64 32' (required: the backend refuses to start without it) |
+| `OAUTH_CLIENT_ID`     | 42 app UID                 | `u-s4t2ud-...` (provided by 42, never self-generated)                                  |
+| `OAUTH_CLIENT_SECRET` | 42 app secret              | `s-s4t2ud-…`   (provided by 42, never self-generated)                                  |
 
-4. **Start the app:**
+> ⚠️ Never commit the `.env` file. Only `.env.example` is versioned.
 
-   ```sh
-   make
-   ```
+### Run the programm
 
-5. **Open the app and log in with 42:**
+3. **production mode**
+```bash
+# 3. Run in production mode
+make
+ # 4. Open the app
+# https://localhost:8443 for local implementation
+# or
+# https://<MACINE_IP>:8443 for remote access implementation
+```
 
-   ```
-   https://localhost:8443        # local (default)
-   https://<MACHINE_IP>:8443     # remote access
-   ```
+4. **demo mode**
+```bash
+# 3. Run in production mode
+make demo
+ # 4. Open the app
+# https://localhost:8443 for local implementation
+# or
+# https://<MACINE_IP>:8443 for remote access implementation
+```
 
-   Click **"Log in with 42"**, and accept the self-signed certificate warning if prompted.
+5. **log in**
+  # casual login :
+    - register a new user : username, email, password
+    - login with : email and password
+  # 2FA login:
+    - when logged once, enable 2FA in profile page
+    - logout
+    - login again
+    - follow the isntructions (you need a phone with an authenticator app like freeOTP or GoogleAuthenticator )
+  # login with 42 :  
+    Click **"Log in with 42"**, and accept the self-signed certificate warning if prompted.
 
-> The `redirect_uri` sent must match a registered one **exactly** (scheme, host, port, path), otherwise 42 returns _"The redirect uri included is not valid."_ A machine's IP changes between sessions → update **both** the 42 app's Redirect URI and the address you open.
+6. **log in**
 
-### Useful commands
-
-- make 🚀 build and start the project
+- make 🚀 build and start the project in production mode
 - make dev 🚀 build and start the project in dev mode
+- make demo 🚀 build and start in production mode with 4 demo user accounts already in database
 - make down$ 🛑 stop containers (keep data)
 - make down-dev 🛑 stop containers dev (keep data)
 - make fclean 🧹 remove containers, images and volumes
@@ -152,27 +144,32 @@ The OAuth callback URL is built automatically from the address you open in the b
 
 ## Team Information
 
-| Login    | Role(s)                     | Responsibilities |
-| -------- | --------------------------- | ---------------- |
-| rafeger  | <PO / PM / Tech Lead / Dev> | <...>            |
-| jodde    | <role>                      | <...>            |
-| thhuynh  | <role>                      | <...>            |
-| lzannis  | <role>                      | <...>            |
-| ankim    | <role>                      | <...>            |
+| Login       | Role(s)                         | Responsibilities 
+| -----       | --------------------------------| 
+| **rafeger** | **Product Owner** · Developer   | Wrote the product backlog and prioritised features; set up the GitHub project and the Git environment (monorepo, team conventions); organised the first team meetings. 
+| **jodde**   | **Project Manager** · Developer | Kept meetings regular; tracked progress and deadlines and reminded the team of the project status; took over the schedule and task distribution when deadlines got tighter; managed blockers and the merge order. Designed the infrastructure (Docker / Podman, Makefile, HTTPS). 
+| **lzannis** | **Tech Lead** · Developer       | Ensured the technical consistency of the project: arbitrated technical choices between members, coordinated the shared parts of the code and resolved merge conflicts between branches, guided interface choices. 
+| **ankim**   | **Developer**                   | Data and game-room backend: database schema and migrations (Prisma), OpenTDB question import, rooms / lobbies, tournament system; continuous integration (GitHub Actions); demo data for the evaluation. 
+| **thhuynh** | **Developer**                   | Frontend: React application skeleton, profile, lobby / waiting room and statistics pages; internationalization (English / French / Korean); room chat interface. 
 
+Roles were not fixed boxes: they evolved with the phases of the project and each member's availability, and relied on everyone's technical and interpersonal strengths. This flexibility is what kept the team together.
 ---
 
 ### Work organization
 
-<!-- How tasks were split (by feature / by layer), sprint length, deadlines, meeting rhythm, code review policy... -->
-
-- **Task distribution:** <...>
-- **Meetings:** <frequency, format>
-- **Git workflow:** <branching strategy, PR reviews, naming conventions>
+- **Task distribution:** by feature — one GitHub issue per task, with its expected outcome, assigned to one member; issues grouped into **5 weekly milestones** so the project progressed step by step.
+- **Meetings:** _(to fill: frequency, format)_ — started by rafeger, then kept regular by jodde (PM).
+- **Roles over time:** rafeger launched the project organisation and the first meetings, then focused on the product backlog (PO). As deadlines got closer, jodde took over the project management (PM): meeting rhythm, schedule, task distribution and merge planning.
+- **Technical choices:** the stack (React + NestJS) was chosen together; jodde designed the infrastructure (containers, Makefile, HTTPS); lzannis, as Tech Lead, kept the overall technical consistency and arbitrated choices between members.
+- **Git workflow:** one branch per issue (`<issue-number>-<issue-title>`) → Pull Request reviewed by at least one other member → **Squash and merge** into `main`. Commit messages follow `CONTRIBUTING.md` (`type(scope): description (#issue)`). CI (GitHub Actions) runs lint, build and a dependency audit on every PR.
+- **Documentation:** the GitHub wiki holds an **EXPLANATIONS** page and a **TESTS** page per issue, so any member can review, run and explain any part of the project.
 
 ### Tools
 
-- **GitHub Issues / Projects** — task tracking, one issue per feature, assigned to a member
+- **GitHub Issues / Projects** — task tracking, one issue per feature, assigned to a member; weekly milestones
+- **GitHub wiki** — explanations and test procedures for each issue
+- **Excalidraw** — shared board for the first drafts
+- **Communication channels:** _(to fill: Discord / Slack / …)_
 
 ### Frontend
 
