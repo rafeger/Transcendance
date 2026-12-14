@@ -96,11 +96,11 @@ export function Champion({ tournament, players, myId, isHost, hostName, pending,
                 {isHost ? (
                     <button onClick={onNewTournament} disabled={pending}
                     className="rounded-lg bg-primary px-6 py-3 font-semibold hover:bg-primary text-white disabled:opacity-40">
-                  {{t('result.new')}
+                  {t('result.new')}
                     </button>
                 ) : (
                     <p className="self-center text-slate-300">
-                        ${t('result.waiting')} {hostName ?? t('result.host')} {t('result.start_tournament')}
+                        {t('result.waiting')} {hostName ?? t('result.host')} {t('result.start_tournament')}
                     </p>
                 )}
                 <button onClick={onLeave} disabled={pending}
