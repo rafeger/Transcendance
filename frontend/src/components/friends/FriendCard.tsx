@@ -1,5 +1,6 @@
 import type { FriendUser, FriendRelationStatus } from '../../types/friends.ts';
 import { Button } from '../ui';
+import { Link } from 'react-router-dom'
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
 
@@ -25,15 +26,20 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                 }`}
             >
             <div className="flex items-center gap-3">
-                <img 
-                    src={friend.avatarUrl ?? DEFAULT_AVATAR} 
-                    alt={`${friend.userName}'s avatar`}
-                    className="h-12 w-12 rounded-full object-cover" 
-                />
+                <Link to={`/profile/${friend.userName}`}>
+                    <img 
+                        src={friend.avatarUrl ?? DEFAULT_AVATAR} 
+                        alt={`${friend.userName}'s avatar`}
+                        className="h-12 w-12 rounded-full object-cover transition-opacity hover:opacity-80" 
+                        />
+                </Link>
                 <div className="flex items-center gap-2">
-                    <p className="font-semibold">
+                    <Link 
+                    to={`/profile/${friend.userName}`}
+                    className="font-semibold hover:underline"
+                    >
                         {friend.userName}
-                    </p>
+                    </Link>
                     <span 
                         title={isFriendOnline ? "Online" : "Disconnected"}
                         className={`h-2.5 w-2.5 rounded-full ${

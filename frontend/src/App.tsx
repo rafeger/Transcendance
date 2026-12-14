@@ -19,6 +19,7 @@ import Error404 from './pages/Error404';
 import Room from './pages/Room';
 import Ranking from './pages/Ranking';
 import Achievements from './pages/Achievements';
+import PublicProfile from './pages/PublicProfile';
 
 // interface ChatMessage {
 // from:     string;
