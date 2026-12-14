@@ -219,7 +219,7 @@ function Room() {
                             ))}
                         </div>
 
-                    {/* leqave room */}
+                    {/* leave room */}
                     <button
                         onClick={handleLeaveRoom}
                         disabled={pending}

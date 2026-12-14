@@ -1,78 +1,330 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
+import { useState, useEffect } from "react";
+import { Input, Button, useToast } from "../components/ui";
+import { useAuth } from '../contexts/useAuth';
+import FriendCard from '../components/friends/FriendCard';
+import type { FriendUser, FriendRelationStatus, FriendshipDto } from '../types/friends';
+import { socket } from '../lib/socket';
 
-type Friend = {
-  id: number;
-  username: string;
-  online: boolean;
-};
+
 
 function Friends() {
-  const {
-    data: friends,
-    isPending,
-    isError,
+
+  const { showToast } = useToast();
+  const { user: currentUser } = useAuth();
+  const queryClient = useQueryClient();
+
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debounceSearch, setDebounceSearch] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebounceSearch(searchQuery.trim())
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery])
+
+    const {
+    data: friends = [],
+    isPending: isFriendsPending,
+    isError: isFriendsError,
   } = useQuery({
-    queryKey: ['friends'],
-    queryFn: () => apiFetch<Friend[]>('/friends'),
+    queryKey: ['friends', 'all'],
+    queryFn: () => apiFetch<FriendUser[]>('/friends/all'),
   });
 
-  if (isPending) {
+  const { data: receivedRequests = [] } = useQuery({
+    queryKey: ['friends', 'requests', 'received'],
+    queryFn: () => apiFetch<FriendshipDto[]>('/friends/requests/received'),
+  });
+
+  const { data: sentRequests = [] } = useQuery({
+    queryKey: ['friends', 'sent'],
+    queryFn: () => apiFetch<FriendshipDto[]>('/friends/requests/sent'),
+  });
+
+  const { data: searchResults = [], isFetching: isSearching } = useQuery({
+    queryKey: ['users', 'search', debounceSearch],
+    queryFn: async () => {
+      const res = await apiFetch<{ data: FriendUser[] }>(
+        `/users?search=${encodeURIComponent(debounceSearch)}`);
+        return res.data ?? [];
+      },
+    enabled: debounceSearch.length > 0,
+  });
+
+  const sendRequestMutation = useMutation({
+    mutationFn: (friendId: number) =>
+      apiFetch('/friends/requests', {
+        method: 'POST',
+        body: JSON.stringify({ friendId }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      showToast({ variant: "success", message: "Demande d'ami envoyé !" });
+    },
+    onError: (err: Error) => {
+      showToast({
+        variant: 'error', 
+        message: err.message || "Impossible d'envoyer la demande."});
+    }
+  });
+
+  const acceptRequestMutation = useMutation({
+    mutationFn: (requestId: number) =>
+      apiFetch(`/friends/requests/${requestId}/accept`, {
+        method: 'PATCH',
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      showToast({variant:'success', message: "Demande d'ami acceptée !" });
+    },
+    onError: (err :Error) => {
+      showToast({
+        variant: 'error', 
+        message: err.message || "Impossible d'accepter la demande." });
+    }
+  });
+
+  const cancelOrRejectMutation = useMutation({
+    mutationFn: (requestId: number) =>
+      apiFetch(`/friends/requests/${requestId}`, {
+        method: 'DELETE',
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      showToast({variant:'info', message: "Demande supprimée."});
+    },
+    onError: (err: Error) => {
+      showToast({
+        variant: 'error', 
+        message: err.message || "Impossible de supprimer la demande."});
+    },
+  });
+
+  const removeFriendMutation = useMutation({
+    mutationFn: (friendId: number) =>
+      apiFetch(`/friends/${friendId}`, {
+        method: 'DELETE',
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      showToast({ variant: 'info', message: "Ami retire de votre liste." });
+    },
+    onError: (err: Error) => {
+      showToast({ 
+        variant: 'error', 
+        message: err.message || "Impossible de retirer cet ami." });
+    },
+  });
+
+  useEffect(() => {
+    const handleRequestReceived = () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      showToast({variant:'info', message: "Demande d'ami reçue !."});
+    };
+
+    const handleRequestAccepted = (payload?: { message?: string }) => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      showToast({
+        variant:'success', 
+        message: payload?.message || "Votre demande d'ami a été acceptée !" });
+    };
+
+    const handleFriendsRemoved = () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+    };
+
+    socket.on('friend:request_received', handleRequestReceived);
+    socket.on('friend:request_accepted', handleRequestAccepted);
+    socket.on('friend:removed', handleFriendsRemoved);
+
+    return () => {
+      socket.off('friend:request_received', handleRequestReceived);
+      socket.off('friend:request_accepted', handleRequestAccepted);
+      socket.off('friend:removed', handleFriendsRemoved)
+    };
+  }, [queryClient, showToast]);
+
+  const getRelationInfo = (targetUser: FriendUser) => {
+    const isFriend = friends.some((f) => f.id === targetUser.id);
+    if (isFriend) return { state: 'FRIEND' as FriendRelationStatus};
+
+    const sentReq = sentRequests.find((req) => req.friendId === targetUser.id);
+    if (sentReq) return { state: 'SENT' as FriendRelationStatus, requestId: sentReq.id};
+
+    const receivedReq = receivedRequests.find((req) => req.userId === targetUser.id);
+    if (receivedReq) return { state: 'RECEIVED' as FriendRelationStatus, requestId: receivedReq.id };
+
+    return { state: 'NONE' as FriendRelationStatus };
+  };
+
+  if (isFriendsPending) {
     return (
       <main className="min-h-screen bg-page px-4 py-16">
-        <div className="mx-auto max-w_3xl">
+        <div className="mx-auto max-w-3xl">
           <p className="text-muted">Loading friends...</p>
         </div>
       </main>
     );
   }
 
-  if (isError) {
+  if (isFriendsError) {
     return (
       <main className="min-h-screen bg-page px-4 py-16">
-        <div className="mx-auto max-w_3xl">
-          <p className="text-muted">Impossible to load friends.</p>
+        <div className="mx-auto max-w-3xl">
+          <p className="text-slate-400">Impossible to load friends.</p>
         </div>
       </main>
     );
   }
 
+  const filteredSearchResults = searchResults.filter((u) => u.id !== currentUser?.id);
+  const hasPendingRequests = receivedRequests.length > 0 || sentRequests.length > 0;
+  
+
   return (
     <main className="min-h-screen bg-page px-4 py-16">
-      <div className="mx-auto max-w_3xl">
-        <h1 className="text-3xl font-bold">My Friends</h1>
-      </div>
+      <div className="mx-auto max-w-3xl">
+        <section>
+          <div className="flex items-center justify-between">
+            <h1 className="text-3xl font-bold">My Friends</h1>
+            <Button type="button" variant="primary" size="md"
+                    onClick={() => {
+                      setShowSearch(!showSearch);
+                      if (showSearch) setSearchQuery('');
+                    }}
+                  >
+                    {showSearch ? 'Close search' : 'Add a friend'}
+            </Button>
+          </div>
 
-      <section className="mt-8">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">My friends list</h2>
-          <span className="text-sm text-muted">
-            {friends.length} ami(s)
-          </span>
-        </div>
+          {showSearch && (
+            <div className='mt-4 rounded-xl border border-border bg-surface p-4'>
+              <Input
+                label="Search an username"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search a player by username..."
+                autoFocus
+              />
 
-        <div className="mt-4 space-y-3">
-          {friends.map((friend) => (
-            <div key={friend.id} className="flex items-center gap-4">
-              <div className="min-w-0 flex-1">
-                <h3 className="truncate font-semibold">{friend.username}</h3>
-                <p
-                  className={`mt-1 text-sm ${
-                    friend.online ? 'text-emerald-400 papyrus:text-good' : 'text-slate-500 papyrus:text-muted'
-                  }`}
-                >
-                  {friend.online ? 'Connected' : 'Disconnected'}
-                </p>
-              </div>
+              {debounceSearch.length > 0 && (
+                <div className='mt-4 space-y-3'>
+                  {isSearching ? (
+                    <p className='text-sm text-slate-400'>
+                      Searching...
+                    </p>
+                  ) : filteredSearchResults.length === 0 ? (
+                    <p className='text-sm text-slate-400'>
+                      No player found.
+                    </p>
+                  ) : (
+                    filteredSearchResults.map((targetUser) => {
+                    const { state, requestId } = getRelationInfo(targetUser);
+
+                    return(
+                      <FriendCard
+                        key={targetUser.id}
+                        friend={targetUser}
+                        friendState={state}
+                        onAdd={(userId) => sendRequestMutation.mutate(userId)}
+                        onRemove={(userId) => removeFriendMutation.mutate(userId)}
+                        onCancel={() => {
+                          if (requestId) cancelOrRejectMutation.mutate(requestId) }}
+                        onAccept={() => {
+                          if (requestId) acceptRequestMutation.mutate(requestId) }}
+                        onRefuse={() => {
+                          if (requestId) cancelOrRejectMutation.mutate(requestId) }}
+                      />
+                    );
+                  })
+                )}
+                </div>
+              )}
             </div>
-          ))}
-          {friends.length === 0 && (
-            <p className="rounded-xl bg-slate-900 p-6 text-center text-slate-400 papyrus:bg-surface papyrus:text-muted">
-              You still don't have any friends.
-            </p>
           )}
-        </div>
-      </section>
+        </section>
+
+        {hasPendingRequests && (
+          
+          <section className='space-y-6'>
+            {receivedRequests.length > 0 && (
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-x1 font-semibold text-white"> Received requests</h2>
+                  <span className="rounded-full bg-cyan-500 px-2.5 py-0.5 text-xs font-bold text-slate-950">
+                    {receivedRequests.length}
+                  </span>
+                </div>
+                  <div className='mt-3 space-y-3'>
+                    {receivedRequests.map((req) => (
+                      req.user &&
+                      <FriendCard
+                       key={req.id}
+                       friend={req.user}
+                       friendState='RECEIVED'
+                       onAccept={() => acceptRequestMutation.mutate(req.id)}
+                       onRefuse={() => cancelOrRejectMutation.mutate(req.id)}
+                      />
+                    ))}
+                  </div>
+
+              </div>
+            )}
+
+            {sentRequests.length > 0 && (
+              <div>
+                <h2 className='text-xl font-semibold text-white'>
+                  Sent requests
+                </h2>
+                <div className='mt-3 space-y-3'>
+                  {sentRequests.map((req) => (
+                      req.friend &&
+                      <FriendCard
+                        key={req.id}
+                        friend={req.friend}
+                        friendState='SENT'
+                        onCancel={() => cancelOrRejectMutation.mutate(req.id)}
+                      />
+                    ))
+                  }
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        <section className="mt-8">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold">My friends list</h2>
+            <span className="text-sm text-slate-400">
+              {friends.length} ami(s)
+            </span>
+          </div>
+
+          <div className="mt-4 space-y-3">
+            {friends.map((friend) => (
+              <FriendCard
+              key={friend.id}
+              friend={friend}
+              friendState='FRIEND'
+              onRemove={(userId) => removeFriendMutation.mutate(userId)}
+              />
+            
+            ))}
+            {friends.length === 0 && (
+              <p className="rounded-xl bg-slate-900 p-6 text-center text-slate-400">
+                You still don't have any friends.
+              </p>
+            )}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
