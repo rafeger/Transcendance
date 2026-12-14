@@ -220,7 +220,7 @@ function Auth() {
             className="mt-6 space-y-5 text-center"
           >
             {isRegister && (
-              <div className="mx-auto w-50">
+              <div className="mx-auto w-55">
                 <Input
                   {...register('username')}
                   label={t('auth.username')}
@@ -235,7 +235,7 @@ function Auth() {
               </div>
             )}
 
-            <div className="mx-auto w-50">
+            <div className="mx-auto w-55">
               <Input
                 {...register('email')}
                 label={t('auth.email')}
@@ -250,7 +250,7 @@ function Auth() {
               )}
             </div>
 
-            <div className="mx-auto w-120 flex pl-35">
+            <div className="mx-auto w-115 flex pl-30">
               <Input
                 {...register('password')}
                 label={t('auth.password')}

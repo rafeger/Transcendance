@@ -18,8 +18,6 @@ export default function PublicRoomCard({ room, onJoin, disabled = false }: Props
                 <span className="text-sm text-green-400">
                     {room.mode === "TOURNAMENT" ? t('waiting_room.Tournament_Waiting') : t('waiting_room.Waiting')}
                 </span>
-                <h3 className="text-lg font-bold text-white papyrus:text-fg">{room.name}</h3>
-                <span className="text-sm text-green-400 papyrus:text-good">{t('waiting_room.Waiting')}</span>
             </div>
 
             <div className="mt-3 flex justify-between text-sm text-gray-400 papyrus:text-muted">

@@ -4,6 +4,7 @@ import { Avatar, Button } from '../ui';
 import { apiFetch } from '../../lib/api';
 import { DEFAULT_AVATAR_URL, toAvatarBlob } from '../../lib/avatar';
 import { socket } from '../../lib/socket';
+import { useTranslation } from 'react-i18next';
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
@@ -91,7 +92,7 @@ export function AvatarUploader({
     setError(null);
     remove.mutate();
   }
-
+  const { t } = useTranslation();
   const busy = upload.isPending || remove.isPending;
   const isDefault = avatarUrl === DEFAULT_AVATAR_URL;
 
@@ -108,7 +109,7 @@ export function AvatarUploader({
                 loading={upload.isPending}
                 onClick={() => upload.mutate(preview.blob)}
               >
-                Enregistrer
+                {t('profile.avatar.save')}
               </Button>
               <Button
                 size="sm"
@@ -116,7 +117,7 @@ export function AvatarUploader({
                 disabled={busy}
                 onClick={() => setPreview(null)}
               >
-                Annuler
+                {t('profile.avatar.cancel')}
               </Button>
             </>
           ) : (
@@ -126,7 +127,7 @@ export function AvatarUploader({
                 disabled={busy}
                 onClick={() => inputRef.current?.click()}
               >
-                Changer l'avatar
+                {t('profile.avatar.change')}
               </Button>
               {!isDefault && (
                 <Button
@@ -136,7 +137,7 @@ export function AvatarUploader({
                   disabled={busy}
                   onClick={handleRemove}
                 >
-                  Retirer
+                  {t('profile.avatar.remove')}
                 </Button>
               )}
             </>
@@ -144,8 +145,8 @@ export function AvatarUploader({
         </div>
         <p className="text-xs text-muted">
           {preview
-            ? 'Aperçu : vérifie le recadrage avant d’enregistrer.'
-            : 'PNG, JPEG ou WebP — recadrée en carré.'}
+            ? t('profile.avatar.preview_failed')
+            : t('profile.avatar.preview_success')}
         </p>
         {error && (
           <p role="alert" className="text-sm text-error">

@@ -301,7 +301,7 @@ function Friends() {
 
         <section className="mt-8">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">My friends list</h2>
+            <h2 className="text-xl font-semibold">{t('friends.friends_list')}</h2>
             <span className="text-sm text-slate-400">
               {friends.length} {t('friends.friends')}
             </span>
