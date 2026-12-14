@@ -5,7 +5,8 @@ config({ path: "../.env" });
 import {
   PrismaClient,
   Prisma,
-  Mode
+  Mode,
+  FriendshipStatus
 } from "../src/generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 import * as argon2 from "argon2";
@@ -213,6 +214,74 @@ async function createDemoGame(game: DemoGame,
     return created.id;
 }
 
+type DemoAchievement = {
+    name: string;
+    code: string;
+    daysAgo: number;
+};
+
+const DEMO_ACHIEVEMENTS: DemoAchievement[] = [
+    { name: "paul", code: "first_game", daysAgo: 14 },
+    { name: "paul", code: "first_win",  daysAgo: 14 },
+    { name: "paul", code: "perfect",    daysAgo: 9 },
+    { name: "paul", code: "streak_10",  daysAgo: 9 },
+    { name: "paul", code: "full_house", daysAgo: 6 },
+    { name: "paul", code: "games_10",   daysAgo: 2 },
+
+    { name: "tom", code: "first_game", daysAgo: 13 },
+    { name: "tom", code: "first_win",  daysAgo: 13 },
+    { name: "tom", code: "full_house", daysAgo: 6 },
+
+    { name: "christine", code: "first_game", daysAgo: 14 },
+    { name: "christine", code: "first_win",  daysAgo: 12 },
+    { name: "christine", code: "full_house", daysAgo: 6 },
+
+    { name: "sherry", code: "first_game", daysAgo: 12 },
+    { name: "sherry", code: "first_win",  daysAgo: 10 },
+    { name: "sherry", code: "lightning",  daysAgo: 8 },
+    { name: "sherry", code: "full_house", daysAgo: 6 },
+];
+
+async function createDemoAchievements(ids: Map<string, number>): Promise<void> {
+    for (const a of DEMO_ACHIEVEMENTS) {
+        await prisma.userAchievement.create({
+            data: {
+                userId: idOf(ids, a.name),
+                code: a.code,
+                unlockedAt: new Date(Date.now() - a.daysAgo * DAY_MS),
+            },
+        });
+    }
+    console.log(`Achievements: ${DEMO_ACHIEVEMENTS.length} created`);
+}
+
+type DemoFriendship = {
+    from: string;
+    to: string;
+    status: FriendshipStatus;
+};
+
+const DEMO_FRIENDSHIPS: DemoFriendship[] = [
+    { from: "paul",      to: "tom",       status: FriendshipStatus.ACCEPTED },
+    { from: "paul",      to: "christine", status: FriendshipStatus.ACCEPTED },
+    { from: "sherry",    to: "tom",       status: FriendshipStatus.ACCEPTED },
+    { from: "sherry",    to: "paul",      status: FriendshipStatus.PENDING },
+    { from: "christine", to: "sherry",    status: FriendshipStatus.PENDING },
+];
+
+async function createDemoFriendships(ids: Map<string, number>): Promise<void> {
+    for (const f of DEMO_FRIENDSHIPS) {
+        await prisma.friendship.create({
+            data: {
+                userId: idOf(ids, f.from),
+                friendId: idOf(ids, f.to),
+                status: f.status,
+            },
+        });
+    }
+    console.log(`Friendships: ${DEMO_FRIENDSHIPS.length} created`);
+}
+
 async function seedDemo(): Promise<void> {
     await resetDemo();
     const ids = await createDemoUsers();
@@ -220,6 +289,8 @@ async function seedDemo(): Promise<void> {
         await createDemoGame(game, ids);
     }
     console.log(`Games: ${DEMO_GAMES.length} created`);
+    await createDemoAchievements(ids);
+    await createDemoFriendships(ids);
 }
 
 seedDemo()
