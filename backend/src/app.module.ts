@@ -11,6 +11,7 @@ import { EventsModule } from './events/events.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { GameModule } from './game/game.module.js';
+import { FriendsModule } from './friends/friends.module.js';
 import { StatsModule } from './stats/stats.module.js';
 import { ProgressionModule } from './progression/progression.module.js';
 
@@ -27,6 +28,7 @@ import { ProgressionModule } from './progression/progression.module.js';
     AuthModule,
     UsersModule,
     GameModule,
+    FriendsModule,
     StatsModule,
     ProgressionModule,
   ], // loads .env file and we cna use config mod in other places

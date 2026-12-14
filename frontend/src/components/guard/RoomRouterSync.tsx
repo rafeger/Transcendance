@@ -9,27 +9,29 @@ export function RoomRouterSync() {
     const navigate = useNavigate();
 
     //store if user was in room previously
-    const wasInRoom = useRef(false);
+    const wasInRoom = useRef<string | null>(null);
 
     useEffect(() => {
         if (!isSynced) return;
 
-        if (currentRoom) {
-            wasInRoom.current = true;
-            const roomPath = `/room/${currentRoom.code}`;
+        const currentCode = currentRoom?.code ?? null;
+
+        if (currentCode && currentCode !== wasInRoom.current) {
+            wasInRoom.current = currentCode;
+            const roomPath = `/room/${currentCode}`;
             if (location.pathname !== roomPath) {
                 navigate(roomPath, {replace: true});
             }
             return;
         }
 
-        if (wasInRoom.current) {
-            wasInRoom.current = false;
+        if (!currentCode && wasInRoom.current !== null) {
+            wasInRoom.current = null;
             if (location.pathname.startsWith('/room')) {
                 navigate('/lobby', { replace: true});
             }
         }
-    }, [currentRoom, isSynced, location.pathname, navigate]);
+    }, [currentRoom, isSynced]);
 
     return null;
 
