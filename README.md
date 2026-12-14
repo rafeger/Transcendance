@@ -436,6 +436,23 @@ erDiagram
     - importing Tailwind CSS for styling, and creating a reusable layout shared accross pages
   - **[Users] Profile page: view and edit (#68)**
     - Implementing a profile page that allows users to view and edit their profile.
+    - Using React state to manage profile and form inputs, enabling users to update their 
+    informations and see the changes reflected in the interface.
+  - **[Game] Lobby page and waiting room (#77, #82)**
+    - Creating a lobby page and a waiting room to manage players and prepare games.
+    Provide a way for players to create or join multiplayer game rooms.
+    - Developping a lobby page with a form that allows players to create a new room or join a room via
+    a room code. A waiting room is created to let players wait before the game starts.
+  - **[Stats] Stats page: charts, match history, leaderboard (#95)**
+    - Display players statistics by using charts, match history, and a leaderboard.
+    - In the profile page, we add reusable charts components to vizualize players statistics,
+    also a match history to sum up all his games, with a leaderboard.
+  - **[i18n] English / French / Korean translations**
+    - Make the website accessible to users speaking different languages.
+    - Implementing i18n with English, French and Korean, allowing users to switch between the three
+    languages.
+  - **[Chat] Room chat: frontend**
+    - Implementing a chat room allowing users to communicate between them in the waiting room.
     
 
 ### jodde
@@ -532,6 +549,7 @@ erDiagram
 - [TypeScript handbook — Utility types](https://www.typescriptlang.org/docs/handbook/utility-types.html)
 - [Discover TypeScript — OpenClassrooms (FR)](https://openclassrooms.com/fr/courses/8039116-decouvrez-typescript)
 - [Tailwind CSS — Installation with Vite](https://tailwindcss.com/docs/installation/using-vite)
+- [Recharts - A composable charting library built on React components](https://recharts.github.io/en-US/)
 
 **Forms and validation — React Hook Form, Zod, class-validator**
 - [React Hook Form — Get started](https://react-hook-form.com/get-started/)
