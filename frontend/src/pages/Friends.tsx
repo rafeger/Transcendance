@@ -198,18 +198,18 @@ function Friends() {
                       if (showSearch) setSearchQuery('');
                     }}
                   >
-                    {showSearch ? 'Close search' : 'Add a friend'}
+                    {showSearch ? {t('friends.close_search')}: {t('friends.add_a_friend')}}
             </Button>
           </div>
 
           {showSearch && (
             <div className='mt-4 rounded-xl border border-border bg-surface p-4'>
               <Input
-                label="Search an username"
-                type="text"
+                label={t('friends.search_username')}
+                type={t('friends.text')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search a player by username..."
+                placeholder= {t('friends.search_by_username')}
                 autoFocus
               />
 

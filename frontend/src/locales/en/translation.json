@@ -136,7 +136,11 @@
         }
     },
     "friends":{
-        
+        "add_a_friend":"Add a friend",
+        "close_search":"Close search",
+        "text":"text",
+        "search_username":"Search a username.",
+        "search_by_username":"Search a player by username...",
         "searching":"Searching...",
         "no_player":"No player found.",
         "recieved_requests":"Recieved requests",
