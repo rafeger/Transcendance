@@ -431,6 +431,12 @@ erDiagram
   - [Chat] Room chat: frontend _(in progress)_
 
 - **Challenges & solutions:** _(to complete)_
+  - **[Frontend] Project skeleton: React, Vite, routing, Tailwind, layout (#61)**
+    - setting up the React Project structure, configuring the React Router for navigation
+    - importing Tailwind CSS for styling, and creating a reusable layout shared accross pages
+  - **[Users] Profile page: view and edit (#68)**
+    - Implementing a profile page that allows users to view and edit their profile.
+    
 
 ### jodde
 
