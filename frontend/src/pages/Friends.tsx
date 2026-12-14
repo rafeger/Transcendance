@@ -191,14 +191,14 @@ function Friends() {
       <div className="mx-auto max-w-3xl">
         <section>
           <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold">My Friends</h1>
+            <h1 className="text-3xl font-bold">{t('friends.my_friends')}</h1>
             <Button type="button" variant="primary" size="md"
                     onClick={() => {
                       setShowSearch(!showSearch);
                       if (showSearch) setSearchQuery('');
                     }}
                   >
-                    {showSearch ? {t('friends.close_search')}: {t('friends.add_a_friend')}}
+                    {showSearch ? t('friends.close_search'): t('friends.add_a_friend')}
             </Button>
           </div>
 

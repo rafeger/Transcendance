@@ -136,6 +136,7 @@
         }
     },
     "friends":{
+        "my_friends":"My friends",
         "add_a_friend":"Add a friend",
         "close_search":"Close search",
         "text":"text",
