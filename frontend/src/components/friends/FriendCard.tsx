@@ -1,8 +1,29 @@
-import type { FriendUser, FriendRelationStatus } from '../../types/friends.ts';
+import type { FriendUser, FriendRelationStatus, UserPresenceStatus } from '../../types/friends.ts';
 import { Button } from '../ui';
 import { Link } from 'react-router-dom'
+import { useFriendStatus } from '../../contexts/usePresence.ts';
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
+
+const PRESENCE_BADGE: Record<UserPresenceStatus,
+{ dot: string, label: string, pill: string}
+> = {
+    online: {
+        dot:    'bg-green-500',
+        label:  'En ligne',
+        pill:   'bg-green-500/15 text-green-500',
+    },
+    in_game: {
+        dot:    'bg-amber-500 animate-pulse',
+        label:  'En partie',
+        pill:   'bg-amber-500/15 text-amber-500',
+    },
+    offline: {
+        dot:    'bg-red-500',
+        label:  'Hors ligne',
+        pill:   'bg-red-500/15 text-red-500',
+    },
+};
 
 
 type FriendCardProps = {
@@ -17,12 +38,14 @@ type FriendCardProps = {
 
 function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefuse, onAdd }: FriendCardProps) {
     
+    const status = useFriendStatus(friend.id);
     if (!friend) return null;
-    const isFriendOnline = friend.connected !== false;
+    const presence = friendState === 'FRIEND' && status ? PRESENCE_BADGE[status]: null;
+    // const isFriendOnline = friend.connected !== false;
 
         return (
         <div className={`flex items-center justify-between rounded-xl border border-border bg-surface p-4 text-fg transition-opacity ${
-                    !isFriendOnline ? "opacity-60" : ""
+                    status === 'offline' && friendState === 'FRIEND' ? "opacity-60" : ""
                 }`}
             >
             <div className="flex items-center gap-3">
@@ -40,17 +63,13 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                     >
                         {friend.userName}
                     </Link>
-                    <span 
-                        title={isFriendOnline ? "Online" : "Disconnected"}
-                        className={`h-2.5 w-2.5 rounded-full ${
-                            isFriendOnline ? "bg-green-500" : "bg-red-500"
-                            }`}
-                    />
-                    {!isFriendOnline && (
-                        <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-500">
-                            Disconnected
+
+                    {presence && (
+                        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${presence.pill}`}>
+                        <span className={`h-2.5 w-2.5 rounded-full ${presence.dot}`}/>
+                        {presence.label}
                         </span>
-                    )}
+                        )}
                 </div>
                 <p className="flex flex-wrap gap-2 text-xs text-muted">
                     Membre depuis {new Date(friend.createdAt).toLocaleDateString('fr-FR')}

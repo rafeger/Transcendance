@@ -8,6 +8,7 @@ import App from './App.tsx'
 import "./index.css";
 import { RoomProvider } from './contexts/RoomContextValue.tsx';
 import { GameProvider } from './contexts/GameContextValue.tsx';
+import { PresenceProvider } from './contexts/PresenceContextValue.tsx';
 import { ToastProvider } from './components/ui/ToastProvider.tsx';
 
 const queryClient = new QueryClient();
@@ -18,14 +19,16 @@ createRoot(document.getElementById('root')!).render(
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
           <AuthProvider>
-            <RoomProvider>
-              <GameProvider>
-                <App />
-              </GameProvider>
-            </RoomProvider>
+            <PresenceProvider>
+              <RoomProvider>
+                <GameProvider>
+                  <App />
+                </GameProvider>
+              </RoomProvider>
+            </PresenceProvider>
           </AuthProvider>
         </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>
   </StrictMode>,
-);
+  );

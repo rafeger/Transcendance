@@ -144,14 +144,8 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         leaveRoom,
         setReady,
         startTournament,
-        // removePlayer,
-        // startRoom,
-        // getRoom,
-        // currentPlayer,
-        // toggleReady,
         isConnected,
         updateSettings,
-        // startGame,
         rematch,
       }}
     >

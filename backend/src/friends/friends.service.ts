@@ -104,6 +104,8 @@ export class FriendsService {
             ...formattedFriendship
         });
 
+        this.eventsGateway.bindFriendship(accepted.userId, accepted.friendId);
+
         return { 
             message: `${accepted.user.userName} has been added to your profile`, 
             ...formattedFriendship
@@ -155,6 +157,8 @@ export class FriendsService {
             friendshipId: existingFriend.id,
             removedByUserId: userId,
         });
+
+        this.eventsGateway.unbindFriendship(userId, friendId);
 
         return {  deleted: true };
     }
