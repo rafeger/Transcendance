@@ -19,6 +19,7 @@ import { Link } from "react-router-dom";
 type Profile = {
     username:   string; 
     bio:        string;
+    email:      string;
 };
 
 function Profile() {
@@ -26,6 +27,7 @@ function Profile() {
     const [profile, setProfile] = useState<Profile>({
         username: "",
         bio: "",
+        email: "",
     });
 
     const {
@@ -71,6 +73,7 @@ function Profile() {
                     const formattedProfile: Profile = {
                         username: user.userName || "",
                         bio: user.bio || "",
+                        email: user.email || "",
                     };
 
                     setProfile(formattedProfile);
@@ -91,6 +94,7 @@ function Profile() {
             const payload = {
                 userName: data.username,
                 bio: data.bio,
+                email: data.email,
             };
 
             const response = await fetch('/api/users/me', {
@@ -120,6 +124,7 @@ function Profile() {
                 ...profile,
                 username: updatedUser.userName || data.username,
                 bio: updatedUser.bio ?? data.bio,
+                email: updatedUser.email || data.username,
             });
             setEdit(false);
             
@@ -190,6 +195,9 @@ function Profile() {
 
                         <Input label="Biography (optional)" {... register('bio')}
                         error={errors.bio?.message} />
+                        
+                        <Input label="Email" {... register('email')}
+                        error={errors.email?.message} />
 
                         <Button type="submit" variant="secondary"
                         size="md" className="mr-2">Submit</Button>
@@ -201,6 +209,8 @@ function Profile() {
                     <div className="mt-6 space-y-4 p-2">
                         <p>Username: {profile.username || "No information"}</p>
                         <p>Biography: {profile.bio || "No information"}</p>
+                        <p>Email: {profile.email || "No information"}</p>
+
                     </div>
                 )}
             </section>
