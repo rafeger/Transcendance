@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/useAuth';
 import { Avatar, Button } from './ui';
 import ThemeSwitcher from './ThemeSwitcher';
 import { useTranslation } from 'react-i18next';
+import LanguageSelector from './language/LanguageSelect';
 
 // Menu du compte, à droite de l'en-tête quand on est connecté. La photo de
 // profil ouvre un panneau : lien vers le profil, réglages, déconnexion.
@@ -111,6 +112,10 @@ function UserMenu() {
               <span className="text-sm">{t('header.theme')}</span>
               <ThemeSwitcher />
             </div>
+            <div className='mt-4 flex items-center justify-between gap-4'>
+                    <span>{t('header.language')}</span>
+                    <LanguageSelector />
+                  </div>
           </section>
 
           <hr className="my-2 border-border" />
