@@ -28,7 +28,7 @@ function ThemeSwitcher() {
             onChange={() => setTheme(option)}
             className="sr-only"
           />
-          {THEME_LABELS[option]}
+          {t(`header.${option}`)}
         </label>
       ))}
     </fieldset>

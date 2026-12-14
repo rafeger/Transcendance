@@ -253,6 +253,7 @@
         "theme": "Theme",
         "light": "Light",
         "dark": "Dark",
+        "papyrus": "Papyrus",
         "language": "Language",
         "home": "Home",
         "quiz": "Quiz",
@@ -509,7 +510,9 @@
         "others": "Others are feats to pull off in a single game.",
         "the": "The",
         "leaderboard": "leaderboard",
-        "sorted": "can be sorted by XP."
+        "sorted": "can be sorted by XP.",
+        "single_game":"In a single game",
+        "unlocked_at": "Unlocked"
     },
     "error404": {
         "not_found": "Page not found!",

@@ -1,5 +1,6 @@
 import { ProgressBar } from '../ui';
 import type { AchievementStatus } from '../../types/progression';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   achievement: AchievementStatus;
@@ -14,6 +15,7 @@ const formatDate = (iso: string) =>
 // avancement pour ceux qui se cumulent). Le texte garde tout son contraste :
 // seule l'icône est atténuée.
 function AchievementCard({ achievement, compact = false }: Props) {
+  const { t } = useTranslation();
   const { name, description, icon, unlockedAt, progress } = achievement;
   const unlocked = unlockedAt !== null;
 
@@ -38,7 +40,7 @@ function AchievementCard({ achievement, compact = false }: Props) {
         </p>
         {!compact && <p className="text-sm text-muted">{description}</p>}
         {unlocked ? (
-          <p className="mt-1 text-xs text-muted">Unlocked {formatDate(unlockedAt)}</p>
+          <p className="mt-1 text-xs text-muted">{t('achievements.unlocked_at')} {formatDate(unlockedAt)}</p>
         ) : progress ? (
           <ProgressBar
             className="mt-2"
@@ -49,7 +51,7 @@ function AchievementCard({ achievement, compact = false }: Props) {
             valueText={`${progress.current} / ${progress.goal}`}
           />
         ) : (
-          <p className="mt-1 text-xs text-muted">In a single game</p>
+          <p className="mt-1 text-xs text-muted">{t('achievements.single_game')}</p>
         )}
       </div>
     </li>
