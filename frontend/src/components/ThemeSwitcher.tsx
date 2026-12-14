@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
+import { THEMES } from '../lib/themes';
 import { useTranslation } from 'react-i18next';
 
 // Choix du thème : des boutons radio (un seul choix, flèches du clavier pour
