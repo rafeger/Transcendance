@@ -136,22 +136,25 @@
         }
     },
     "friends":{
+        
+        "searching":"Searching...",
+        "no_player":"No player found.",
         "recieved_requests":"Recieved requests",
         "send_request":"Sent requests",
         "friends":"friend(s)",
-        "no_friends":"",
+        "no_friend":"No friends yet.",
         "friend_card":{
             "disconnected":"Disconnected",
-            "membre_depuis":"Member since",
+            "member_since":"Member since",
             "parties":"parties",
             "pts":"pts",
-            "ami":"Friend",
-            "retirer":"Remove friend",
-            "demande_envoyee":"Friend request sent",
-            "demande_recue":"Friend request accepted",
-            "accepter":"Accept request",
-            "refuser":"Turn down request",
-            "ajouter":"Add new friend"
+            "friend":"Friend",
+            "remove":"Remove friend",
+            "request_sent":"Friend request sent",
+            "request_recieved":"Friend request accepted",
+            "accept":"Accept request",
+            "refuse":"Turn down request",
+            "add":"Add new friend"
         }
 
     },

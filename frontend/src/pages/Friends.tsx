@@ -217,11 +217,11 @@ function Friends() {
                 <div className='mt-4 space-y-3'>
                   {isSearching ? (
                     <p className='text-sm text-slate-400'>
-                      Searching...
+                      {t('friends.searching')}
                     </p>
                   ) : filteredSearchResults.length === 0 ? (
                     <p className='text-sm text-slate-400'>
-                      No player found.
+                      {t('friends.no_player')}
                     </p>
                   ) : (
                     filteredSearchResults.map((targetUser) => {

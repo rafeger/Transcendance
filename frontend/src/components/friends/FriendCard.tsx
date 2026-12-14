@@ -89,7 +89,7 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                 { friendState === 'RECEIVED' && (
                     <>
                     <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-500">
-                    {t('friends.friend_card.demande_recue')}
+                    {t('friends.friend_card.request_recieved')}
                     </span>
 
                     { onAccept && (
