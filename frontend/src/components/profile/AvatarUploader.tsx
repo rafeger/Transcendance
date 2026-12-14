@@ -93,7 +93,6 @@ export function AvatarUploader({
     setError(null);
     remove.mutate();
   }
-  const { t } = useTranslation();
   const busy = upload.isPending || remove.isPending;
   const isDefault = avatarUrl === DEFAULT_AVATAR_URL;
 
