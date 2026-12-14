@@ -1,5 +1,6 @@
 import type { FriendUser, FriendRelationStatus } from '../../types/friends.ts';
 import { Button } from '../ui';
+import { useTranslation } from "react-i18next";
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
 
@@ -15,7 +16,7 @@ type FriendCardProps = {
 }
 
 function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefuse, onAdd }: FriendCardProps) {
-    
+    const { t } = useTranslation();
     if (!friend) return null;
     const isFriendOnline = friend.connected !== false;
 
@@ -42,15 +43,15 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                     />
                     {!isFriendOnline && (
                         <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-500">
-                            Disconnected
+                            {t('friends.friend_card.disconnected')}
                         </span>
                     )}
                 </div>
                 <p className="flex flex-wrap gap-2 text-xs text-muted">
-                    Membre depuis {new Date(friend.createdAt).toLocaleDateString('fr-FR')}
+                    {t('friends.friend_card.member_since')} {new Date(friend.createdAt).toLocaleDateString('fr-FR')}
                 </p>
                 <p className="text-xs text-slate-400">
-                    {friend.gamesPlayed} parties • {friend.totalScore} pts
+                    {friend.gamesPlayed} {t('friends.friend_card.parties')} • {friend.totalScore} {t('friends.friend_card.pts')}
                 </p>
             </div>
 
@@ -58,13 +59,13 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                 { friendState === 'FRIEND' &&
                 <>
                 <span className="rounded-full bg-emerald-500/40 px-3 py-1 text-xs font-medium text-emerald-500">
-                Ami
+                {t('friends.friend_card.friend')}
                 </span>
                 {onRemove && (
                     <Button onClick={() => onRemove(friend.id)}
                     className="text-sm text-red-400 hover:text-red-300"
                     >
-                    Retirer
+                    {t('friends.friend_card.remove')}
                 </Button>
                 )}
                 </>
@@ -73,13 +74,13 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                 { friendState === 'SENT' && (
                     <>
                     <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-500">
-                    Demande Envoyée
+                    {t('friends.friend_card.request_sent')}
                     </span>
                     {onCancel && (
                         <Button onClick={() => onCancel()}
                         className="text-sm text-red-400 hover:text-red-300"
                         >
-                            Annuler
+                            {t('friends.friend_card.cancel')}
                         </Button>
                     )}
                     </>
@@ -88,14 +89,14 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                 { friendState === 'RECEIVED' && (
                     <>
                     <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-500">
-                    Demande Reçue
+                    {t('friends.friend_card.demande_recue')}
                     </span>
 
                     { onAccept && (
                         <Button onClick={() => onAccept()}
                         className="text-sm text-emerald-400 hover:text-emerald-300"
                         >
-                            Accepter
+                            {t('friends.friend_card.accept')}
                         </Button>
                     )}
 
@@ -103,7 +104,7 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                         <Button onClick={() => onRefuse()}
                         className="text-sm text-red-400 hover:text-red-300"
                         >
-                            Refuser
+                            {t('friends.friend_card.refuse')}
                         </Button>
                     )}
                     </>
@@ -114,7 +115,7 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                     <Button type="button" variant="primary" size="md"
                     onClick={() => onAdd(friend.id)}
                     >
-                        Ajouter
+                        {t('friends.friend_card.add')}
                     </Button>
                     </>
                 )}

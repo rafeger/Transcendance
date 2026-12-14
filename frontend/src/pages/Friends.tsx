@@ -6,11 +6,11 @@ import { useAuth } from '../contexts/useAuth';
 import FriendCard from '../components/friends/FriendCard';
 import type { FriendUser, FriendRelationStatus, FriendshipDto } from '../types/friends';
 import { socket } from '../lib/socket';
-
+import { useTranslation } from "react-i18next";
 
 
 function Friends() {
-
+  const { t } = useTranslation();
   const { showToast } = useToast();
   const { user: currentUser } = useAuth();
   const queryClient = useQueryClient();
@@ -256,7 +256,7 @@ function Friends() {
             {receivedRequests.length > 0 && (
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-x1 font-semibold text-white"> Received requests</h2>
+                  <h2 className="text-x1 font-semibold text-white"> {t('friends.recieved_requests')}</h2>
                   <span className="rounded-full bg-cyan-500 px-2.5 py-0.5 text-xs font-bold text-slate-950">
                     {receivedRequests.length}
                   </span>
@@ -280,7 +280,7 @@ function Friends() {
             {sentRequests.length > 0 && (
               <div>
                 <h2 className='text-xl font-semibold text-white'>
-                  Sent requests
+                  {t('friends.sent_requests')}
                 </h2>
                 <div className='mt-3 space-y-3'>
                   {sentRequests.map((req) => (
@@ -303,7 +303,7 @@ function Friends() {
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">My friends list</h2>
             <span className="text-sm text-slate-400">
-              {friends.length} ami(s)
+              {friends.length} {t('friends.friends')}
             </span>
           </div>
 
@@ -319,7 +319,7 @@ function Friends() {
             ))}
             {friends.length === 0 && (
               <p className="rounded-xl bg-slate-900 p-6 text-center text-slate-400">
-                You still don't have any friends.
+                {t('friends.no_friend')}
               </p>
             )}
           </div>
