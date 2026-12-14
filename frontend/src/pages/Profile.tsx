@@ -124,7 +124,7 @@ function Profile() {
                 ...profile,
                 username: updatedUser.userName || data.username,
                 bio: updatedUser.bio ?? data.bio,
-                email: updatedUser.email || data.username,
+                email: updatedUser.email || data.email,
             });
             setEdit(false);
             
