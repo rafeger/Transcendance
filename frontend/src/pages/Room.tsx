@@ -26,7 +26,7 @@ function Room() {
     if (!isSynced && !currentRoom) {
         return (
             <main className="stay-dark min-h-screen bg-bg p-10 text-fg">
-                <p>Loading…</p>
+                <p>{t('waiting_room.loading')}</p>
             </main>
         );
     }
@@ -45,16 +45,16 @@ function Room() {
 
         return (
             <main className="stay-dark min-h-screen bg-bg p-10 text-fg">
-                <p>You are not in the room {code.toUpperCase()}.</p>
+                <p>{t('waiting_room.not')} {code.toUpperCase()}.</p>
                 <div className="mt-4 flex gap-3">
                     <button onClick={handleJoin} disabled={pending}
                     className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-500 disabled:opacity-40
                     papyrus:bg-primary papyrus:hover:bg-primary-hover">
-                        Join this room
+                        {t('waiting_room.join')}
                     </button>
                     <button onClick={() => navigate("/lobby")}
                     className="rounded-lg border border-border px-4 py-2">
-                        Back to Lobby
+                        {t('waiting_room.back')}
                     </button>
                 </div>
             </main>
@@ -153,7 +153,7 @@ function Room() {
                         </h2>
 
                         <span className="text-good">
-                            {readyCount}/{room.players.length} ready
+                            {readyCount}/{room.players.length} {t('waiting_room.Ready')}
                         </span>
                     </div>
 

@@ -20,7 +20,7 @@
         "placeholder_name": "Entrer un nom de salon",
         "label_max_players": "Nombre maximal de joueurs",
         "mode": "Mode",
-        "players": "{{count}} joueurs",
+        "players": " joueurs",
         "checkbox": "Salon public (indiqué dans le lobby). Sinon, seules les personnes disposant du code peuvent rejoindre.",
         "game_settings": "Paramètres de jeu",
         "change": "Vous pouvez encore les modifier dans la salle d'attente.",
@@ -55,7 +55,12 @@
         "to_be_ready": "pour être prêt à commencer la partie…",
         "starting": "Lancement du jeu...",
         "start_tournament": "pour lancer le tournoi…",
-        "leave": "Quitter le salon"
+        "leave": "Quitter le salon",
+        "loading": "Chargement...",
+        "not": "Vous n'êtes pas dans le salon ",
+        "join": "Rejoindre ce salon",
+        "back": "Retour dans le lobby",
+        "Ready": "prêt"
     },
     "join_room": {
         "title": "Rejoindre un salon",
@@ -92,6 +97,34 @@
         "stats": "Statistiques",
         "no_achievements": "Aucun succès pour le moment : terminez une partie pour débloquer « Premiers pas ».",
         "see_all": "Voir tous les succès et découvrir comment les débloquer",
+        "achievements": "Succès",
+        "infos": "Informations",
+        "2f": "Authentification à deux facteurs",
+
+        "two_factor": {
+            "enabled": "Activée",
+            "disabled": "Désactivée",
+            "save": "Enregistrez ces codes de récupération maintenant : ils ne seront plus affichés.",
+            "saved": "Je les ai enregistrés",
+            "to_disabled": "Pour désactiver l'authentification à deux facteurs, confirmez votre mot de passe et saisissez un code actuel.",
+            "placeholder_password": "Mot de passe",
+            "placeholder_digit": "Code à 6 chiffres",
+            "disable": "Désactiver la 2FA",
+            "scan": "Scannez ce QR code avec votre application d'authentification, puis saisissez le code généré.",
+            "confirm": "Confirmer",
+            "cancel": "Annuler",
+            "add": "Ajoutez un deuxième facteur pour sécuriser votre compte.",
+            "enable": "Activer la 2FA"
+        },
+
+        "avatar": {
+            "save": "Enregistrer",
+            "cancel": "Annuler",
+            "change": "Changer d'avatar",
+            "remove": "Supprimer",
+            "preview_failed": "Aperçu : vérifiez le recadrage avant d'enregistrer.",
+            "preview_success": "PNG, JPEG ou WebP — recadrage carré."
+        },
 
         "progress_bar": {
             "level": "Niveau",
@@ -134,6 +167,47 @@
             "draw": "Match nul",
             "won": "Gagné"
         }
+    },
+    "friends":{
+        "request_sent":"Demande d'ami envoyée !",
+        "impossible_send": "Impossible d'envoyer la demande !",
+        "impossible_accept":"Impossible d'accepter la demande !",
+        "request_suppressed":"Demande supprimée",
+        "impossible-suppress":"Impossible de supprimer la demande !.",
+        "friend_removed":"Ami retiré de la liste.",
+        "impossible_remove":"Impossible de retirer cet ami !.",
+        "request_recieved":"Demande d'ami reçue !",
+        "request_accepted":"Demande d'ami acceptée !",
+        "loading":"Chargement des amis...",
+        "impossible_load":"Impossible de charger les amis.",
+        "my_friends":"Mes amis",
+        "add_a_friend":"Ajouter un ami",
+        "close_search":"Fermer la recherche",
+        "text":"texte",
+        "search_username":"Rechercher un nom d'utilisateur.",
+        "search_by_username":"Recherche d'un joueur par nom d'utilisateur...",
+        "searching":"Recherche...",
+        "no_player":"Aucun joueur trouvé.",
+        "recieved_requests":"Demandes reçues",
+        "send_request":"Demandes envoyées",
+        "friends":"ami(s)",
+        "no_friend":"Pas d'amis encore",
+        "friends_list": "Ma liste d'amis",
+        "friend_card":{
+            "disconnected":"Déconnecté",
+            "member_since":"Membre depuis",
+            "parties":"parties",
+            "pts":"points",
+            "friend":"Ami",
+            "remove":"Retirer ami",
+            "request_sent":"Demande d'ami envoyée !",
+            "request_recieved":"Demande d'ami reçue !",
+            "accept":"Accepter",
+            "refuse":"Refuser",
+            "add":"Ajouter un nouvel ami.",
+            "cancel":"Annuler"
+        }
+
     },
     "ranking": {
         "leaderboard": "Classement",
@@ -409,22 +483,37 @@
         "text_9_2": ". Le traitement de vos données personnelles est décrit dans la",
         "text_9_3": "Politique de confidentialité"
     },
-    "game": {
-        "quiz_finished": "Quiz terminé !",
-        "your_score": "Votre score : {{score}}/{{total}}",
-        "question_progress": "Question : {{current}} / {{total}}",
-        "finish_quiz": "Terminer le quiz",
-        "next_question": "Question suivante"
+    "achievements": {
+        "title": "Succès",
+        "error": "Impossible de charger votre progression.",
+        "loading": "Chargement...",
+        "of": "sur",
+        "unlocked": "débloqués",
+        "how": "Comment fonctionne la progression",
+        "earning_xp": "Gagner de l'XP",
+        "after": "Après chaque partie :",
+        "finishing": "Terminer la partie (sans abandonner)",
+        "each": "Chaque bonne réponse (conservée même si vous quittez la partie)",
+        "winning": "Gagner la partie",
+        "a_win": "Une victoire avec 6 bonnes réponses :",
+        "+6x": "+ 6 x",
+        "levels": "Niveaux",
+        "each_level": "Chaque niveau coûte",
+        "more_than": " XP de plus que le précédent :",
+        "for_level": "XP pour le niveau 2, puis",
+        "total": "XP total nécessaire pour chaque niveau",
+        "level": "Niveau",
+        "total_xp": "XP total",
+        "each_achieve": "Chaque succès est débloqué une seule fois, à la fin d'une partie, et reste sur votre profil.",
+        "some": "Certains progressent sur plusieurs parties : une barre indique votre progression.",
+        "others": "D'autres sont des exploits à réaliser en une seule partie.",
+        "the": "Le",
+        "leaderboard": "classement",
+        "sorted": "peut être trié par XP."
     },
-    "avatar": {
-        "change": "Changer l'avatar",
-        "remove": "Retirer",
-        "save": "Enregistrer",
-        "cancel": "Annuler",
-        "preview_hint": "Aperçu : vérifiez le recadrage avant d'enregistrer.",
-        "formats_hint": "PNG, JPEG ou WebP — recadrée en carré.",
-        "err_format": "Formats acceptés : PNG, JPEG ou WebP.",
-        "err_too_large": "Image trop lourde (10 Mo maximum).",
-        "err_unreadable": "Impossible de lire cette image."
+    "error404": {
+        "not_found": "Page introuvable !",
+        "oops": "Oups ! La page que vous recherchez n'existe pas ou a été déplacée.",
+        "return": "Retour à l'accueil"
     }
 }

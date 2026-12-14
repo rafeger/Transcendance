@@ -41,7 +41,7 @@ export function DuelOver({ over, players, offset }: DuelOverProps) {
                     </li>
                 ))}
             </ul>
-            <p className="mt-6 text-slate-300">
+            <p className="mt-6 text-muted">
                 {t('result.next_duel')} {Math.max(1, Math.ceil(nextIn / 1000))}s…
             </p>
         </section>
@@ -95,16 +95,16 @@ export function Champion({ tournament, players, myId, isHost, hostName, pending,
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
                 {isHost ? (
                     <button onClick={onNewTournament} disabled={pending}
-                    className="rounded-lg bg-green-600 px-6 py-3 font-semibold hover:bg-green-500 disabled:opacity-40">
-                        ${t('result.new')}
+                    className="rounded-lg bg-primary px-6 py-3 font-semibold hover:bg-primary text-white disabled:opacity-40">
+                  {t('result.new')}
                     </button>
                 ) : (
                     <p className="self-center text-slate-300">
-                        ${t('result.waiting')} {hostName ?? t('result.host')} {t('result.start_tournament')}
+                        {t('result.waiting')} {hostName ?? t('result.host')} {t('result.start_tournament')}
                     </p>
                 )}
                 <button onClick={onLeave} disabled={pending}
-                className="rounded-lg border border-white/20 px-6 py-3 hover:bg-red-600 disabled:opacity-40">
+                className="rounded-lg border border-border/20 px-6 py-3 hover:bg-bad hover:text-white disabled:opacity-40">
                     {t('result.leave')}
                 </button>
             </div>

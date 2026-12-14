@@ -22,7 +22,7 @@ function TournamentBracket({ tournament, players, myId }: TournamentBracketProps
     }
 
     return (
-        <section aria-labelledby="bracket-title" className="rounded-2xl bg-indigo-900 p-4">
+        <section aria-labelledby="bracket-title" className="rounded-2xl bg-panel p-4">
             <h2 id="bracket-title" className="mb-3 text-lg font-semibold">{t('bracket.title')}</h2>
             <div className="space-y-4">
                 {groups.map((group) => (
@@ -59,8 +59,8 @@ function MatchLine({ match, players, myId }: {
                 <span className="text-xs text-muted">vs</span>
                 <Slot userId={match.playerIds[1]} match={match} players={players} myId={myId} />
             </div>
-            {live && <p className="mt-1 text-xs font-semibold text-green-300">{t('bracket.live')}</p>}
-            {walkover && <p className="mt-1 text-xs text-slate-400">{t('bracket.won_by_forfeit')}</p>}
+            {live && <p className="mt-1 text-xs font-semibold text-good">{t('bracket.live')}</p>}
+            {walkover && <p className="mt-1 text-xs text-muted">{t('bracket.won_by_forfeit')}</p>}
         </li>
     );
 }
@@ -79,7 +79,7 @@ function Slot({ userId, match, players, myId }: {
     const lost = match.winnerId !== null && !won;
     const name = players[userId]?.displayName ?? `Player ${userId}`;
     return (
-        <span className={`flex-1 truncate text-center ${won ? "font-bold text-yellow-300" : ""} ${lost ? "text-slate-500 line-through" : ""}`}>
+        <span className={`flex-1 truncate text-center ${won ? "font-bold text-warn" : ""} ${lost ? "text-muted line-through" : ""}`}>
             {name}{userId === myId && t('bracket.you')}
         </span>
     );

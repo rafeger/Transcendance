@@ -20,7 +20,7 @@
         "placeholder_name": "Enter a room name",
         "label_max_players": "Maximum players",
         "mode": "Mode",
-        "players": "{{count}} players",
+        "players": " players",
         "checkbox": "Public room (listed in the lobby). Otherwise, only people with the code can join.",
         "game_settings": "Game settings",
         "change": "You can still change them in the waiting room.",
@@ -55,7 +55,12 @@
         "to_be_ready": "to be ready to start the game…",
         "starting": "Starting the game...",
         "start_tournament": "to start the tournament…",
-        "leave": "Leave room"
+        "leave": "Leave room",
+        "loading": "Loading...",
+        "not": "You are not in the room ",
+        "join": "Join this room",
+        "back": "Back to lobby",
+        "Ready": "ready"
     },
     "join_room": {
         "title": "Join a room",
@@ -92,6 +97,34 @@
         "stats": "Stats",
         "no_achievements": "No achievement yet: finish a game to unlock “First steps”.",
         "see_all": "See all achievements and how to unlock them",
+        "achievements": "Achievements",
+        "infos": "Informations",
+        "2f": "Two-factor authentication",
+
+        "two_factor": {
+            "enabled": "Enabled",
+            "disabled": "Disabled",
+            "save": "Save these recovery codes now — they won't be shown again.",
+            "saved": "I saved them",
+            "to_disabled": "To disable 2FA, confirm your password and a current code.",
+            "placeholder_password": "Password",
+            "placeholder_digit": "6-digit code",
+            "disable": "Disable 2FA",
+            "scan": "Scan this QR code in your authenticator app, then enter the generated code.",
+            "confirm": "Confirm",
+            "cancel": "Cancel",
+            "add": "Add a second factor to secure your account.",
+            "enable": "Enable 2FA"
+        },
+
+        "avatar": {
+            "save": "Save",
+            "cancel": "Cancel",
+            "change": "Change avatar",
+            "remove": "Remove",
+            "preview_failed": "Preview: check the cropping before saving.",
+            "preview_success": "PNG, JPEG or WebP — square reframe."
+        },
 
         "progress_bar": {
             "level": "Level",
@@ -134,6 +167,47 @@
             "draw": "Draw",
             "won": "Won"
         }
+    },
+    "friends":{
+        "request_sent":"Friend request sent!",
+        "impossible_send": "impossible to send the request!",
+        "impossible_accept":"Impossible to accept the request!",
+        "request_suppressed":"Request suppressed!",
+        "impossible-suppress":"Impossible to suppress the request.",
+        "friend_removed":"Friend removed from list.",
+        "impossible_remove":"Impossible to remove this friend.",
+        "request_recieved":"Friend request recieved!",
+        "request_accepted":"Friend request accepted!",
+        "loading":"Loading friends...",
+        "impossible_load":"Impossible to load friends.",
+        "my_friends":"My friends",
+        "add_a_friend":"Add a friend",
+        "close_search":"Close search",
+        "text":"text",
+        "search_username":"Search a username.",
+        "search_by_username":"Search a player by username...",
+        "searching":"Searching...",
+        "no_player":"No player found.",
+        "recieved_requests":"Recieved requests",
+        "send_request":"Sent requests",
+        "friends":"friend(s)",
+        "no_friend":"No friends yet.",
+        "friends_list": "My friends list",
+        "friend_card":{
+            "disconnected":"Disconnected",
+            "member_since":"Member since",
+            "parties":"parties",
+            "pts":"pts",
+            "friend":"Friend",
+            "remove":"Remove friend",
+            "request_sent":"Friend request sent!",
+            "request_recieved":"Friend request recieved!",
+            "accept":"Accept",
+            "refuse":"Turn down",
+            "add":"Add new friend.",
+            "cancel":"Cancel"
+        }
+
     },
     "ranking": {
         "leaderboard": "Leaderboard",
@@ -409,22 +483,37 @@
         "text_9_2": ". The processing of your personal data is described in the ",
         "text_9_3": "Privacy Policy"
     },
-    "game": {
-        "quiz_finished": "Quiz finished!",
-        "your_score": "Your score: {{score}}/{{total}}",
-        "question_progress": "Question: {{current}} / {{total}}",
-        "finish_quiz": "Finish Quiz",
-        "next_question": "Next Question"
+    "achievements": {
+        "title": "Achievements",
+        "error": "Could not load your progress.",
+        "loading": "Loading...",
+        "of": "of",
+        "unlocked": "unlocked",
+        "how": "How progression works",
+        "earning_xp": "Earning XP",
+        "after": "After each game:",
+        "finishing": "Finishing the game (no forfeit)",
+        "each": "Each correct answer (kept if you leave)",
+        "winning": "Winning the game",
+        "a_win": "A win with 6 correct answers:",
+        "+6x": "+ 6 x",
+        "levels": "Levels",
+        "each_level": "Each level costs",
+        "more_than": " XP more than the previous one:",
+        "for_level": "XP for level 2, then",
+        "total": "Total XP needed for each level",
+        "level": "Level",
+        "total_xp": "Total XP",
+        "each_achieve": "Each achievement unlocks once, at the end of a game, and stays on your profile.",
+        "some": "Some build up over several games: a bar shows how far you are.",
+        "others": "Others are feats to pull off in a single game.",
+        "the": "The",
+        "leaderboard": "leaderboard",
+        "sorted": "can be sorted by XP."
     },
-    "avatar": {
-        "change": "Change avatar",
-        "remove": "Remove",
-        "save": "Save",
-        "cancel": "Cancel",
-        "preview_hint": "Preview: check the crop before saving.",
-        "formats_hint": "PNG, JPEG or WebP — cropped to a square.",
-        "err_format": "Accepted formats: PNG, JPEG or WebP.",
-        "err_too_large": "Image too large (10 MB maximum).",
-        "err_unreadable": "Could not read this image."
+    "error404": {
+        "not_found": "Page not found!",
+        "oops": "Oops! The page you're looking for doesn't exist or has been moved.",
+        "return": "Return to Home"
     }
 }

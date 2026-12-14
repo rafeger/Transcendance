@@ -177,7 +177,7 @@ function Profile() {
 
             <section className="mt-8">
                 <div className="flex items-center justify-between border-b border-border pb-2">
-                    <h2 className="text-2xl font-bold">Informations</h2>
+                    <h2 className="text-2xl font-bold">{t('profile.infos')}</h2>
                     {!isEdit && (
                         <Button type="button" onClick={handleEdit}
                         variant="primary" size="md">{t('profile.modify')}</Button>
@@ -209,7 +209,7 @@ function Profile() {
 
             <section className="mt-10" aria-labelledby="achievements-title">
                 <div className="flex items-center justify-between border-b border-border pb-2">
-                    <h2 id="achievements-title" className="text-2xl font-bold">Achievements</h2>
+                    <h2 id="achievements-title" className="text-2xl font-bold">{t('profile.achievements')}</h2>
                     {progression && (
                         <span className="text-muted">{progression.unlocked} / {progression.total}</span>
                     )}

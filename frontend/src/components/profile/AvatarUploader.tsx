@@ -93,7 +93,7 @@ export function AvatarUploader({
     setError(null);
     remove.mutate();
   }
-
+  const { t } = useTranslation();
   const busy = upload.isPending || remove.isPending;
   const isDefault = avatarUrl === DEFAULT_AVATAR_URL;
 
@@ -110,7 +110,7 @@ export function AvatarUploader({
                 loading={upload.isPending}
                 onClick={() => upload.mutate(preview.blob)}
               >
-                {t('avatar.save')}
+                {t('profile.avatar.save')}
               </Button>
               <Button
                 size="sm"
@@ -118,7 +118,7 @@ export function AvatarUploader({
                 disabled={busy}
                 onClick={() => setPreview(null)}
               >
-                {t('avatar.cancel')}
+                {t('profile.avatar.cancel')}
               </Button>
             </>
           ) : (
@@ -128,7 +128,7 @@ export function AvatarUploader({
                 disabled={busy}
                 onClick={() => inputRef.current?.click()}
               >
-                {t('avatar.change')}
+                {t('profile.avatar.change')}
               </Button>
               {!isDefault && (
                 <Button
@@ -138,7 +138,7 @@ export function AvatarUploader({
                   disabled={busy}
                   onClick={handleRemove}
                 >
-                  {t('avatar.remove')}
+                  {t('profile.avatar.remove')}
                 </Button>
               )}
             </>
@@ -146,8 +146,8 @@ export function AvatarUploader({
         </div>
         <p className="text-xs text-muted">
           {preview
-            ? t('avatar.preview_hint')
-            : t('avatar.formats_hint')}
+            ? t('profile.avatar.preview_failed')
+            : t('profile.avatar.preview_success')}
         </p>
         {error && (
           <p role="alert" className="text-sm text-error">
