@@ -64,12 +64,12 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({ variant: "success", message: "Demande d'ami envoyé !" });
+      showToast({ variant: "success", message: t('friends.request_sent') });
     },
     onError: (err: Error) => {
       showToast({
         variant: 'error', 
-        message: err.message || "Impossible d'envoyer la demande."});
+        message: err.message || t('friends.impossible_send')});
     }
   });
 
@@ -80,12 +80,12 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({variant:'success', message: "Demande d'ami acceptée !" });
+      showToast({variant:'success', message: t('friends.request_accepted') });
     },
     onError: (err :Error) => {
       showToast({
         variant: 'error', 
-        message: err.message || "Impossible d'accepter la demande." });
+        message: err.message || t('friends.impossible_accept') });
     }
   });
 
@@ -96,12 +96,12 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({variant:'info', message: "Demande supprimée."});
+      showToast({variant:'info', message: t('friends.request_suppressed')});
     },
     onError: (err: Error) => {
       showToast({
         variant: 'error', 
-        message: err.message || "Impossible de supprimer la demande."});
+        message: err.message || t('friends.impossible_suppress')});
     },
   });
 
@@ -112,26 +112,26 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({ variant: 'info', message: "Ami retire de votre liste." });
+      showToast({ variant: 'info', message: t('friends.friend_removed')});
     },
     onError: (err: Error) => {
       showToast({ 
         variant: 'error', 
-        message: err.message || "Impossible de retirer cet ami." });
+        message: err.message || t('friends.impossible_remove') });
     },
   });
 
   useEffect(() => {
     const handleRequestReceived = () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({variant:'info', message: "Demande d'ami reçue !."});
+      showToast({variant:'info', message: t('friends.request_recieved')});
     };
 
     const handleRequestAccepted = (payload?: { message?: string }) => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       showToast({
         variant:'success', 
-        message: payload?.message || "Votre demande d'ami a été acceptée !" });
+        message: payload?.message || t('friends.request_accepted')});
     };
 
     const handleFriendsRemoved = () => {
@@ -166,7 +166,7 @@ function Friends() {
     return (
       <main className="min-h-screen bg-page px-4 py-16">
         <div className="mx-auto max-w-3xl">
-          <p className="text-muted">Loading friends...</p>
+          <p className="text-muted">{t('friends.loading')}</p>
         </div>
       </main>
     );
@@ -176,7 +176,7 @@ function Friends() {
     return (
       <main className="min-h-screen bg-page px-4 py-16">
         <div className="mx-auto max-w-3xl">
-          <p className="text-slate-400">Impossible to load friends.</p>
+          <p className="text-slate-400">{t('friends.impossible_load')}</p>
         </div>
       </main>
     );
@@ -206,7 +206,7 @@ function Friends() {
             <div className='mt-4 rounded-xl border border-border bg-surface p-4'>
               <Input
                 label={t('friends.search_username')}
-                type={t('friends.text')}
+                type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder= {t('friends.search_by_username')}

@@ -98,7 +98,7 @@ function UserMenu() {
             focus-visible:outline-2 focus-visible:outline-primary"
           >
             <Trophy aria-hidden="true" className="size-4 text-muted" />
-            {t('header.achivements')}
+            {t('header.achievements')}
           </Link>
 
           <hr className="my-2 border-border" />

@@ -136,6 +136,17 @@
         }
     },
     "friends":{
+        "request_sent":"Friend request sent!",
+        "impossible_send": "impossible to send the request!",
+        "impossible_accept":"Impossible to accept the request!",
+        "request_suppressed":"Request suppressed!",
+        "impossible-suppress":"Impossible to suppress the request.",
+        "friend_removed":"Friend removed from list.",
+        "impossible_remove":"Impossible to remove this friend.",
+        "request_recieved":"Friend request recieved!",
+        "request_accepted":"Friend request accepted!",
+        "loading":"Loading friends...",
+        "impossible_load":"Impossible to load friends.",
         "my_friends":"My friends",
         "add_a_friend":"Add a friend",
         "close_search":"Close search",
@@ -155,11 +166,12 @@
             "pts":"pts",
             "friend":"Friend",
             "remove":"Remove friend",
-            "request_sent":"Friend request sent",
-            "request_recieved":"Friend request accepted",
-            "accept":"Accept request",
-            "refuse":"Turn down request",
-            "add":"Add new friend"
+            "request_sent":"Friend request sent!",
+            "request_recieved":"Friend request recieved!",
+            "accept":"Accept",
+            "refuse":"Turn down",
+            "add":"Add new friend.",
+            "cancel":"Cancel"
         }
 
     },
