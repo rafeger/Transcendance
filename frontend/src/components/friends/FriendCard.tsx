@@ -1,30 +1,9 @@
-import type { FriendUser, FriendRelationStatus, UserPresenceStatus } from '../../types/friends.ts';
-import { Button } from '../ui';
+import type { FriendUser, FriendRelationStatus } from '../../types/friends.ts';
+import { Button, PresenceBadge } from '../ui';
 import { Link } from 'react-router-dom'
 import { useFriendStatus } from '../../contexts/usePresence.ts';
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
-
-const PRESENCE_BADGE: Record<UserPresenceStatus,
-{ dot: string, label: string, pill: string}
-> = {
-    online: {
-        dot:    'bg-green-500',
-        label:  'En ligne',
-        pill:   'bg-green-500/15 text-green-500',
-    },
-    in_game: {
-        dot:    'bg-amber-500 animate-pulse',
-        label:  'En partie',
-        pill:   'bg-amber-500/15 text-amber-500',
-    },
-    offline: {
-        dot:    'bg-red-500',
-        label:  'Hors ligne',
-        pill:   'bg-red-500/15 text-red-500',
-    },
-};
-
 
 type FriendCardProps = {
     friend: FriendUser;
@@ -40,12 +19,12 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
     
     const status = useFriendStatus(friend.id);
     if (!friend) return null;
-    const presence = friendState === 'FRIEND' ? PRESENCE_BADGE[status ?? 'offline']: null;
+    const isOffline = friendState === 'FRIEND' && (status ?? 'offline') === 'offline';
     // const isFriendOnline = friend.connected !== false;
 
         return (
         <div className={`flex items-center justify-between rounded-xl border border-border bg-surface p-4 text-fg transition-opacity ${
-                    status === 'offline' && friendState === 'FRIEND' ? "opacity-60" : ""
+                    isOffline ? "opacity-60" : ""
                 }`}
             >
             <div className="flex items-center gap-3">
@@ -64,13 +43,11 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                         {friend.userName}
                     </Link>
 
-                    {presence && (
-                        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${presence.pill}`}>
-                        <span className={`h-2.5 w-2.5 rounded-full ${presence.dot}`}/>
-                        {presence.label}
-                        </span>
-                        )}
+                 {friendState === 'FRIEND' && (
+                    <PresenceBadge userId={friend.id} fallbackOffline />
+                 )}
                 </div>
+
                 <p className="flex flex-wrap gap-2 text-xs text-muted">
                     Membre depuis {new Date(friend.createdAt).toLocaleDateString('fr-FR')}
                 </p>
