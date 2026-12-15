@@ -88,7 +88,7 @@ function Friends() {
     onError: (err :Error) => {
       showToast({
         variant: 'error', 
-        message: err.message || "Impossible d'accepter la demande." });
+        message: err.message || "Impossible d'accepter la demande d'ami." });
     }
   });
 
@@ -116,7 +116,7 @@ function Friends() {
     onSuccess: (_data, friendId) => {
       removeFriendStatuses(friendId);
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({ variant: 'info', message: "Ami retire de votre liste." });
+      showToast({ variant: 'info', message: "Ami(e) retiré(e) de votre liste." });
     },
     onError: (err: Error) => {
       showToast({ 
@@ -128,7 +128,7 @@ function Friends() {
   useEffect(() => {
     const handleRequestReceived = () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({variant:'info', message: "Demande d'ami reçue !."});
+      showToast({variant:'info', message: "Demande d'ami reçue !"});
     };
 
     const handleRequestAccepted = (payload?: { message?: string }) => {

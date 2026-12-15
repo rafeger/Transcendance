@@ -152,14 +152,14 @@ export class EventsGateway
   handleDisconnect(client: Socket): void {
     const userId: unknown = client.data?.userId;
     if (typeof userId !== 'number') return; // refusé par un middleware
-    
+
     this.registry.remove(userId, client);
     this.logger.log(
       `Disconnected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s) left)`,
     );
     if (this.registry.count(userId) > 0) return; // another tab is still open
 
-    this.presence.onSocketConnected(userId, client);
+    this.presence.onSocketDisconnected(userId);
 
     const room = this.rooms.setConnected(userId, false);
     if (room) {
