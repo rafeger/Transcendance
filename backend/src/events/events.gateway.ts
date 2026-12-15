@@ -119,7 +119,7 @@ export class EventsGateway
 
   // Les middlewares ont validé le JWT et chargé le profil : ici le socket
   // est forcément authentifié.
-  handleConnection(client: Socket): void {
+  async handleConnection(client: Socket): Promise<void> {
     const userId = userIdOf(client);
 
     this.registry.add(userId, client);
@@ -139,21 +139,28 @@ export class EventsGateway
       }
     }
 
+    const friendStatuses = await this.presence.onSocketConnected(userId, client);
+    if (!client.connected) return;
+
     this.logger.log(
       `Connected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s))`,
     );
     // the front waits for this to ask session:sync (lobby list + my room)
-    client.emit('session:ready', { userId });
+    client.emit('session:ready', { userId, friendStatuses });
   }
 
   handleDisconnect(client: Socket): void {
     const userId: unknown = client.data?.userId;
     if (typeof userId !== 'number') return; // refusé par un middleware
+    
     this.registry.remove(userId, client);
     this.logger.log(
       `Disconnected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s) left)`,
     );
     if (this.registry.count(userId) > 0) return; // another tab is still open
+
+    this.presence.onSocketConnected(userId, client);
+
     const room = this.rooms.setConnected(userId, false);
     if (room) {
       this.emitRoomState(room);
@@ -184,7 +191,7 @@ export class EventsGateway
 
   // read all pub rooms + user current one
   @SubscribeMessage('session:sync') // label
-  handleSessionSync(@ConnectedSocket() client: Socket) {
+  async handleSessionSync(@ConnectedSocket() client: Socket) {
     // handler - the function that runs
     const userId = userIdOf(client);
     const friendsStatuses = await this.presence.onSocketConnected(userId, client);
@@ -198,7 +205,7 @@ export class EventsGateway
         currentGame: currentRoom
           ? this.hooks.gameSnapshot(userId, currentRoom)
           : null,
-          friendsStatuses,
+        friendsStatuses,
       };
     });
   }

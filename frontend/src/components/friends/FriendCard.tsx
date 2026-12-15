@@ -40,7 +40,7 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
     
     const status = useFriendStatus(friend.id);
     if (!friend) return null;
-    const presence = friendState === 'FRIEND' && status ? PRESENCE_BADGE[status]: null;
+    const presence = friendState === 'FRIEND' ? PRESENCE_BADGE[status ?? 'offline']: null;
     // const isFriendOnline = friend.connected !== false;
 
         return (

@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/useAuth';
 import FriendCard from '../components/friends/FriendCard';
 import type { FriendUser, FriendRelationStatus, FriendshipDto } from '../types/friends';
 import { socket } from '../lib/socket';
+import { usePresence } from '../contexts/usePresence';
 
 
 
@@ -18,6 +19,8 @@ function Friends() {
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [debounceSearch, setDebounceSearch] = useState('');
+
+  const { removeFriendStatuses } = usePresence();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -110,7 +113,8 @@ function Friends() {
       apiFetch(`/friends/${friendId}`, {
         method: 'DELETE',
       }),
-    onSuccess: () => {
+    onSuccess: (_data, friendId) => {
+      removeFriendStatuses(friendId);
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       showToast({ variant: 'info', message: "Ami retire de votre liste." });
     },

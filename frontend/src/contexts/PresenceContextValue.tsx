@@ -25,6 +25,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
             userId: number,
             status: UserPresenceStatus;
         }) => {
+            console.log('[Presence] friend:status reçu :', payload);
             setStatuses((prev) => ({
                 ...prev,
                 [payload.userId]: payload.status,
@@ -39,17 +40,17 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
             });
         };
 
-        const handleDisconnect = () => {
+        const handleDisconnect = (payload: {
+            userId: number,
+            status: UserPresenceStatus;
+        }) => {
+            console.log('[Presence] friend:status reçu :', payload);
+
             setStatuses({});
         };
 
-        socket.on('session:ready', handleSessionReady);
-        socket.on('friend:status', handleFriendStatus);
-        socket.on('friend:removed', handleFriendRemoved);
-        socket.on('disconnect',handleDisconnect);
-
-        if (socket.connected) {
-            socket.emit('session:sync', 
+        const syncPresence = () => {
+            socket.emit('session:sync',
                 (res?: { ok: boolean; friendsStatuses?: Record<number, UserPresenceStatus> }) => {
                     if (res?.ok && res.friendsStatuses) {
                         setStatuses(res.friendsStatuses);
@@ -57,11 +58,22 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
                 });
         }
 
+        socket.on('session:ready', handleSessionReady);
+        socket.on('friend:status', handleFriendStatus);
+        socket.on('friend:removed', handleFriendRemoved);
+        socket.on('disconnect',handleDisconnect);
+        socket.on('connect', syncPresence);
+
+        if (socket.connected) {
+            syncPresence();
+        }
+
         return () => {
             socket.off('session:ready', handleSessionReady);
             socket.off('friend:status', handleFriendStatus);
             socket.off('friend:removed', handleFriendRemoved);
             socket.off('disconnect',handleDisconnect);
+            socket.off('connect', syncPresence);
         };
     }, []);
 
