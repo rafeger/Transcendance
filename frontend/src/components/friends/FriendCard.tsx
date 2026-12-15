@@ -48,21 +48,6 @@ function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefus
                  {friendState === 'FRIEND' && (
                     <PresenceBadge userId={friend.id} fallbackOffline />
                  )}
-                   {/*
-
-                       <span 
-                       title={isFriendOnline ? "Online" : "Disconnected"}
-                       className={`h-2.5 w-2.5 rounded-full ${
-                        isFriendOnline ? "bg-green-500" : "bg-red-500"
-                        }`}
-                        />
-                    {!isFriendOnline && (
-                        <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-500">
-                        {t('friends.friend_card.disconnected')}
-                        </span>
-                    )}
-                 </p>
-                */}
                 </div>
 
                 <p className="flex flex-wrap gap-2 text-xs text-muted">
