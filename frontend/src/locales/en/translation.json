@@ -249,7 +249,9 @@
         "register": "Register",
         "placeholder_name": "Your username",
         "placeholder_email": "Your email",
-        "placeholder_password": "Your password"
+        "placeholder_password": "Your password",
+        "show_password": "Show password",
+        "hide_password": "Hide password"
     },
     "header": {
         "settings": "Settings",
@@ -266,7 +268,11 @@
         "ranking": "Ranking",
         "achievements": "Achievements",
         "login": "Log in",
-        "logout": "Log out"
+        "logout": "Log out",
+        "open_menu": "Open menu",
+        "close_menu": "Close menu",
+        "nav_main": "Main navigation",
+        "nav_mobile": "Mobile menu"
     },
     "footer": {
         "right": "All rights reserved.",
