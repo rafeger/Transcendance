@@ -1,16 +1,18 @@
 import { useId } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
-import { THEME_LABELS, THEMES } from '../lib/themes';
+import { THEMES } from '../lib/themes';
+import { useTranslation } from 'react-i18next';
 
 // Choix du thème : des boutons radio (un seul choix, flèches du clavier pour
 // passer de l'un à l'autre), dessinés comme un sélecteur à onglets.
 function ThemeSwitcher() {
+  const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   const name = useId(); // un groupe par sélecteur, même s'il y en a deux à l'écran
 
   return (
     <fieldset className="inline-flex gap-1 rounded-control border border-border bg-surface p-1">
-      <legend className="sr-only">Theme</legend>
+      <legend className="sr-only">{t('header.theme')}</legend>
       {THEMES.map((option) => (
         <label
           key={option}
@@ -26,7 +28,7 @@ function ThemeSwitcher() {
             onChange={() => setTheme(option)}
             className="sr-only"
           />
-          {THEME_LABELS[option]}
+          {t(`header.${option}`)}
         </label>
       ))}
     </fieldset>

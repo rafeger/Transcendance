@@ -1,6 +1,7 @@
 import type { GameOverPayload, PlayerRewards } from "../../types/game";
 import type { GamePlayer } from "../../lib/gameReducer";
 import RewardsSummary from "./RewardsSummary";
+import { useTranslation } from "react-i18next";
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
 
@@ -30,15 +31,16 @@ function Podium({ over, rewards, players, myId, isHost, hostName, pending, onRem
         return order(a.rank) - order(b.rank);
     });
     const me = over.ranking.find((r) => r.userId === myId);
+    const { t } = useTranslation();
 
     return (
         <section aria-labelledby="podium-title" className="rounded-2xl bg-panel p-6 text-center shadow-sm">
             <h2 id="podium-title" className="text-3xl font-bold">
-                {over.winnerId === null ? "It's a draw!" : `${name(over.winnerId)} wins!`}
+                {over.winnerId === null ? t('podium.draw') : `${name(over.winnerId)} ${t('podium.wins')}`}
             </h2>
             {me && (
                 <p className="mt-2 text-fg/80">
-                    You finished #{me.rank} with {me.score} points ({me.correctCount} correct).
+                    {t('podium.you_finished')} #{me.rank} {t('podium.with')} {me.score} {t('podium.pts')} ({me.correctCount} {t('podium.correct')}).
                 </p>
             )}
 
@@ -50,7 +52,7 @@ function Podium({ over, rewards, players, myId, isHost, hostName, pending, onRem
                         <img src={players[r.userId]?.avatarUrl ?? DEFAULT_AVATAR} alt=""
                         className="size-14 rounded-full object-cover" />
                         <span className="w-full truncate font-semibold">{name(r.userId)}</span>
-                        <span className="text-sm text-fg/80">{r.score} pts</span>
+                        <span className="text-sm text-fg/80">{r.score} {t('podium.pts')}</span>
                         <div className={`flex w-full items-start justify-center rounded-t-xl bg-indigo-600 pt-2 text-2xl font-bold papyrus:bg-raised ${STEP_HEIGHT[r.rank] ?? "h-12"}`}>
                             {r.rank}
                         </div>
@@ -58,14 +60,14 @@ function Podium({ over, rewards, players, myId, isHost, hostName, pending, onRem
                 ))}
             </ol>
 
-            <h3 className="mt-8 text-left text-lg font-semibold">Final ranking</h3>
+            <h3 className="mt-8 text-left text-lg font-semibold">{t('podium.final_ranking')}</h3>
             <ol className="mt-3 space-y-2 text-left">
                 {over.ranking.map((r) => (
                     <li key={r.userId}
                     className={`flex items-center gap-3 rounded-xl p-3 ${r.userId === myId ? "bg-raised" : "bg-inset"}`}>
                         <span className="w-6 font-bold">{r.rank}.</span>
-                        <span className="flex-1 truncate">{name(r.userId)}{r.forfeit && " (left)"}</span>
-                        <span className="text-sm text-muted">{r.correctCount} correct</span>
+                        <span className="flex-1 truncate">{name(r.userId)}{r.forfeit && t('podium.left')}</span>
+                        <span className="text-sm text-muted">{r.correctCount} {t('podium.correct')}</span>
                         <span className="w-16 text-right font-mono tabular-nums">{r.score}</span>
                     </li>
                 ))}
@@ -76,16 +78,16 @@ function Podium({ over, rewards, players, myId, isHost, hostName, pending, onRem
                     <button onClick={onRematch} disabled={pending}
                     className="rounded-lg bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-500 disabled:opacity-40
                     papyrus:bg-good papyrus:hover:bg-good/90">
-                        Play again
+                        {t('podium.play_again')}
                     </button>
                 ) : (
                     <p className="self-center text-fg/80">
-                        Waiting for {hostName ?? "the host"} to start a new game…
+                        {t('podium.waiting')} {hostName ?? "the host"} {t('podium.start_new')}
                     </p>
                 )}
                 <button onClick={onLeave} disabled={pending}
                 className="rounded-lg border border-border px-6 py-3 hover:bg-red-600 hover:text-white disabled:opacity-40">
-                    Leave room
+                    {t('podium.leave')}
                 </button>
             </div>
         </section>

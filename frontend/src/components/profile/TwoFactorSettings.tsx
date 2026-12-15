@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { apiFetch } from '../../lib/api';
 import { useAuth } from '../../contexts/useAuth';
 import { Button } from '../ui';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Réglages 2FA (dans le profil).
@@ -13,6 +14,7 @@ import { Button } from '../ui';
  *  - 2FA désactivée   -> bouton "Enable 2FA"
  */
 export function TwoFactorSettings() {
+  const { t } = useTranslation();
   const { user, checkAuth } = useAuth();
   const enabled = user?.twoFactorEnabled ?? false;
 
@@ -80,11 +82,11 @@ export function TwoFactorSettings() {
   return (
     <section className="mt-10">
       <div className="flex items-center justify-between border-b border-border pb-2">
-        <h2 className="text-2xl font-bold">Two-factor authentication</h2>
+        <h2 className="text-2xl font-bold">{t('profile.2f')}</h2>
         <span
           className={`text-sm ${enabled ? 'text-success' : 'text-muted'}`}
         >
-          {enabled ? 'Enabled' : 'Disabled'}
+          {enabled ? t('profile.two_factor.enabled') : t('profile.two_factor.disabled')}
         </span>
       </div>
 
@@ -95,7 +97,7 @@ export function TwoFactorSettings() {
           // Codes de secours : affichés UNE SEULE fois
           <div className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-4">
             <p className="font-medium text-amber-300">
-              Save these recovery codes now — they won't be shown again.
+              {t('profile.two_factor.save')}
             </p>
             <ul className="mt-3 grid grid-cols-2 gap-2 font-mono text-sm">
               {recoveryCodes.map((c) => (
@@ -108,7 +110,7 @@ export function TwoFactorSettings() {
               className="mt-4"
               onClick={() => setRecoveryCodes(null)}
             >
-              I saved them
+              {t('profile.two_factor.saved')}
             </Button>
           </div>
         ) : enabled ? (
@@ -121,11 +123,11 @@ export function TwoFactorSettings() {
             className="space-y-3"
           >
             <p className="text-sm text-muted">
-              To disable 2FA, confirm your password and a current code.
+              {t('profile.two_factor.to_disabled')}
             </p>
             <input
               type="password"
-              placeholder="Password"
+              placeholder={t('profile.two_factor.placeholder_password')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="block w-64 rounded-md border px-3 py-2 text-black"
@@ -133,21 +135,20 @@ export function TwoFactorSettings() {
             <input
               inputMode="numeric"
               maxLength={6}
-              placeholder="6-digit code"
+              placeholder={t('profile.two_factor.placeholder_digit')}
               value={code}
               onChange={(e) => setCode(e.target.value)}
               className="block w-64 rounded-md border px-3 py-2 text-black"
             />
             <Button type="submit" variant="ghost">
-              Disable 2FA
+              {t('profile.two_factor.disable')}
             </Button>
           </form>
         ) : otpauthUrl ? (
           // enrôlement en cours -> QR + 1er code
           <div className="space-y-3">
             <p className="text-sm text-muted">
-              Scan this QR code in your authenticator app, then enter the
-              generated code.
+              {t('profile.two_factor.scan')}
             </p>
             <div className="inline-block rounded-lg bg-white p-3">
               <QRCodeSVG value={otpauthUrl} size={160} />
@@ -155,17 +156,17 @@ export function TwoFactorSettings() {
             <input
               inputMode="numeric"
               maxLength={6}
-              placeholder="6-digit code"
+              placeholder={t('profile.two_factor.placeholder_digit')}
               value={code}
               onChange={(e) => setCode(e.target.value)}
               className="block w-64 rounded-md border px-3 py-2 text-black"
             />
             <div className="flex gap-3">
               <Button type="button" variant="primary" onClick={confirm}>
-                Confirm
+                {t('profile.two_factor.confirm')}
               </Button>
               <Button type="button" variant="ghost" onClick={reset}>
-                Cancel
+                {t('profile.two_factor.cancel')}
               </Button>
             </div>
           </div>
@@ -173,7 +174,7 @@ export function TwoFactorSettings() {
           // 2FA désactivée -> activer
           <div>
             <p className="text-sm text-muted">
-              Add a second factor to secure your account.
+              {t('profile.two_factor.add')}
             </p>
             <Button
               type="button"
@@ -181,7 +182,7 @@ export function TwoFactorSettings() {
               className="mt-3"
               onClick={startEnroll}
             >
-              Enable 2FA
+              {t('profile.two_factor.enable')}
             </Button>
           </div>
         )}

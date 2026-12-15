@@ -5,11 +5,13 @@ import { useAuth } from "../contexts/useAuth";
 import { useProgress, useProgressionRules } from "../lib/progression";
 import ProgressBar from "../components/profile/ProgressBar";
 import AchievementCard from "../components/progression/AchievementCard";
+import { useTranslation } from "react-i18next";
 
 // Page des succès (#45) : niveau, les 12 succès (débloqués ou non, avec leur
 // avancement) et les règles de progression, tirées de l'API pour rester
 // alignées sur le calcul du serveur.
 function Achievements() {
+    const { t } = useTranslation();
     const { user } = useAuth();
     const { data, isError } = useProgress(user?.userName);
     const { data: rules } = useProgressionRules();
@@ -28,14 +30,14 @@ function Achievements() {
     return (
         <main className="min-h-screen bg-page px-4 py-12">
             <div className="mx-auto max-w-5xl">
-                <h1 className="mb-2 text-3xl font-bold">Achievements</h1>
-                {isError && <p className="text-error">Could not load your progress.</p>}
-                {!data && !isError && <p>Loading…</p>}
+                <h1 className="mb-2 text-3xl font-bold">{t('achievements.title')}</h1>
+                {isError && <p className="text-error">{t('achievements.error')}</p>}
+                {!data && !isError && <p>{t('achievements.loading')}</p>}
 
                 {data && (
                     <>
                         <p className="mb-6 text-muted">
-                            {data.unlocked} of {data.total} unlocked
+                            {data.unlocked} {t('achievements.of')} {data.total} {t('achievements.unlocked')}
                         </p>
                         <ProgressBar progress={data.progress} showRulesLink={false} />
 
@@ -48,47 +50,47 @@ function Achievements() {
                 )}
 
                 <section id="rules" aria-labelledby="rules-title" className="mt-12 scroll-mt-6">
-                    <h2 id="rules-title" className="mb-4 text-2xl font-bold">How progression works</h2>
+                    <h2 id="rules-title" className="mb-4 text-2xl font-bold">{t('achievements.how')}</h2>
 
                     {rules && (
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                             <Card as="article" padding="md" className="bg-surface">
-                                <h3 className="mb-3 text-lg font-semibold">Earning XP</h3>
-                                <p className="mb-3 text-sm text-muted">After each game:</p>
+                                <h3 className="mb-3 text-lg font-semibold">{t('achievements.earning_xp')}</h3>
+                                <p className="mb-3 text-sm text-muted">{t('achievements.after')}</p>
                                 <dl className="space-y-2 text-sm">
                                     <div className="flex justify-between gap-3">
-                                        <dt>Finishing the game (no forfeit)</dt>
+                                        <dt>{t('achievements.finishing')}</dt>
                                         <dd className="font-semibold">+{rules.xp.participation}</dd>
                                     </div>
                                     <div className="flex justify-between gap-3">
-                                        <dt>Each correct answer (kept if you leave)</dt>
+                                        <dt>{t('achievements.each')}</dt>
                                         <dd className="font-semibold">+{rules.xp.perCorrectAnswer}</dd>
                                     </div>
                                     <div className="flex justify-between gap-3">
-                                        <dt>Winning the game</dt>
+                                        <dt>{t('achievements.winning')}</dt>
                                         <dd className="font-semibold">+{rules.xp.victory}</dd>
                                     </div>
                                 </dl>
                                 {example !== null && (
                                     <p className="mt-3 text-sm text-muted">
-                                        A win with 6 correct answers: {rules.xp.participation} + 6 × {rules.xp.perCorrectAnswer} + {rules.xp.victory} = {example} XP.
+                                        {t('achievements.a_win')} {rules.xp.participation} {t('achievements.+6x')} {rules.xp.perCorrectAnswer} + {rules.xp.victory} = {example} XP.
                                     </p>
                                 )}
                             </Card>
 
                             <Card as="article" padding="md" className="bg-surface">
-                                <h3 className="mb-3 text-lg font-semibold">Levels</h3>
+                                <h3 className="mb-3 text-lg font-semibold">{t('achievements.levels')}</h3>
                                 <p className="mb-3 text-sm text-muted">
-                                    Each level costs {rules.levelCost.step} XP more than the previous one:
-                                    {" "}{rules.levelCost.base} XP for level 2, then {rules.levelCost.base + rules.levelCost.step},
+                                    {t('achievements.each_level')} {rules.levelCost.step} {t('achievements.more_than')}
+                                    {" "}{rules.levelCost.base} {t('achievements.for_level')} {rules.levelCost.base + rules.levelCost.step},
                                     {" "}{rules.levelCost.base + 2 * rules.levelCost.step}…
                                 </p>
                                 <table className="w-full text-sm">
-                                    <caption className="sr-only">Total XP needed for each level</caption>
+                                    <caption className="sr-only">{t('achievements.total')}</caption>
                                     <thead>
                                         <tr className="text-left text-muted">
-                                            <th scope="col" className="pb-1 font-medium">Level</th>
-                                            <th scope="col" className="pb-1 text-right font-medium">Total XP</th>
+                                            <th scope="col" className="pb-1 font-medium">{t('achievements.level')}</th>
+                                            <th scope="col" className="pb-1 text-right font-medium">{t('achievements.total_xp')}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -103,18 +105,18 @@ function Achievements() {
                             </Card>
 
                             <Card as="article" padding="md" className="bg-surface">
-                                <h3 className="mb-3 text-lg font-semibold">Achievements</h3>
+                                <h3 className="mb-3 text-lg font-semibold">{t('achievements.title')}</h3>
                                 <ul className="list-disc space-y-2 pl-5 text-sm">
-                                    <li>Each achievement unlocks once, at the end of a game, and stays on your profile.</li>
-                                    <li>Some build up over several games: a bar shows how far you are.</li>
-                                    <li>Others are feats to pull off in a single game.</li>
+                                    <li>{t('achievements.each_achieve')}</li>
+                                    <li>{t('achievements.some')}</li>
+                                    <li>{t('achievements.others')}</li>
                                 </ul>
                                 <p className="mt-3 text-sm">
-                                    The{" "}
+                                    {t('achievements.the')}{" "}
                                     <Link to="/ranking" className="font-medium underline decoration-primary underline-offset-4 hover:decoration-2">
-                                        leaderboard
+                                        {t('achievements.leaderboard')}
                                     </Link>{" "}
-                                    can be sorted by XP.
+                                    {t('achievements.sorted')}
                                 </p>
                             </Card>
                         </div>
