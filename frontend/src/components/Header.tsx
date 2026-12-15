@@ -1,6 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useState, useEffect } from "react";
-import { IoSettingsSharp } from "react-icons/io5";
 import { Button, useToast } from './ui';
 import ThemeSwitcher from './ThemeSwitcher';
 import UserMenu from './UserMenu';
@@ -11,7 +10,7 @@ import { socket } from '../lib/socket';
 import { IoSettingsSharp, IoMenu, IoClose } from "react-icons/io5";
 import LanguageSelector from './language/LanguageSelect';
 import { useTranslation } from 'react-i18next';
-import { apiFetch } from '../../lib/api';
+import { apiFetch } from '../lib/api';
 
 
 
@@ -167,13 +166,13 @@ function Header() {
               }`
             }
           >
-            <span>Friends</span>
+            <span> {t('header.friends')}</span>
             {pendingCount > 0 && (
               <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cyan-500 px-1.5 text-xs font-bold text-slate-950">
                 {pendingCount > 99 ? '99+' : pendingCount}
               </span>
             )}
-            {t('header.friends')}
+           
           </NavLink>
 
           <NavLink
