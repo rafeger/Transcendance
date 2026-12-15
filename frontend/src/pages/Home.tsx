@@ -36,27 +36,27 @@ function Home() {
       </section>
 
       <section className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4
-      pb-4 sm:grid-cols-3 pt-4">
+      pb-4 md:grid-cols-3 pt-4">
         <Card as="article" padding="md" className="bg-indigo-300 dark:bg-indigo-800 papyrus:bg-surface">
-          <div className="text-xl">
+          <div className="text-base md:text-lg lg:text-xl">
             <GiBrain size={40} className="text-pink-400 papyrus:text-brand-1" />
-            <h2 className="mt-4 text-4xl font-bold text-blue-500 papyrus:text-brand-1">{t('home.title_knowledges')}</h2>
+            <h2 className="mt-4 break-words text-2xl font-bold text-blue-500 md:text-3xl lg:text-4xl papyrus:text-brand-1">{t('home.title_knowledges')}</h2>
             <p className="py-4">{t('home.text_knowledges')}</p>
           </div>
         </Card>
 
         <Card as="article" padding="md" className="bg-fuchsia-200 dark:bg-fuchsia-700 papyrus:bg-surface">
-          <div className="text-xl">
+          <div className="text-base md:text-lg lg:text-xl">
             <BiSolidTrophy size={40} className="text-yellow-300 papyrus:text-brand-1" />
-            <h2 className="mt-4 text-4xl font-bold text-blue-500 papyrus:text-brand-1">{t('home.title_scores')}</h2>
+            <h2 className="mt-4 break-words text-2xl font-bold text-blue-500 md:text-3xl lg:text-4xl papyrus:text-brand-1">{t('home.title_scores')}</h2>
             <p className="py-4">{t('home.text_scores')}</p>
           </div>
         </Card>
 
         <Card as="article" padding="md" className="bg-teal-300 dark:bg-pink-500 papyrus:bg-surface">
-          <div className="text-xl">
+          <div className="text-base md:text-lg lg:text-xl">
             <AiFillThunderbolt size={40} className="text-yellow-300 papyrus:text-brand-1" />
-            <h2 className="mt-4 text-4xl font-bold text-blue-500 papyrus:text-brand-1">{t('home.title_challenges')}</h2>
+            <h2 className="mt-4 break-words text-2xl font-bold text-blue-500 md:text-3xl lg:text-4xl papyrus:text-brand-1">{t('home.title_challenges')}</h2>
             <p className="py-4">{t('home.text_challenges')}</p>
           </div>
         </Card>
