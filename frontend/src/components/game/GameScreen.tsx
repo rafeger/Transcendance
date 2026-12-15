@@ -18,9 +18,9 @@ import { Champion, DuelOver } from "./TournamentResult";
 import { useTranslation } from "react-i18next";
 
 const DIFFICULTY_STYLE = {
-    easy: "bg-green-600/30 text-green-200 papyrus:bg-good/15 papyrus:text-good",
-    medium: "bg-yellow-600/30 text-yellow-200 papyrus:bg-warn/15 papyrus:text-warn",
-    hard: "bg-red-600/30 text-red-200 papyrus:bg-bad/15 papyrus:text-bad",
+    easy: "bg-good/15 text-good",
+    medium: "bg-warn/15 text-warn",
+    hard: "bg-bad/15 text-bad",
 } as const;
 
 // Écran de jeu (#23) : affiché par la page Room tant que le salon n'est pas
@@ -126,20 +126,20 @@ function GameScreen({ room }: { room: RoomState }) {
     }
 
     return (
-        <main className="stay-dark min-h-screen bg-bg px-4 py-8 text-fg sm:py-12">
+        <main className="min-h-screen bg-page px-4 py-8 text-fg sm:py-12">
             <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_18rem]">
                 <div className="min-w-0">
                     <header className="mb-6 flex flex-wrap items-center justify-between gap-2">
                         <h1 className="text-2xl font-bold">{room.name}</h1>
                         {question && game.phase !== "FINISHED" && room.state !== "FINISHED" && (
-                            <p className="text-slate-300">
+                            <p className="text-muted">
                                 Question {question.index + 1} / {question.total}
                             </p>
                         )}
                     </header>
 
                     {duel && duelIds.length === 2 && (
-                        <p className={`mb-4 rounded-xl p-3 text-center font-semibold ${isSpectator ? "py-6 text-3xl font-bold bg-white/15 text-white" : "bg-green-700/40 text-green-100"}`}>
+                        <p className={`mb-4 rounded-xl p-3 text-center font-semibold ${isSpectator ? "py-6 text-3xl font-bold bg-surface/80 text-fg" : "bg-good/20 text-good"}`}>
                             {isSpectator ? t('game_screen.spectating') : `⚔️ ${t('game_screen.your_duel')}`}
                             {" · "}{matchName(duel.round, duel.position, lastRound, t)}: {name(duelIds[0])} vs {name(duelIds[1])}
                         </p>

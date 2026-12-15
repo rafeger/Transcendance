@@ -35,8 +35,8 @@ body {
   --primary-hover: #1d4ed8; /* blue-700 */
 
   /* écrans de jeu : bloc principal, encart dans un bloc, ligne mise en avant */
-  --panel: #ffffff;
-  --inset: #f8fafc;
+  --panel: #fce7f3;
+  --inset: --theme(--color-pink-200);
   --raised: #f5f7ff;
   /* textes d'état : juste / en ligne, faux / parti, attention, gel */
   --good: #15803d; /* green-700 : 4.79:1 sur inset */
