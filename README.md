@@ -519,6 +519,10 @@ erDiagram
     - the same validation rules on both sides: zod schemas (frontend) mirroring the backend DTOs
   - **[Game] Reconnection**
     - connected / disconnected status shown live; room state restored after a reload
+  - **[Real-Time] Game**
+    - keep track of all the changes from the Profile, and update the Player Profile in the Room in real time.
+  - **[Backend] Profile**
+    - Set up the private Profile of a player with the informations logged during the subscription
 
 ### ankim
 
