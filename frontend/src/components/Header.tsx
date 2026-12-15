@@ -161,17 +161,6 @@ function Header() {
             {t('header.home')}
           </NavLink>
 
-          <NavLink
-            to="/quiz"
-            className={({ isActive }) =>
-              `text-xl font-semibold transition hover:text-nav-active ${
-                isActive ? 'text-nav-active' : 'text-nav'
-              }`
-            }
-          >
-            {t('header.quiz')}
-          </NavLink>
-
           {/* Lobby, Profil, Amis, Classement réservés aux connecté·es (cohérent avec le menu mobile) */}
           {isAuthenticated && (
             <>
@@ -260,7 +249,6 @@ function Header() {
             <div className="mx-auto flex max-w-7xl flex-col gap-4">
               {[
                 { to: "/", label: t('header.home') },
-                { to: "/quiz", label: t('header.quiz') },
                 // réservés aux connecté·es
                 ...(isAuthenticated
                   ? [

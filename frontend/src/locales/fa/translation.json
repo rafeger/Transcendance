@@ -263,7 +263,6 @@
         "theme": "پوسته",
         "language": "زبان",
         "home": "خانه",
-        "quiz": "آزمون",
         "lobby": "لابی",
         "profile": "نمایه",
         "friends": "دوستان",
@@ -279,14 +278,6 @@
         "right": "تمامی حقوق محفوظ است.",
         "privacy": "سیاست حفظ حریم خصوصی",
         "terms": "شرایط استفاده"
-    },
-    "game": {
-        "title": "میدان کوییز",
-        "quiz_finished": "کوییز تمام شد!",
-        "your_score": "امتیاز شما: {{score}} / {{total}}",
-        "question_progress": "پرسش {{current}} از {{total}}",
-        "finish_quiz": "پایان",
-        "next_question": "پرسش بعدی"
     },
     "game_screen": {
         "leave": "خروج از بازی",

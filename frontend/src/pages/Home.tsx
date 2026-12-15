@@ -5,10 +5,12 @@ import { GiBrain } from 'react-icons/gi';
 import { SiQuizlet } from 'react-icons/si';
 import { Card, Button } from '../components/ui';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../contexts/useAuth';
 
 
 function Home() {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
   return (
     <main className="min-h-screen bg-page px-4 py-16">
       <section className="flex flex-col items-end px-8">
@@ -28,7 +30,7 @@ function Home() {
           {t('home.test_knowledges')}
         </h1>
 
-        <Link to="/quiz">
+        <Link to={isAuthenticated ? '/lobby' : '/auth'}>
           <Button type="button" variant="primary" size="lg"
           className="transition duration-300 hover:-translate-y-1
           hover:scale-110 hover:bg-purple-500 papyrus:hover:bg-primary-hover">{t('home.begin')}</Button>

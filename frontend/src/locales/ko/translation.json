@@ -259,7 +259,6 @@
     "papyrus": "파피루스 모드",
     "language": "언어",
     "home": "홈",
-    "quiz": "퀴즈",
     "lobby": "대기실",
     "profile": "프로필",
     "friends": "친구",
@@ -276,14 +275,6 @@
     "right": "모든 권리 보유.",
     "privacy": "개인정보 처리방침",
     "terms": "이용약관"
-  },
-  "game": {
-    "title": "퀴즈 아레나",
-    "quiz_finished": "퀴즈 완료!",
-    "your_score": "점수: {{score}} / {{total}}",
-    "question_progress": "질문 {{current}} / {{total}}",
-    "finish_quiz": "완료",
-    "next_question": "다음 질문"
   },
   "game_screen": {
     "leave": "게임 나가기",
