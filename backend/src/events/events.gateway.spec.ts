@@ -56,6 +56,7 @@ describe('EventsGateway', () => {
     onSocketConnected: vi.fn(),
     onSocketDisconnected: vi.fn(),
     broadcastRoomPlayers: vi.fn(),
+    broadcastStatus: vi.fn(),
     bindFriendship: vi.fn(),
     unbindFriendship: vi.fn(),
   };
@@ -308,9 +309,12 @@ describe('EventsGateway', () => {
     it('rejoint un salon et retourne ok: true avec le roomState', () => {
       const client = createMockSocket(42);
       const joinedRoom = { code: 'JOIN1', isPublic: false } as RoomState;
+
       mockRooms.join.mockReturnValue(joinedRoom);
       mockRegistry.getSockets.mockReturnValue([client]);
+
       const res = gateway.handleJoinRoom({ roomCode: 'JOIN1' }, client);
+
       expect(res).toEqual({ ok: true, room: joinedRoom });
       expect(client.join).toHaveBeenCalledWith(roomChannel('JOIN1'));
     });
@@ -320,16 +324,21 @@ describe('EventsGateway', () => {
         throw new RoomError('ROOM_FULL');
       });
       const res = gateway.handleJoinRoom({ roomCode: 'FULL1' }, client);
+
       expect(res).toEqual({ ok: false, code: 'ROOM_FULL' });
     });
+
     it('quitte le salon, émet room:closed aux onglets du joueur et notifie les restants', () => {
       const client = createMockSocket(42);
       const room = { code: 'LEAVE1', isPublic: true } as RoomState;
+
       mockRooms.leave.mockReturnValue({ room, deleted: false });
       mockRegistry.getSockets.mockReturnValue([client]);
+      
       const res = gateway.handleLeaveRoom(client);
       expect(res).toEqual({ ok: true });
       expect(client.leave).toHaveBeenCalledWith(roomChannel('LEAVE1'));
+      expect(mockPresence.broadcastStatus).toHaveBeenCalledWith(42);
       expect(client.emit).toHaveBeenCalledWith('room:closed', { code: 'LEAVE1' });
       expect(mockHooks.playerLeft).toHaveBeenCalledWith(42, room, false);
     });

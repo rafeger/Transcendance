@@ -4,6 +4,8 @@ import { useAuth } from "../contexts/useAuth";
 import { useLeaderboard } from "../lib/stats";
 import type { LeaderboardLine, LeaderboardSort } from "../types/stats";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+
 
 const SORTS: { value: LeaderboardSort; label: string }[] = [
     { value: "score", label: "Points" },
@@ -81,19 +83,31 @@ function Ranking() {
                         {data?.data.map((player) => {
                         const isMe = player.userId === user?.id;
                         return (
-                        <div key={player.userId} className={`flex items-center
-                        justify-between gap-3 rounded-lg border p-4
-                        ${isMe ? "border-primary bg-primary/20" :
-                                                 "border-muted"
-                        }`}>
+                        <div key={player.userId} className={`flex items-center justify-between gap-3 rounded-lg border p-4
+                        ${isMe ? "border-primary bg-primary/20" : "border-muted"}`}
+                        >
                             <div className="flex min-w-0 items-center gap-4">
                                 <span className="w-8 font-bold">#{player.rank}</span>
-                                <img src={player.avatarUrl} alt="" className="size-8 rounded-full object-cover" />
-                                <span className="truncate font-medium">{player.userName}
+
+                                <Link to={`/profile/${player.userName}`} className="shrink-0">
+                                    <img 
+                                        src={player.avatarUrl ?? "/api/avatars/default.svg"} 
+                                        alt={`${player.userName}'s avatar`}  
+                                        className="size-8 rounded-full object-cover transition-opacity hover:opacity-80"
+                                    />
+                                </Link>
+
+                                <div className="min-w-0 truncate font-medium">
+                                    <Link
+                                        to={`/profile/${player.userName}`}
+                                        className="hover:unlerline"
+                                    >
+                                        {player.userName}
+                                    </Link>
                                     {isMe && (
                                         <span className="ms-2 text-sm text-primary">{t('ranking.you')}</span>
                                     )}
-                                </span>
+                                </div>
                             </div>
 
                             <span className="shrink-0 text-end font-semibold">{main(player, sort)}
