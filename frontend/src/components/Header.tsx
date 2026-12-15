@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from "react";
 import { Button, useToast } from './ui';
 import ThemeSwitcher from './ThemeSwitcher';
@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { FriendshipDto } from '../types/friends';
 import { socket } from '../lib/socket';
 import { IoSettingsSharp, IoMenu, IoClose } from "react-icons/io5";
+import { LogOut } from 'lucide-react';
 import LanguageSelector from './language/LanguageSelect';
 import { useTranslation } from 'react-i18next';
 import { apiFetch } from '../lib/api';
@@ -16,7 +17,8 @@ import { apiFetch } from '../lib/api';
 
 function Header() {
   const { t } = useTranslation();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, logout } = useAuth();
+  const navigate = useNavigate();
   const [isSettingOpen, setSettingOpen] = useState(false);
 
   const queryClient = useQueryClient();
@@ -64,6 +66,14 @@ function Header() {
   }, [isAuthenticated, queryClient, showToast]);
 
   const pendingCount = isAuthenticated ? receivedRequests.length : 0;
+
+  // Déconnexion depuis le menu mobile : on ferme le menu, on repart à l'accueil
+  // (sinon la garde d'une page connectée renverrait vers /auth), puis logout.
+  async function handleLogout() {
+    setMenuOpen(false);
+    navigate('/');
+    await logout();
+  }
 
 
   return (
@@ -220,15 +230,49 @@ function Header() {
                 { to: "/quiz", label: t('header.quiz') },
                 { to: "/lobby", label: t('header.lobby') },
                 { to: "/ranking", label: t('header.ranking') },
-                { to: "/friends", label: t('header.friends') },
-                { to: "/profile", label: t('header.profile') },
-                { to: "/auth", label: t('header.login') },
+                // réservés aux connecté·es
+                ...(isAuthenticated
+                  ? [
+                      { to: "/friends", label: t('header.friends') },
+                      { to: "/profile", label: t('header.profile') },
+                    ]
+                  : []),
               ].map((item) => (
                 <NavLink key={item.to} to={item.to} end={item.to === "/"}
                 onClick={() => setMenuOpen(false)}>
                   {item.label}
                 </NavLink>
               ))}
+
+              <hr className="border-slate-200 dark:border-white/10" />
+
+              {/* réglages : accessibles aussi en largeur réduite (le UserMenu est masqué) */}
+              <section aria-label={t('header.settings')} className="flex flex-col gap-3">
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  {t('header.settings')}
+                </h2>
+                <div className="flex items-center justify-between gap-4">
+                  <span>{t('header.theme')}</span>
+                  <ThemeSwitcher />
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span>{t('header.language')}</span>
+                  <LanguageSelector />
+                </div>
+              </section>
+
+              <hr className="border-slate-200 dark:border-white/10" />
+
+              {isAuthenticated ? (
+                <Button variant="danger" className="w-full" onClick={handleLogout}>
+                  <LogOut aria-hidden="true" className="size-4" />
+                  {t('header.logout')}
+                </Button>
+              ) : (
+                <NavLink to="/auth" onClick={() => setMenuOpen(false)}>
+                  {t('header.login')}
+                </NavLink>
+              )}
             </div>
           </nav>
         )}
