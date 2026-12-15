@@ -56,7 +56,7 @@ function Quiz() {
     return (
         <main className="min-h-screen bg-page px-4 py-16">
             <div className="mx-auto max-w-3xl">
-                <h1 className="text-center text-bold text-4xl">Quiz Arena</h1>
+                <h1 className="text-center text-bold text-4xl">{t('game.title')}</h1>
                 <p className="mt-4 text-center text-muted">
                     {t('game.question_progress', { current: currentQuestionIndex + 1, total: questions.length })}
                 </p>

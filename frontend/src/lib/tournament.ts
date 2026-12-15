@@ -1,14 +1,17 @@
+import type { TFunction } from 'i18next';
 import type { TournamentMatch, TournamentState } from '../types/game';
 
 // same rule as the server (tournament-bracket.ts): in the last round,
 // position 0 is the final and position 1 the 3rd-place match
 const THIRD_PLACE_POSITION = 1;
 
-export function roundName(round: number, lastRound: number): string {
-  if (round === lastRound) return 'Final';
-  if (round === lastRound - 1) return 'Semi-finals';
-  if (round === lastRound - 2) return 'Quarter-finals';
-  return `Round ${round + 1}`;
+// Les noms des tours sont traduits : la lib reçoit le `t` de l'appelant
+// (composant React) et renvoie le libellé déjà localisé.
+export function roundName(round: number, lastRound: number, t: TFunction): string {
+  if (round === lastRound) return t('bracket.final');
+  if (round === lastRound - 1) return t('bracket.semi_finals');
+  if (round === lastRound - 2) return t('bracket.quarter_finals');
+  return t('bracket.round', { n: round + 1 });
 }
 
 /** "Semi-finals", "3rd place", "Final"… for one match of the bracket. */
@@ -16,11 +19,12 @@ export function matchName(
   round: number,
   position: number,
   lastRound: number,
+  t: TFunction,
 ): string {
   if (round === lastRound && position === THIRD_PLACE_POSITION) {
-    return '3rd place';
+    return t('bracket.third_place');
   }
-  return roundName(round, lastRound);
+  return roundName(round, lastRound, t);
 }
 
 export function lastRoundOf(matches: readonly TournamentMatch[]): number {

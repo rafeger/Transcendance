@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ChatMessage } from "../../types/chat";
 
 type ChatMessageItemProps = {
@@ -6,6 +7,7 @@ type ChatMessageItemProps = {
 };
 
 function ChatMessageItem({ message, isOwnMessage }: ChatMessageItemProps) {
+    const { t } = useTranslation();
     const time = new Date(message.at).toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit'
@@ -17,7 +19,7 @@ function ChatMessageItem({ message, isOwnMessage }: ChatMessageItemProps) {
             ${isOwnMessage ? 'bg-primary text-white' : 'bg-inset text-fg'}`}>
                 <div className="mb-1 flex items-center justify-between gap-4">
                     <span className="text-xs font-bold">
-                        {isOwnMessage ? 'Vous' : message.author}
+                        {isOwnMessage ? t('chat.you') : message.author}
                     </span>
 
                     <span className="text-xs opacity-75">

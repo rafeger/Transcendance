@@ -140,8 +140,8 @@ function GameScreen({ room }: { room: RoomState }) {
 
                     {duel && duelIds.length === 2 && (
                         <p className={`mb-4 rounded-xl p-3 text-center font-semibold ${isSpectator ? "py-6 text-3xl font-bold bg-white/15 text-white" : "bg-green-700/40 text-green-100"}`}>
-                            {isSpectator ? "You're watching" : "⚔️ Your duel"}
-                            {" · "}{matchName(duel.round, duel.position, lastRound)}: {name(duelIds[0])} vs {name(duelIds[1])}
+                            {isSpectator ? t('game_screen.spectating') : `⚔️ ${t('game_screen.your_duel')}`}
+                            {" · "}{matchName(duel.round, duel.position, lastRound, t)}: {name(duelIds[0])} vs {name(duelIds[1])}
                         </p>
                     )}
 
@@ -228,7 +228,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower, spe
 
     return (
         <section className="rounded-2xl bg-panel p-5 shadow-sm sm:p-6">
-            <div className="mb-4 flex flex-wrap gap-2 text-sm">
+            <div dir="ltr" className="mb-4 flex flex-wrap gap-2 text-sm">
                 <span className="rounded-full bg-fg/10 px-3 py-1">{question.category}</span>
                 <span className={`rounded-full px-3 py-1 ${DIFFICULTY_STYLE[question.difficulty]}`}>
                     {question.difficulty}
@@ -237,7 +237,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower, spe
 
             {reveal ? (
                 <p className="mb-4 text-fg/80">
-                    {isLast ? t('game_screen.final_result') : t('game_screen.next_question')} in {Math.ceil(nextIn / 1000)}s
+                    {t(isLast ? 'game_screen.final_result' : 'game_screen.next_question', { s: Math.ceil(nextIn / 1000) })}
                 </p>
             ) : (
                 <div className="mb-4">
@@ -258,7 +258,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower, spe
             )}
 
             {/* texte brut : React l'échappe (jamais dangerouslySetInnerHTML) */}
-            <h2 className="mb-6 text-xl font-semibold leading-snug sm:text-2xl">{question.text}</h2>
+            <h2 dir="ltr" className="mb-6 text-xl font-semibold leading-snug sm:text-2xl">{question.text}</h2>
 
             <AnswerGrid choices={question.choices} myAnswer={game.myAnswer}
             correctChoiceId={reveal?.correctChoiceId ?? null} canAnswer={canAnswer} onAnswer={onAnswer}

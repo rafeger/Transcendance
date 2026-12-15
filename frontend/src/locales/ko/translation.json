@@ -91,9 +91,12 @@
     "label_username": "사용자 이름",
     "bio": "자기소개",
     "label_bio": "자기소개 (선택 사항)",
+    "label_email": "이메일",
     "submit": "제출",
     "cancel": "취소",
     "no_info": "정보 없음",
+    "no_bio": "자기소개가 없습니다.",
+    "back_to_friends": "친구 목록으로",
     "stats": "통계",
     "no_achievements": "아직 달성한 업적이 없습니다. 게임을 완료하고 « 첫걸음 » 업적을 잠금 해제하세요.",
     "see_all": "모든 업적과 달성 방법 보기",
@@ -268,11 +271,19 @@
     "privacy": "개인정보 처리방침",
     "terms": "이용약관"
   },
+  "game": {
+    "title": "퀴즈 아레나",
+    "quiz_finished": "퀴즈 완료!",
+    "your_score": "점수: {{score}} / {{total}}",
+    "question_progress": "질문 {{current}} / {{total}}",
+    "finish_quiz": "완료",
+    "next_question": "다음 질문"
+  },
   "game_screen": {
     "leave": "게임 나가기",
     "get_ready": "준비하세요…",
-    "final_result": "최종 결과까지 ",
-    "next_question": "다음 문제까지 ",
+    "final_result": "최종 결과까지 {{s}}초",
+    "next_question": "다음 문제까지 {{s}}초",
     "froze": "타이머가 정지되었습니다. 결과 발표까지",
     "correct": "정답입니다!",
     "pts": "점",
@@ -286,7 +297,13 @@
     "message_froze": "타이머를 정지했습니다",
     "message_used": "파워를 사용했습니다",
     "revealed": "정답이 공개되었습니다.",
-    "watching": "관전 중: 플레이어들이 답변하고 있습니다…"
+    "watching": "관전 중: 플레이어들이 답변하고 있습니다…",
+    "answer_locked": "잠김",
+    "answer_removed": "50/50로 제거됨",
+    "answer_correct": "정답",
+    "answer_mine": "내 답변",
+    "spectating": "관전 중",
+    "your_duel": "당신의 대결"
   },
   "podium": {
     "draw": "무승부입니다!",
@@ -345,6 +362,11 @@
     "title": "토너먼트 대진표",
     "live": "● 진행 중",
     "won_by_forfeit": "기권승",
+    "final": "결승",
+    "semi_finals": "준결승",
+    "quarter_finals": "8강",
+    "round": "{{n}}라운드",
+    "third_place": "3위전",
     "you": " (나)"
   },
   "result": {
@@ -353,6 +375,9 @@
     "pts": "점",
     "left": " (남음)",
     "next_duel": "다음 대결까지 ",
+    "your_turn": "당신 차례!",
+    "your_turn_msg": "{{round}}: {{opponent}}님과 대결합니다.",
+    "your_opponent": "상대",
     "over": "토너먼트 종료",
     "win_tournament": "토너먼트에서 우승했습니다!",
     "wins_tournament": "님이 토너먼트에서 우승했습니다!",
@@ -516,5 +541,70 @@
     "not_found": "페이지를 찾을 수 없습니다!",
     "oops": "이런! 찾으시는 페이지가 존재하지 않거나 이동되었습니다.",
     "return": "홈으로 돌아가기"
+  },
+
+  "achievement_card": {
+    "first_game": {
+      "name": "첫걸음",
+      "description": "게임을 완료하세요."
+    },
+    "games_10": {
+      "name": "단골",
+      "description": "게임 10판을 완료하세요."
+    },
+    "games_50": {
+      "name": "열혈",
+      "description": "게임 50판을 완료하세요."
+    },
+    "first_win": {
+      "name": "첫 승리",
+      "description": "게임에서 승리하세요."
+    },
+    "wins_10": {
+      "name": "챔피언",
+      "description": "게임 10판에서 승리하세요."
+    },
+    "correct_100": {
+      "name": "학자",
+      "description": "총 100개의 정답을 맞히세요."
+    },
+    "all_categories": {
+      "name": "백과사전",
+      "description": "모든 카테고리의 문제를 만나세요 (믹스 게임 포함)."
+    },
+    "streak_10": {
+      "name": "막을 수 없는",
+      "description": "한 게임에서 {{n}}개의 정답을 연속으로 맞히세요."
+    },
+    "perfect": {
+      "name": "완벽",
+      "description": "{{n}}문제 이상의 게임을 끝까지 플레이하여 모든 문제를 맞히세요."
+    },
+    "lightning": {
+      "name": "번개",
+      "description": "한 게임에서 평균 응답 시간 {{s}}초 미만으로 {{n}}개 이상의 정답을 맞히세요."
+    },
+    "full_house": {
+      "name": "만석",
+      "description": "{{n}}명 이상의 플레이어와 게임을 완료하세요."
+    },
+    "level_10": {
+      "name": "노련함",
+      "description": "레벨 10에 도달하세요."
+    }
+  },
+
+  "presence": {
+    "online": "온라인",
+    "in_game": "게임 중",
+    "offline": "오프라인"
+  },
+
+  "chat": {
+    "room_chat": "방 채팅",
+    "no_messages": "아직 메시지가 없습니다",
+    "input_placeholder": "메시지 입력...",
+    "send": "보내기",
+    "you": "나"
   }
 }

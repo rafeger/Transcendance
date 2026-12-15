@@ -93,9 +93,12 @@
         "label_username": "نام کاربری",
         "bio": "بیوگرافی",
         "label_bio": "بیوگرافی (اختیاری)",
+        "label_email": "ایمیل",
         "submit": "ثبت",
         "cancel": "انصراف",
         "no_info": "بدون اطلاعات",
+        "no_bio": "بیوگرافی وجود ندارد.",
+        "back_to_friends": "بازگشت به دوستان",
         "stats": "آمار",
         "informations": "اطلاعات",
         "loading": "در حال بارگذاری…",
@@ -199,7 +202,7 @@
         "friend_card":{
             "disconnected":"قطع اتصال",
             "member_since":"عضو از زمان",
-            "parties":"احزاب",
+            "parties":"بازی",
             "pts":"امتیازها",
             "friend":"دوست",
             "remove":"حذف دوست",
@@ -272,11 +275,19 @@
         "privacy": "سیاست حفظ حریم خصوصی",
         "terms": "شرایط استفاده"
     },
+    "game": {
+        "title": "میدان کوییز",
+        "quiz_finished": "کوییز تمام شد!",
+        "your_score": "امتیاز شما: {{score}} / {{total}}",
+        "question_progress": "پرسش {{current}} از {{total}}",
+        "finish_quiz": "پایان",
+        "next_question": "پرسش بعدی"
+    },
     "game_screen": {
         "leave": "خروج از بازی",
         "get_ready": "آماده شوید…",
-        "final_result": "نتایج نهایی در ",
-        "next_question": "سؤال بعدی در ",
+        "final_result": "نتایج نهایی در {{s}} ثانیه",
+        "next_question": "سؤال بعدی در {{s}} ثانیه",
         "froze": "زمان‌سنج را متوقف کرد: نتایج در",
         "correct": "درست!",
         "pts": "pts",
@@ -290,7 +301,13 @@
         "message_froze": "زمان‌سنج خود را متوقف کرد",
         "message_used": "از یک قدرت استفاده کرد",
         "revealed": "پاسخ‌ها فاش شد",
-        "watching": "تماشای بازی"
+        "watching": "تماشای بازی",
+        "answer_locked": "قفل شده",
+        "answer_removed": "با ۵۰/۵۰ شما حذف شد",
+        "answer_correct": "پاسخ درست",
+        "answer_mine": "پاسخ شما",
+        "spectating": "در حال تماشا",
+        "your_duel": "دوئل شما"
     },
     "podium": {
         "draw": "مساوی شد!",
@@ -349,6 +366,11 @@
         "title": "جدول جدول",
         "live": "● زنده",
         "won_by_forfeit": "برنده شده با انصراف",
+        "final": "فینال",
+        "semi_finals": "نیمه‌نهایی",
+        "quarter_finals": "یک‌چهارم نهایی",
+        "round": "دور {{n}}",
+        "third_place": "ردهٔ سوم",
         "you": " (شما)"
     },
     "result": {
@@ -357,6 +379,9 @@
         "pts": "امتیازها",
         "left":" (بدون پاسخ)",
         "next_duel": "دوئل بعدی در",
+        "your_turn": "نوبت شماست!",
+        "your_turn_msg": "{{round}}: با {{opponent}} بازی می‌کنید.",
+        "your_opponent": "حریف شما",
         "over": "مسابقه تمام شد",
         "win_tournament": "شما مسابقه را بردید!",
         "wins_tournament": "مسابقه را برد!",
@@ -521,5 +546,70 @@
         "not_found": "صفحه یافت نشد!",
         "oops": "اوه! صفحه ای که به دنبال آن هستید وجود ندارد یا جابجا شده است.",
         "return": "بازگشت به خانه"
+    },
+
+    "achievement_card": {
+        "first_game": {
+            "name": "اولین قدم‌ها",
+            "description": "یک بازی را به پایان برسانید."
+        },
+        "games_10": {
+            "name": "همیشگی",
+            "description": "۱۰ بازی را به پایان برسانید."
+        },
+        "games_50": {
+            "name": "سرسخت",
+            "description": "۵۰ بازی را به پایان برسانید."
+        },
+        "first_win": {
+            "name": "اولین پیروزی",
+            "description": "در یک بازی برنده شوید."
+        },
+        "wins_10": {
+            "name": "قهرمان",
+            "description": "در ۱۰ بازی برنده شوید."
+        },
+        "correct_100": {
+            "name": "دانشمند",
+            "description": "در مجموع ۱۰۰ پاسخ درست بدهید."
+        },
+        "all_categories": {
+            "name": "دانشنامه",
+            "description": "با پرسش‌هایی از هر دسته روبرو شوید (بازی‌های ترکیبی هم حساب می‌شوند)."
+        },
+        "streak_10": {
+            "name": "توقف‌ناپذیر",
+            "description": "در یک بازی {{n}} پاسخ درست پشت سر هم بدهید."
+        },
+        "perfect": {
+            "name": "بی‌نقص",
+            "description": "در بازی‌ای با {{n}} پرسش یا بیشتر که تا پایان انجام شده، به همهٔ پرسش‌ها درست پاسخ دهید."
+        },
+        "lightning": {
+            "name": "رعد و برق",
+            "description": "در یک بازی {{n}} پاسخ درست یا بیشتر با میانگین زمان پاسخ کمتر از {{s}} ثانیه بدهید."
+        },
+        "full_house": {
+            "name": "خانهٔ پر",
+            "description": "یک بازی را با {{n}} بازیکن یا بیشتر به پایان برسانید."
+        },
+        "level_10": {
+            "name": "کارکشته",
+            "description": "به سطح ۱۰ برسید."
+        }
+    },
+
+    "presence": {
+        "online": "متصل",
+        "in_game": "در حال بازی",
+        "offline": "آفلاین"
+    },
+
+    "chat": {
+        "room_chat": "گفتگوی اتاق",
+        "no_messages": "هنوز پیامی نیست",
+        "input_placeholder": "نوشتن یک پیام...",
+        "send": "ارسال",
+        "you": "شما"
     }
 }

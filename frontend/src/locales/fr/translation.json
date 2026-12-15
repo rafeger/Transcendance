@@ -91,9 +91,12 @@
         "label_username": "Nom d'utilisateur",
         "bio": "Biographie",
         "label_bio": "Biographie (facultative)",
+        "label_email": "E-mail",
         "submit": "Soumettre",
         "cancel": "Annuler",
         "no_info": "Aucune information",
+        "no_bio": "Aucune biographie.",
+        "back_to_friends": "Retour aux amis",
         "stats": "Statistiques",
         "no_achievements": "Aucun succès pour le moment : terminez une partie pour débloquer « Premiers pas ».",
         "see_all": "Voir tous les succès et découvrir comment les débloquer",
@@ -270,11 +273,19 @@
         "privacy": "Politique de confidentialité",
         "terms": "Conditions d'utilisation"
     },
+    "game": {
+        "title": "Quiz Arena",
+        "quiz_finished": "Quiz terminé !",
+        "your_score": "Votre score : {{score}} / {{total}}",
+        "question_progress": "Question {{current}} sur {{total}}",
+        "finish_quiz": "Terminer",
+        "next_question": "Question suivante"
+    },
     "game_screen": {
         "leave": "Quitter la partie",
         "get_ready": "Soyez prêts…",
-        "final_result": "Résultats finaux dans ",
-        "next_question": "Question suivante dans ",
+        "final_result": "Résultats finaux dans {{s}} s",
+        "next_question": "Question suivante dans {{s}} s",
         "froze": "stoppe le chronomètre: résultats dans",
         "correct": "Correcte!",
         "pts": "points",
@@ -288,7 +299,13 @@
         "message_froze": "a gelé le chronomètre",
         "message_used": "a utilisé",
         "revealed": "Réponse révélée.",
-        "watching": "Observation : les joueurs répondent…"
+        "watching": "Observation : les joueurs répondent…",
+        "answer_locked": "verrouillé",
+        "answer_removed": "retiré par votre 50/50",
+        "answer_correct": "bonne réponse",
+        "answer_mine": "votre réponse",
+        "spectating": "Vous observez",
+        "your_duel": "Votre duel"
     },
     "podium": {
         "draw": "C'est un match nul!",
@@ -347,6 +364,11 @@
         "title": "Arbre du tournoi",
         "live": "● EN DIRECT",
         "won_by_forfeit": "Victoire par forfait",
+        "final": "Finale",
+        "semi_finals": "Demi-finales",
+        "quarter_finals": "Quarts de finale",
+        "round": "Tour {{n}}",
+        "third_place": "3e place",
         "you": " (Vous)"
     },
     "result": {
@@ -355,6 +377,9 @@
         "pts": "pts",
         "left": " (restant)",
         "next_duel": "Prochain duel dans ",
+        "your_turn": "À toi de jouer !",
+        "your_turn_msg": "{{round}} : tu affrontes {{opponent}}.",
+        "your_opponent": "ton adversaire",
         "over": "Tournoi terminé",
         "win_tournament": "Vous remportez le tournoi !",
         "wins_tournament": "remporte le tournoi !",
@@ -518,5 +543,70 @@
         "not_found": "Page introuvable !",
         "oops": "Oups ! La page que vous recherchez n'existe pas ou a été déplacée.",
         "return": "Retour à l'accueil"
+    },
+
+    "achievement_card": {
+        "first_game": {
+            "name": "Premiers pas",
+            "description": "Terminer une partie."
+        },
+        "games_10": {
+            "name": "Régulier",
+            "description": "Terminer 10 parties."
+        },
+        "games_50": {
+            "name": "Acharné",
+            "description": "Terminer 50 parties."
+        },
+        "first_win": {
+            "name": "Première victoire",
+            "description": "Gagner une partie."
+        },
+        "wins_10": {
+            "name": "Champion",
+            "description": "Gagner 10 parties."
+        },
+        "correct_100": {
+            "name": "Érudit",
+            "description": "Donner 100 bonnes réponses au total."
+        },
+        "all_categories": {
+            "name": "Encyclopédie",
+            "description": "Rencontrer des questions de chaque catégorie (les parties Mix comptent)."
+        },
+        "streak_10": {
+            "name": "Imparable",
+            "description": "Donner {{n}} bonnes réponses d'affilée dans une partie."
+        },
+        "perfect": {
+            "name": "Sans faute",
+            "description": "Répondre correctement à toutes les questions d'une partie de {{n}} questions ou plus, jouée jusqu'au bout."
+        },
+        "lightning": {
+            "name": "Éclair",
+            "description": "Donner {{n}} bonnes réponses ou plus en une partie, avec un temps de réponse moyen sous {{s}} s."
+        },
+        "full_house": {
+            "name": "Salle comble",
+            "description": "Terminer une partie à {{n}} joueurs ou plus."
+        },
+        "level_10": {
+            "name": "Aguerri",
+            "description": "Atteindre le niveau 10."
+        }
+    },
+
+    "presence": {
+        "online": "En ligne",
+        "in_game": "En partie",
+        "offline": "Hors ligne"
+    },
+
+    "chat": {
+        "room_chat": "Chat du salon",
+        "no_messages": "Aucun message pour le moment",
+        "input_placeholder": "Écrire un message...",
+        "send": "Envoyer",
+        "you": "Vous"
     }
 }

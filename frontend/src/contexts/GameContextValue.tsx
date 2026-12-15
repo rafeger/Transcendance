@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { socket } from '../lib/socket';
 import { matchName } from '../lib/tournament';
@@ -33,6 +34,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [game, dispatch] = useReducer(gameReducer, INITIAL_GAME);
   const { currentRoom, syncedGame } = useRoom();
   const { showToast } = useToast();
+  const { t } = useTranslation();
 
   // la valeur la plus récente, lisible dans les callbacks sans les recréer
   const gameRef = useRef(game);
@@ -89,11 +91,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onYourTurn = (p: YourTurnPayload) => {
       const opponent =
-        gameRef.current.players[p.opponentId]?.displayName ?? 'your opponent';
+        gameRef.current.players[p.opponentId]?.displayName ?? t('result.your_opponent');
       showToast({
         variant: 'success',
-        title: '🏆 Your turn!',
-        message: `${matchName(p.round, p.position, p.lastRound)}: you play ${opponent}.`,
+        title: `🏆 ${t('result.your_turn')}`,
+        message: t('result.your_turn_msg', {
+          round: matchName(p.round, p.position, p.lastRound, t),
+          opponent,
+        }),
         duration: 8_000,
       });
     };
@@ -101,7 +106,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return () => {
       socket.off('tournament:your-turn', onYourTurn);
     };
-  }, [showToast]);
+  }, [showToast, t]);
   // fin de partie : XP et succès (#45), juste après game:over. Ils vont au
   // podium (état), en toasts pour moi, et le profil / classement sont
   // rechargés : un succès débloqué y apparaît aussitôt
