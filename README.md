@@ -63,6 +63,7 @@ cp .env.example .env
 | `OAUTH_CLIENT_SECRET` | 42 app secret (provided by 42, never self-generated)      | `s-s4t2ud-…`                                  |
 
 
+
 > ⚠️ Never commit the `.env` file. Only `.env.example` is versioned.
 >
 > ℹ️ There is no `OAUTH_REDIRECT_URI` variable: the 42 OAuth callback is derived automatically from the address you open in the browser. See **42 OAuth login (local & remote setup)** below.
@@ -85,7 +86,16 @@ http:\\localhost:8443
  # 4. Open the app
 # https://localhost:<port>
 ```
-
+## Demo data
+---------------------------------------------
+| userName  | email             | password  |
+|-----------|-------------------|-----------|
+| paul      | paul@demo.local   | paul123   |
+| tom       | tom@demo.local    | tom123    |
+| christine | chris@demo.local  | chris123  |
+| sherry    | sherry@demo.local | sherry123 |
+---------------------------------------------
+    
 ### 42 OAuth login (local & remote setup)
 
 The OAuth callback URL is built automatically from the address you open in the browser, so the same build works on `localhost` or on a machine's IP. You only register a 42 application and set its credentials in `.env` — there is **no** `OAUTH_REDIRECT_URI` variable.
@@ -138,7 +148,8 @@ The OAuth callback URL is built automatically from the address you open in the b
 ### Useful commands
 
 - make 🚀 build and start the project
-- make dev 🚀 build and start the project in dev mode
+- make demo 🚀 build and start the project with demo data
+- make dev 🚀 build and start the project in dev mod
 - make down$ 🛑 stop containers (keep data)
 - make down-dev 🛑 stop containers dev (keep data)
 - make fclean 🧹 remove containers, images and volumes

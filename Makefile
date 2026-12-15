@@ -25,6 +25,10 @@ dev: test_env
 	@$(COMPOSE_DEV) up -d --build
 	@printf "$(GREEN)🚀 Transcendance is running in dev mode → $(BOLD)http://localhost:5173$(RESET)\n"
 
+demo: 
+	@$(COMPOSE) exec backend node dist-seed/prisma/seed-demo.js
+	@printf "$(GREEN)✅ Demo data seeded (prod)$(RESET)\n"
+	
 dev-prisma:
 	@if [ "$(name)" = "" ]; then \
 		printf "$(YELLOW)⚠️  No migration name provided, exiting$(RESET)\n"; \
@@ -115,4 +119,4 @@ logs-backend-dev:
 	@$(COMPOSE_DEV) logs -f backend
 
 .PHONY: test_env all dev down down-dev fclean fclean-dev re re-dev  help debug logs logs-web logs-db logs-backend\
-logs-web-dev logs-db-dev logs-backend-dev debug-dev logs-dev dev-prisma
+logs-web-dev logs-db-dev logs-backend-dev debug-dev logs-dev dev-prisma demo
