@@ -247,7 +247,9 @@
     "register": "가입하기",
     "placeholder_name": "사용자 이름을 입력하세요",
     "placeholder_email": "이메일을 입력하세요",
-    "placeholder_password": "비밀번호를 입력하세요"
+    "placeholder_password": "비밀번호를 입력하세요",
+    "show_password": "비밀번호 표시",
+    "hide_password": "비밀번호 숨기기"
   },
   "header": {
     "settings": "설정",

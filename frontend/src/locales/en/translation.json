@@ -249,7 +249,9 @@
         "register": "Register",
         "placeholder_name": "Your username",
         "placeholder_email": "Your email",
-        "placeholder_password": "Your password"
+        "placeholder_password": "Your password",
+        "show_password": "Show password",
+        "hide_password": "Hide password"
     },
     "header": {
         "settings": "Settings",

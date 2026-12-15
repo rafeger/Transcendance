@@ -250,7 +250,9 @@
         "register": "ثبت‌نام",
         "placeholder_name": "نام کاربری شما",
         "placeholder_email": "ایمیل شما",
-        "placeholder_password": "رمز عبور شما"
+        "placeholder_password": "رمز عبور شما",
+        "show_password": "نمایش رمز عبور",
+        "hide_password": "پنهان کردن رمز عبور"
     },
     "header": {
         "settings": "تنظیمات",

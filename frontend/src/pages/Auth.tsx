@@ -250,23 +250,26 @@ function Auth() {
               )}
             </div>
 
-            <div className="mx-auto w-115 flex ps-30">
-              <Input
-                {...register('password')}
-                label={t('auth.password')}
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-
-                placeholder={t('auth.placeholder_password')}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setShowPassword((visible) => !visible)}
-                className="mt-7 text-xl ps-3"
-              >
-                {showPassword ? <FaRegEyeSlash /> : <FaRegEye />}
-              </Button>
+            <div className="mx-auto w-55">
+              <div className="relative">
+                <Input
+                  {...register('password')}
+                  label={t('auth.password')}
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder={t('auth.placeholder_password')}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? t('auth.hide_password') : t('auth.show_password')}
+                  aria-pressed={showPassword}
+                  className="absolute end-2 top-8 text-lg text-muted transition-colors hover:text-fg
+                  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {showPassword ? <FaRegEyeSlash /> : <FaRegEye />}
+                </button>
+              </div>
               {errors.password && (
                 <p className="mt-1 text-xs text-error">
                   {errors.password.message}

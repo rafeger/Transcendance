@@ -249,7 +249,9 @@
         "register": "S'inscrire",
         "placeholder_name": "Votre nom d'utilisateur",
         "placeholder_email": "Votre adresse email",
-        "placeholder_password": "Votre mot de passe"
+        "placeholder_password": "Votre mot de passe",
+        "show_password": "Afficher le mot de passe",
+        "hide_password": "Masquer le mot de passe"
     },
     "header": {
         "settings": "Paramètres",
