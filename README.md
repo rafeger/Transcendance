@@ -63,6 +63,7 @@ cp .env.example .env
 | `OAUTH_CLIENT_SECRET` | 42 app secret (provided by 42, never self-generated)      | `s-s4t2ud-…`                                  |
 
 
+
 > ⚠️ Never commit the `.env` file. Only `.env.example` is versioned.
 >
 > ℹ️ There is no `OAUTH_REDIRECT_URI` variable: the 42 OAuth callback is derived automatically from the address you open in the browser. See **42 OAuth login (local & remote setup)** below.
@@ -85,7 +86,16 @@ http:\\localhost:8443
  # 4. Open the app
 # https://localhost:<port>
 ```
-
+## Demo data
+---------------------------------------------
+| userName  | email             | password  |
+|-----------|-------------------|-----------|
+| paul      | paul@demo.local   | paul123   |
+| tom       | tom@demo.local    | tom123    |
+| christine | chris@demo.local  | chris123  |
+| sherry    | sherry@demo.local | sherry123 |
+---------------------------------------------
+    
 ### 42 OAuth login (local & remote setup)
 
 The OAuth callback URL is built automatically from the address you open in the browser, so the same build works on `localhost` or on a machine's IP. You only register a 42 application and set its credentials in `.env` — there is **no** `OAUTH_REDIRECT_URI` variable.
@@ -138,7 +148,8 @@ The OAuth callback URL is built automatically from the address you open in the b
 ### Useful commands
 
 - make 🚀 build and start the project
-- make dev 🚀 build and start the project in dev mode
+- make demo 🚀 build and start the project with demo data
+- make dev 🚀 build and start the project in dev mod
 - make down$ 🛑 stop containers (keep data)
 - make down-dev 🛑 stop containers dev (keep data)
 - make fclean 🧹 remove containers, images and volumes
@@ -391,8 +402,37 @@ WEBSOCKETS
 
 ### ankim
 
-- **Contributed to:** <...>
+- **Contributed to:**
+- [Infra] CI/CD Github Workflows: clean continuous integration
+- [Backend] NestJS Skeleton
+- [Data] Importation of OpenTDB via API
+- [Data] Creation and establishment of Prisma + schemas
+- [Backend] Creation of rooms + implementation
+- [Backend] Creation of tournament logic
+
 - **Challenges & solutions:** <...>
+
+[Infra] CI/CD GitHub Workflows: clean continuous integration
+- GitHub Actions on every push/PR: backend, frontend and Docker jobs.
+- Clean install, lint, build, tests and a security audit.
+[Backend] NestJS Skeleton
+- NestJS app split into modules (auth, users, game, events, stats… -- created after, using the base).
+- Shared Prisma service, config, REST + WebSockets, runs in Docker.
+[Data] Importation of OpenTDB via API technology
+- Script that pulls Open Trivia DB questions and handles the rate limit.
+- Decodes them, adds category/difficulty and saves them for the seed.
+[Data] Creation and establishment of Prisma + schemas
+- Using API technology
+- PostgreSQL schema: users, questions, games, players, answers.
+- Versioned migrations and a seed, so everyone has the same database.
+[Backend] Creation of rooms + implementation
+- Using gateway I.O technology
+- Real-time rooms with a code, public/private, 2–6 players, ready system.
+- Handles disconnects, forfeits and rematches; starts automatically.
+[Backend] Creation of tournament logic
+- Using gateway I.O technology
+- 4-player knockout bracket started by the host.
+- Winners move up automatically, ties replayed, absent players forfeit, "your turn" notice.
 
 ---
 

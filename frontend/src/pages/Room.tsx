@@ -9,6 +9,7 @@ import SettingsPanel from "../components/room/SettingsPanel";
 import GameScreen from "../components/game/GameScreen";
 import type { RoomSettings } from "../types/game";
 import { useTranslation } from "react-i18next";
+import ChatPanel from "../components/chat/ChatPanel";
 
 function Room() {
     const { t } = useTranslation();
@@ -234,6 +235,7 @@ function Room() {
                         {me?.ready ? t('waiting_room.not_ready') : t('waiting_room.ready')}
                     </button>
                 </section>
+                <ChatPanel />
             </div>
         </main>
     );
