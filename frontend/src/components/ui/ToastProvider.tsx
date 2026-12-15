@@ -24,10 +24,10 @@ const icons = {
 };
 
 const accents: Record<ToastVariant, string> = {
-  info: 'border-l-primary',
-  success: 'border-l-success',
-  warning: 'border-l-warning',
-  error: 'border-l-error',
+  info: 'border-s-primary',
+  success: 'border-s-success',
+  warning: 'border-s-warning',
+  error: 'border-s-error',
 };
 
 const iconColors: Record<ToastVariant, string> = {
@@ -55,7 +55,7 @@ function Toast({
 
   return (
     <div
-      className={`pointer-events-auto flex items-start gap-3 rounded-card border border-l-4 border-border ${accents[variant]} bg-surface p-4 text-fg shadow-lg`}
+      className={`pointer-events-auto flex items-start gap-3 rounded-card border border-s-4 border-border ${accents[variant]} bg-surface p-4 text-fg shadow-lg`}
     >
       <Icon
         aria-hidden="true"
@@ -70,7 +70,7 @@ function Toast({
         size="sm"
         aria-label="Fermer la notification"
         onClick={() => onDismiss(id)}
-        className="-mt-1 -mr-2"
+        className="-mt-1 -me-2"
       >
         <X className="size-4" aria-hidden="true" />
       </Button>
@@ -100,7 +100,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {/* Zone toujours présente : tout ce qui y apparaît est lu par les lecteurs d'écran. */}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3"
+        className="pointer-events-none fixed end-4 bottom-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3"
       >
         {toasts.map((toast) => (
           <Toast key={toast.id} toast={toast} onDismiss={dismiss} />

@@ -166,7 +166,7 @@ function Header() {
                 { to: "/ranking", label: t('header.ranking') },
                 { to: "/friends", label: t('header.friends') },
                 { to: "/profile", label: t('header.profile') },
-                { to: "/auth", label: "Sign in"},
+                { to: "/auth", label: t('header.login') },
               ].map((item) => (
                 <NavLink key={item.to} to={item.to} end={item.to === "/"}
                 onClick={() => setMenuOpen(false)}>

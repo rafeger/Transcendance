@@ -194,7 +194,7 @@ function Profile() {
                         error={errors.bio?.message} />
 
                         <Button type="submit" variant="secondary"
-                        size="md" className="mr-2">{t('profile.submit')}</Button>
+                        size="md" className="me-2">{t('profile.submit')}</Button>
 
                         <Button type="button" onClick={handleCancel}
                         variant="danger" size="md">{t('profile.cancel')}</Button>

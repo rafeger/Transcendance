@@ -253,8 +253,8 @@
         "theme": "Thème",
         "light": "Clair",
         "dark": "Sombre",
-        "language": "Langue",
         "papyrus": "Papyrus",
+        "language": "Langue",
         "home": "Accueil",
         "quiz": "Quiz",
         "lobby": "Lobby",
@@ -510,7 +510,9 @@
         "others": "D'autres sont des exploits à réaliser en une seule partie.",
         "the": "Le",
         "leaderboard": "classement",
-        "sorted": "peut être trié par XP."
+        "sorted": "peut être trié par XP.",
+        "single_game": "dans une seule partie",
+        "unlocked_at": "Débloqué"
     },
     "error404": {
         "not_found": "Page introuvable !",
