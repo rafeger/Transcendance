@@ -50,7 +50,7 @@ function ExternalLink({
 function CGU() {
   const { t } = useTranslation();
   return (
-    <main className="stay-dark min-h-screen bg-bg text-fg px-4 py-16">
+    <main className="min-h-screen bg-page px-4 py-16 text-fg">
       <article className="max-w-3xl mx-auto">
         <h1 className="text-3xl font-bold">
           {t('cgu.title')}

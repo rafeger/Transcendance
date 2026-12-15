@@ -124,7 +124,7 @@ function Room() {
     }
 
     return (
-        <main className="stay-dark min-h-screen bg-bg px-4 py-16 text-fg">
+        <main className="min-h-screen bg-page px-4 py-16 text-fg">
             <div className="mx-auto max-w-3xl">
 
                 <h1 className="text-center text-4xl font-bold">
@@ -136,7 +136,7 @@ function Room() {
                     {!room.isPublic && t('waiting_room.private')}
                 </p>
 
-                <section className="mt-10 rounded-2xl bg-panel p-6 shadow-sm">
+                <section className="mt-10 rounded-2xl bg-surface p-6 shadow-sm">
 
                     {/*room information*/}
                     <div className="flex items-center justify-between">
