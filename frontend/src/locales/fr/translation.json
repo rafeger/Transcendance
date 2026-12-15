@@ -91,9 +91,12 @@
         "label_username": "Nom d'utilisateur",
         "bio": "Biographie",
         "label_bio": "Biographie (facultative)",
+        "label_email": "E-mail",
         "submit": "Soumettre",
         "cancel": "Annuler",
         "no_info": "Aucune information",
+        "no_bio": "Aucune biographie.",
+        "back_to_friends": "Retour aux amis",
         "stats": "Statistiques",
         "no_achievements": "Aucun succès pour le moment : terminez une partie pour débloquer « Premiers pas ».",
         "see_all": "Voir tous les succès et découvrir comment les débloquer",
@@ -281,8 +284,8 @@
     "game_screen": {
         "leave": "Quitter la partie",
         "get_ready": "Soyez prêts…",
-        "final_result": "Résultats finaux dans ",
-        "next_question": "Question suivante dans ",
+        "final_result": "Résultats finaux dans {{s}} s",
+        "next_question": "Question suivante dans {{s}} s",
         "froze": "stoppe le chronomètre: résultats dans",
         "correct": "Correcte!",
         "pts": "points",
@@ -300,7 +303,9 @@
         "answer_locked": "verrouillé",
         "answer_removed": "retiré par votre 50/50",
         "answer_correct": "bonne réponse",
-        "answer_mine": "votre réponse"
+        "answer_mine": "votre réponse",
+        "spectating": "Vous observez",
+        "your_duel": "Votre duel"
     },
     "podium": {
         "draw": "C'est un match nul!",
@@ -359,6 +364,11 @@
         "title": "Arbre du tournoi",
         "live": "● EN DIRECT",
         "won_by_forfeit": "Victoire par forfait",
+        "final": "Finale",
+        "semi_finals": "Demi-finales",
+        "quarter_finals": "Quarts de finale",
+        "round": "Tour {{n}}",
+        "third_place": "3e place",
         "you": " (Vous)"
     },
     "result": {
@@ -367,6 +377,9 @@
         "pts": "pts",
         "left": " (restant)",
         "next_duel": "Prochain duel dans ",
+        "your_turn": "À toi de jouer !",
+        "your_turn_msg": "{{round}} : tu affrontes {{opponent}}.",
+        "your_opponent": "ton adversaire",
         "over": "Tournoi terminé",
         "win_tournament": "Vous remportez le tournoi !",
         "wins_tournament": "remporte le tournoi !",

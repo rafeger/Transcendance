@@ -91,9 +91,12 @@
         "label_username": "Username",
         "bio": "Biography",
         "label_bio": "Biography (optional)",
+        "label_email": "Email",
         "submit": "Submit",
         "cancel": "Cancel",
         "no_info": "No information",
+        "no_bio": "No biography.",
+        "back_to_friends": "Back to friends",
         "stats": "Stats",
         "no_achievements": "No achievement yet: finish a game to unlock “First steps”.",
         "see_all": "See all achievements and how to unlock them",
@@ -281,8 +284,8 @@
     "game_screen": {
         "leave": "Leave the game",
         "get_ready": "Get ready…",
-        "final_result": "Final results in ",
-        "next_question": "Next question in ",
+        "final_result": "Final results in {{s}}s",
+        "next_question": "Next question in {{s}}s",
         "froze": "froze the timer: results in",
         "correct": "Correct!",
         "pts": "pts",
@@ -300,7 +303,9 @@
         "answer_locked": "locked",
         "answer_removed": "removed by your 50/50",
         "answer_correct": "correct answer",
-        "answer_mine": "your answer"
+        "answer_mine": "your answer",
+        "spectating": "You're watching",
+        "your_duel": "Your duel"
     },
     "podium": {
         "draw": "It's a draw!",
@@ -359,6 +364,11 @@
         "title": "Bracket",
         "live": "● LIVE",
         "won_by_forfeit": "Won by forfeit",
+        "final": "Final",
+        "semi_finals": "Semi-finals",
+        "quarter_finals": "Quarter-finals",
+        "round": "Round {{n}}",
+        "third_place": "3rd place",
         "you": " (You)"
     },
     "result": {
@@ -367,6 +377,9 @@
         "pts": "pts",
         "left":" (left)",
         "next_duel": "Next duel in ",
+        "your_turn": "Your turn!",
+        "your_turn_msg": "{{round}}: you play {{opponent}}.",
+        "your_opponent": "your opponent",
         "over": "Tournament over",
         "win_tournament": "You win the tournament!",
         "wins_tournament": "wins the tournament!",

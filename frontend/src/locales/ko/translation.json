@@ -91,9 +91,12 @@
     "label_username": "사용자 이름",
     "bio": "자기소개",
     "label_bio": "자기소개 (선택 사항)",
+    "label_email": "이메일",
     "submit": "제출",
     "cancel": "취소",
     "no_info": "정보 없음",
+    "no_bio": "자기소개가 없습니다.",
+    "back_to_friends": "친구 목록으로",
     "stats": "통계",
     "no_achievements": "아직 달성한 업적이 없습니다. 게임을 완료하고 « 첫걸음 » 업적을 잠금 해제하세요.",
     "see_all": "모든 업적과 달성 방법 보기",
@@ -279,8 +282,8 @@
   "game_screen": {
     "leave": "게임 나가기",
     "get_ready": "준비하세요…",
-    "final_result": "최종 결과까지 ",
-    "next_question": "다음 문제까지 ",
+    "final_result": "최종 결과까지 {{s}}초",
+    "next_question": "다음 문제까지 {{s}}초",
     "froze": "타이머가 정지되었습니다. 결과 발표까지",
     "correct": "정답입니다!",
     "pts": "점",
@@ -298,7 +301,9 @@
     "answer_locked": "잠김",
     "answer_removed": "50/50로 제거됨",
     "answer_correct": "정답",
-    "answer_mine": "내 답변"
+    "answer_mine": "내 답변",
+    "spectating": "관전 중",
+    "your_duel": "당신의 대결"
   },
   "podium": {
     "draw": "무승부입니다!",
@@ -357,6 +362,11 @@
     "title": "토너먼트 대진표",
     "live": "● 진행 중",
     "won_by_forfeit": "기권승",
+    "final": "결승",
+    "semi_finals": "준결승",
+    "quarter_finals": "8강",
+    "round": "{{n}}라운드",
+    "third_place": "3위전",
     "you": " (나)"
   },
   "result": {
@@ -365,6 +375,9 @@
     "pts": "점",
     "left": " (남음)",
     "next_duel": "다음 대결까지 ",
+    "your_turn": "당신 차례!",
+    "your_turn_msg": "{{round}}: {{opponent}}님과 대결합니다.",
+    "your_opponent": "상대",
     "over": "토너먼트 종료",
     "win_tournament": "토너먼트에서 우승했습니다!",
     "wins_tournament": "님이 토너먼트에서 우승했습니다!",

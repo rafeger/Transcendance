@@ -46,7 +46,7 @@ function AchievementCard({ achievement, compact = false }: Props) {
             className="mt-2"
             value={progress.current}
             max={progress.goal}
-            label={`${name} progress`}
+            label={t(name)}
             showLabel
             valueText={`${progress.current} / ${progress.goal}`}
           />

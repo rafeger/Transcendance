@@ -93,9 +93,12 @@
         "label_username": "نام کاربری",
         "bio": "بیوگرافی",
         "label_bio": "بیوگرافی (اختیاری)",
+        "label_email": "ایمیل",
         "submit": "ثبت",
         "cancel": "انصراف",
         "no_info": "بدون اطلاعات",
+        "no_bio": "بیوگرافی وجود ندارد.",
+        "back_to_friends": "بازگشت به دوستان",
         "stats": "آمار",
         "informations": "اطلاعات",
         "loading": "در حال بارگذاری…",
@@ -283,8 +286,8 @@
     "game_screen": {
         "leave": "خروج از بازی",
         "get_ready": "آماده شوید…",
-        "final_result": "نتایج نهایی در ",
-        "next_question": "سؤال بعدی در ",
+        "final_result": "نتایج نهایی در {{s}} ثانیه",
+        "next_question": "سؤال بعدی در {{s}} ثانیه",
         "froze": "زمان‌سنج را متوقف کرد: نتایج در",
         "correct": "درست!",
         "pts": "pts",
@@ -302,7 +305,9 @@
         "answer_locked": "قفل شده",
         "answer_removed": "با ۵۰/۵۰ شما حذف شد",
         "answer_correct": "پاسخ درست",
-        "answer_mine": "پاسخ شما"
+        "answer_mine": "پاسخ شما",
+        "spectating": "در حال تماشا",
+        "your_duel": "دوئل شما"
     },
     "podium": {
         "draw": "مساوی شد!",
@@ -361,6 +366,11 @@
         "title": "جدول جدول",
         "live": "● زنده",
         "won_by_forfeit": "برنده شده با انصراف",
+        "final": "فینال",
+        "semi_finals": "نیمه‌نهایی",
+        "quarter_finals": "یک‌چهارم نهایی",
+        "round": "دور {{n}}",
+        "third_place": "ردهٔ سوم",
         "you": " (شما)"
     },
     "result": {
@@ -369,6 +379,9 @@
         "pts": "امتیازها",
         "left":" (بدون پاسخ)",
         "next_duel": "دوئل بعدی در",
+        "your_turn": "نوبت شماست!",
+        "your_turn_msg": "{{round}}: با {{opponent}} بازی می‌کنید.",
+        "your_opponent": "حریف شما",
         "over": "مسابقه تمام شد",
         "win_tournament": "شما مسابقه را بردید!",
         "wins_tournament": "مسابقه را برد!",
