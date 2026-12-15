@@ -264,7 +264,11 @@
     "ranking": "순위",
     "achievements": "업적",
     "login": "로그인",
-    "logout": "로그아웃"
+    "logout": "로그아웃",
+    "open_menu": "메뉴 열기",
+    "close_menu": "메뉴 닫기",
+    "nav_main": "주 메뉴",
+    "nav_mobile": "모바일 메뉴"
   },
   "footer": {
     "right": "모든 권리 보유.",

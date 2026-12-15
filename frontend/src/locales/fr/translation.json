@@ -266,7 +266,11 @@
         "ranking": "Classement",
         "achievements": "Succès",
         "login": "Se connecter",
-        "logout": "Se déconnecter"
+        "logout": "Se déconnecter",
+        "open_menu": "Ouvrir le menu",
+        "close_menu": "Fermer le menu",
+        "nav_main": "Navigation principale",
+        "nav_mobile": "Menu mobile"
     },
     "footer": {
         "right": "Tous droits réservés.",

@@ -268,7 +268,10 @@
         "ranking": "رده‌بندی",
         "achievements": "دستاوردها",
         "login": "ورود",
-        "logout": "خروج"
+        "logout": "خروج",
+        "close_menu": "بستن منو",
+        "nav_main": "ناوبری اصلی",
+        "nav_mobile": "منوی موبایل"
     },
     "footer": {
         "right": "تمامی حقوق محفوظ است.",
