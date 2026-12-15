@@ -228,7 +228,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower, spe
 
     return (
         <section className="rounded-2xl bg-panel p-5 shadow-sm sm:p-6">
-            <div className="mb-4 flex flex-wrap gap-2 text-sm">
+            <div dir="ltr" className="mb-4 flex flex-wrap gap-2 text-sm">
                 <span className="rounded-full bg-fg/10 px-3 py-1">{question.category}</span>
                 <span className={`rounded-full px-3 py-1 ${DIFFICULTY_STYLE[question.difficulty]}`}>
                     {question.difficulty}
@@ -258,7 +258,7 @@ function QuestionView({ game, canAnswer, onAnswer, powerPending, onUsePower, spe
             )}
 
             {/* texte brut : React l'échappe (jamais dangerouslySetInnerHTML) */}
-            <h2 className="mb-6 text-xl font-semibold leading-snug sm:text-2xl">{question.text}</h2>
+            <h2 dir="ltr" className="mb-6 text-xl font-semibold leading-snug sm:text-2xl">{question.text}</h2>
 
             <AnswerGrid choices={question.choices} myAnswer={game.myAnswer}
             correctChoiceId={reveal?.correctChoiceId ?? null} canAnswer={canAnswer} onAnswer={onAnswer}

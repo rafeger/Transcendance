@@ -270,6 +270,14 @@
         "privacy": "Privacy policy",
         "terms": "Terms of use"
     },
+    "game": {
+        "title": "Quiz Arena",
+        "quiz_finished": "Quiz finished!",
+        "your_score": "Your score: {{score}} / {{total}}",
+        "question_progress": "Question {{current}} of {{total}}",
+        "finish_quiz": "Finish",
+        "next_question": "Next question"
+    },
     "game_screen": {
         "leave": "Leave the game",
         "get_ready": "Get ready…",
@@ -288,7 +296,11 @@
         "message_froze": "froze their timer",
         "message_used": "used a",
         "revealed": "Answer revealed.",
-        "watching": "Watching: the players are answering…"
+        "watching": "Watching: the players are answering…",
+        "answer_locked": "locked",
+        "answer_removed": "removed by your 50/50",
+        "answer_correct": "correct answer",
+        "answer_mine": "your answer"
     },
     "podium": {
         "draw": "It's a draw!",
@@ -551,26 +563,37 @@
         },
         "streak_10": {
             "name": "Unstoppable",
-            "description1": ""
+            "description": "Give {{n}} correct answers in a row in one game."
         },
         "perfect": {
             "name": "Flawless",
-            "description1": "Answer every question right in a game of ",
-            "description2": " questions or more, played to the end."
+            "description": "Answer every question right in a game of {{n}} questions or more, played to the end."
         },
         "lightning": {
             "name": "Lightning",
-            "description1": "Give ",
-            "description2": " correct answers or more in one game, with an average answer time under "
+            "description": "Give {{n}} correct answers or more in one game, with an average answer time under {{s}} s."
         },
         "full_house": {
             "name": "Full house",
-            "description1": "Finish a game with ",
-            "description2": " players or more."
+            "description": "Finish a game with {{n}} players or more."
         },
         "level_10": {
             "name": "Seasoned",
             "description": "Reach level 10."
         }
+    },
+
+    "presence": {
+        "online": "Online",
+        "in_game": "In game",
+        "offline": "Offline"
+    },
+
+    "chat": {
+        "room_chat": "Room chat",
+        "no_messages": "No messages yet",
+        "input_placeholder": "Write a message...",
+        "send": "Send",
+        "you": "You"
     }
 }

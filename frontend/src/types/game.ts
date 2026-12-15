@@ -363,6 +363,8 @@ export interface AchievementInfo {
   name: string;
   description: string;
   icon: string;
+  /** Nombres à injecter dans la description traduite (ex. { n: 10 }). */
+  descriptionParams?: Record<string, number>;
 }
 
 export interface PlayerRewards {

@@ -16,7 +16,7 @@ const formatDate = (iso: string) =>
 // seule l'icône est atténuée.
 function AchievementCard({ achievement, compact = false }: Props) {
   const { t } = useTranslation();
-  const { name, description, icon, unlockedAt, progress } = achievement;
+  const { name, description, descriptionParams, icon, unlockedAt, progress } = achievement;
   const unlocked = unlockedAt !== null;
 
   return (
@@ -38,7 +38,7 @@ function AchievementCard({ achievement, compact = false }: Props) {
           {t(name)}
           <span className="sr-only">{unlocked ? ' (unlocked)' : ' (locked)'}</span>
         </p>
-        {!compact && <p className="text-sm text-muted">{t(description)}</p>}
+        {!compact && <p className="text-sm text-muted">{t(description, descriptionParams ?? {})}</p>}
         {unlocked ? (
           <p className="mt-1 text-xs text-muted">{t('achievements.unlocked_at')} {formatDate(unlockedAt)}</p>
         ) : progress ? (

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { Choice, ChoiceId } from "../../types/game";
 
 type AnswerGridProps = {
@@ -28,8 +29,9 @@ function choiceStyle(id: ChoiceId, { myAnswer, correctChoiceId }: Pick<AnswerGri
 // Les 2 ou 4 réponses. Touches 1 à 4 au clavier (gérées par GameScreen).
 // Le texte est affiché comme du texte brut : React échappe tout, jamais de HTML.
 function AnswerGrid({ choices, myAnswer, correctChoiceId, canAnswer, onAnswer, removed = [] }: AnswerGridProps) {
+    const { t } = useTranslation();
     return (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div dir="ltr" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {choices.map((choice, i) => {
                 const isMine = choice.id === myAnswer;
                 const isCorrect = correctChoiceId !== null && choice.id === correctChoiceId;
@@ -48,11 +50,11 @@ function AnswerGrid({ choices, myAnswer, correctChoiceId, canAnswer, onAnswer, r
                         </span>
                         <span className="flex-1">
                             {choice.text}
-                            {isRemoved && <span className="sr-only"> (removed by your 50/50)</span>}
+                            {isRemoved && <span className="sr-only"> {t('game_screen.answer_removed')}</span>}
                         </span>
-                        {isCorrect && <span className="text-good">✓<span className="sr-only"> correct answer</span></span>}
-                        {isMine && !isCorrect && correctChoiceId && <span className="text-bad">✗<span className="sr-only"> your answer</span></span>}
-                        {isMine && !correctChoiceId && <span className="text-sm text-blue-200 papyrus:text-primary">locked</span>}
+                        {isCorrect && <span className="text-good">✓<span className="sr-only"> {t('game_screen.answer_correct')}</span></span>}
+                        {isMine && !isCorrect && correctChoiceId && <span className="text-bad">✗<span className="sr-only"> {t('game_screen.answer_mine')}</span></span>}
+                        {isMine && !correctChoiceId && <span className="text-sm text-blue-200 papyrus:text-primary">{t('game_screen.answer_locked')}</span>}
                     </button>
                 );
             })}

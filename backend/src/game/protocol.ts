@@ -366,8 +366,12 @@ export interface LevelProgress {
 export interface AchievementInfo {
   code: string;
   name: string;
+  /** Clé i18n OU texte brut. Si des nombres s'y insèrent, c'est une clé i18n
+   *  avec des placeholders {{n}} / {{s}}, dont les valeurs sont descriptionParams. */
   description: string;
   icon: string;
+  /** Valeurs à injecter dans la description (ex. { n: 10 }). Absent = description simple. */
+  descriptionParams?: Record<string, number>;
 }
 
 export interface PlayerRewards {
