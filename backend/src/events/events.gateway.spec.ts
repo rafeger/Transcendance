@@ -101,7 +101,7 @@ describe('EventsGateway (rooms)', () => {
     const socket = fakeSocket(userId);
     const error = await handshake(socket);
     if (error) throw error;
-    gateway.handleConnection(socket as unknown as Socket);
+    await gateway.handleConnection(socket as unknown as Socket);
     return socket;
   }
 
