@@ -173,7 +173,11 @@ Roles were not fixed boxes: they evolved with the phases of the project and each
 
 ### Frontend
 
-- <framework / language> — <why>
+- <React, Tailwind CSS, Vite / TypeScript, CSS, HTML> — <why>
+  We chose these frameworks and languages because it provides a good balance between development speed, performance and maintainability.
+  React is a JavaScript library used to create user interfaces and reusable components
+  TypeScript helps detecting errors during development, improves code readability and makes the application easier to maintain.
+  Vite is a build tool that provides a fast development server and quick builds. Tailwind CSS is used to style the app directly in the components. You can manage define colors and create responsive interfaces.
 
 ### Backend
 
@@ -554,6 +558,7 @@ erDiagram
 - [Discover TypeScript — OpenClassrooms (FR)](https://openclassrooms.com/fr/courses/8039116-decouvrez-typescript)
 - [Tailwind CSS — Installation with Vite](https://tailwindcss.com/docs/installation/using-vite)
 - [Recharts - A composable charting library built on React components](https://recharts.github.io/en-US/)
+- [React icons](https://react-icons.github.io/react-icons/)
 
 **Forms and validation — React Hook Form, Zod, class-validator**
 - [React Hook Form — Get started](https://react-hook-form.com/get-started/)
