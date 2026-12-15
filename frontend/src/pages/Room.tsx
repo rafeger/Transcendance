@@ -105,15 +105,6 @@ function Room() {
         }
     }
 
-    // async function handleStart() {
-    //     setPending(true);
-    //     const answer = await startGame();
-    //     setPending(false);
-    //     if (!answer.ok) {
-    //         showToast({ variant: "error", message: roomErrorMessage(answer.code, answer) });
-    //     }
-    // }
-
     async function handleStartTournament() {
         setPending(true);
         const answer = await startTournament();

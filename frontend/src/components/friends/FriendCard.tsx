@@ -1,9 +1,10 @@
 import type { FriendUser, FriendRelationStatus } from '../../types/friends.ts';
-import { Button } from '../ui';
+import { Button, PresenceBadge } from '../ui';
+import { Link } from 'react-router-dom'
+import { useFriendStatus } from '../../contexts/usePresence.ts';
 import { useTranslation } from "react-i18next";
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
-
 
 type FriendCardProps = {
     friend: FriendUser;
@@ -16,37 +17,54 @@ type FriendCardProps = {
 }
 
 function FriendCard({ friend, friendState, onRemove, onCancel, onAccept, onRefuse, onAdd }: FriendCardProps) {
+    
+    const status = useFriendStatus(friend.id);
     const { t } = useTranslation();
     if (!friend) return null;
-    const isFriendOnline = friend.connected !== false;
+    const isOffline = friendState === 'FRIEND' && (status ?? 'offline') === 'offline';
+    // const isFriendOnline = friend.connected !== false;
 
         return (
         <div className={`flex items-center justify-between rounded-xl border border-border bg-surface p-4 text-fg transition-opacity ${
-                    !isFriendOnline ? "opacity-60" : ""
+                    isOffline ? "opacity-60" : ""
                 }`}
             >
             <div className="flex items-center gap-3">
-                <img 
-                    src={friend.avatarUrl ?? DEFAULT_AVATAR} 
-                    alt={`${friend.userName}'s avatar`}
-                    className="h-12 w-12 rounded-full object-cover" 
-                />
+                <Link to={`/profile/${friend.userName}`}>
+                    <img 
+                        src={friend.avatarUrl ?? DEFAULT_AVATAR} 
+                        alt={`${friend.userName}'s avatar`}
+                        className="h-12 w-12 rounded-full object-cover transition-opacity hover:opacity-80" 
+                        />
+                </Link>
                 <div className="flex items-center gap-2">
-                    <p className="font-semibold">
+                    <Link 
+                    to={`/profile/${friend.userName}`}
+                    className="font-semibold hover:underline"
+                    >
                         {friend.userName}
-                    </p>
-                    <span 
-                        title={isFriendOnline ? "Online" : "Disconnected"}
-                        className={`h-2.5 w-2.5 rounded-full ${
-                            isFriendOnline ? "bg-green-500" : "bg-red-500"
-                            }`}
-                    />
+                    </Link>
+
+                 {friendState === 'FRIEND' && (
+                    <PresenceBadge userId={friend.id} fallbackOffline />
+                 )}
+                   {/*
+
+                       <span 
+                       title={isFriendOnline ? "Online" : "Disconnected"}
+                       className={`h-2.5 w-2.5 rounded-full ${
+                        isFriendOnline ? "bg-green-500" : "bg-red-500"
+                        }`}
+                        />
                     {!isFriendOnline && (
                         <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-500">
-                            {t('friends.friend_card.disconnected')}
+                        {t('friends.friend_card.disconnected')}
                         </span>
                     )}
+                 </p>
+                */}
                 </div>
+
                 <p className="flex flex-wrap gap-2 text-xs text-muted">
                     {t('friends.friend_card.member_since')} {new Date(friend.createdAt).toLocaleDateString('fr-FR')}
                 </p>

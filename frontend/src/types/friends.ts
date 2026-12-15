@@ -1,3 +1,5 @@
+export type UserPresenceStatus = 'online' | 'in_game' | 'offline';
+
 export type FriendUser = {
   id:           number;
   userName:     string;
@@ -7,6 +9,7 @@ export type FriendUser = {
   totalScore:   number;
   gamesPlayed:  number;
   connected?:   boolean;
+  status?:      UserPresenceStatus;
 };
 
 export type FriendRelationStatus = 'FRIEND' | 'SENT' | 'RECEIVED' | 'NONE';

@@ -119,10 +119,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
   // @SubscribeMessage('room:start')
   // async handleStart(@ConnectedSocket() client: Socket): Promise<Ack> {
   async startRoom(code: string): Promise<Ack> {
-    // const userId = userIdOf(client);
-    // RoomError (NOT_HOST, NOT_ENOUGH_PLAYERS…) → accusé via le filtre
     const locked = this.rooms.startByCode(code);
-    // const code = locked.code;
     this.events.emitRoomState(locked);
     if (locked.isPublic) this.events.emitLobbyRooms(); // il quitte la liste
     let prepared;
@@ -213,6 +210,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
   async handleTournamentStart(@ConnectedSocket() client: Socket): Promise<Ack> {
     const room = this.rooms.startTournament(userIdOf(client)); // for the organisateur part that is in ticket
     this.events.emitRoomState(room);
+    this.events.broadcastRoomPlayers(room.players);
     if (room.isPublic) this.events.emitLobbyRooms();
 
     let tournamentId: number;
@@ -382,7 +380,10 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       );
     this.logger.log(`Room ${code}: tournament won by user=${champion}`);
     const room = this.rooms.finish(code);
-    if (room) this.events.emitRoomState(room);
+    if (room) {
+      this.events.emitRoomState(room);
+      this.events.broadcastRoomPlayers(room.players);
+    }
   }
 
   private scheduleNextMatch(code: string): void {
@@ -533,7 +534,10 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       `Room ${code}: game ${result.gameId} over (winner: ${result.winnerId ?? 'draw'})`,
     );
     const room = this.rooms.finish(code);
-    if (room) this.events.emitRoomState(room);
+    if (room) {
+      this.events.emitRoomState(room);
+      this.events.broadcastRoomPlayers(room.players);
+    }
   }
 
   private saveResult(code: string, result: SessionResult): void {
@@ -568,6 +572,7 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
     const room = this.rooms.reopen(code);
     if (!room) return;
     this.events.emitRoomState(room);
+    this.events.broadcastRoomPlayers(room.players);
     if (room.isPublic) this.events.emitLobbyRooms();
   }
 }

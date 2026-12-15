@@ -19,6 +19,7 @@ import Error404 from './pages/Error404';
 import Room from './pages/Room';
 import Ranking from './pages/Ranking';
 import Achievements from './pages/Achievements';
+import PublicProfile from './pages/PublicProfile';
 
 // interface ChatMessage {
 // from:     string;
@@ -108,6 +109,7 @@ function App() {
           <Route path="/lobby" element={<ProtectedRoute><Lobby /></ProtectedRoute>} />
           <Route path="/room/:code" element={<ProtectedRoute><Room /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/profile/:username" element={<ProtectedRoute><PublicProfile /></ProtectedRoute>} />
           <Route path="/friends" element={<ProtectedRoute><Friends /></ProtectedRoute>} />
           <Route path="/ranking" element={<ProtectedRoute><Ranking /></ProtectedRoute>} />
           <Route path="/achievements" element={<ProtectedRoute><Achievements /></ProtectedRoute>} />
