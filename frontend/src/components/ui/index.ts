@@ -11,4 +11,5 @@ export { Select } from './Select';
 export { Spinner } from './Spinner';
 export { ToastProvider } from './ToastProvider';
 export { useToast } from './useToast';
+export { PresenceBadge } from './PresenceBadge';
 export type { ToastOptions, ToastVariant } from './toastContext';

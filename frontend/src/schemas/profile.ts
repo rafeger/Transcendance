@@ -7,6 +7,9 @@ export const profileSchema = z.object({
 
   bio: z.string().trim()
     .max(200, 'The biography must not exceed 200 characters.'),
+
+  email: z.string().email()
+   .max(254, 'The email address cannot exceed 254 characters.'),
 });
 
 export type ProfileFormData = z.infer<typeof profileSchema>;

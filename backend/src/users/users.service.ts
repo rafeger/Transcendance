@@ -89,6 +89,7 @@ export class UsersService implements OnModuleInit {
         data: {
           ...(dto.userName !== undefined && { userName: dto.userName }),
           ...(dto.bio !== undefined && { bio: dto.bio }),
+          ...(dto.email !== undefined && { email: dto.email}),
         },
         select: PRIVATE_USER_SELECT,
       });

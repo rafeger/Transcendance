@@ -1,20 +1,70 @@
 import { Link, NavLink } from 'react-router-dom';
-import { useState } from "react";
-import { IoSettingsSharp, IoMenu, IoClose } from "react-icons/io5";
-import { Button } from './ui';
+import { useState, useEffect } from "react";
+import { Button, useToast } from './ui';
 import ThemeSwitcher from './ThemeSwitcher';
 import UserMenu from './UserMenu';
 import { useAuth } from '../contexts/useAuth';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { FriendshipDto } from '../types/friends';
+import { socket } from '../lib/socket';
+import { IoSettingsSharp, IoMenu, IoClose } from "react-icons/io5";
 import LanguageSelector from './language/LanguageSelect';
 import { useTranslation } from 'react-i18next';
+import { apiFetch } from '../lib/api';
+
+
 
 function Header() {
   const { t } = useTranslation();
   const { isAuthenticated, isLoading } = useAuth();
   const [isSettingOpen, setSettingOpen] = useState(false);
+
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
   const [isMenuOpen, setMenuOpen] = useState(false);
   // connecté : les réglages sont dans le menu du compte (UserMenu)
   const showSettings = !isLoading && !isAuthenticated;
+
+  const { data: receivedRequests = [] } = useQuery({
+    queryKey: ['friends', 'requests', 'received'],
+    queryFn: () => apiFetch<FriendshipDto[]>('/friends/requests/received'),
+    enabled: isAuthenticated,
+  });
+
+  useEffect(() => {
+
+    if (!isAuthenticated) return;
+
+    const handleRequestsReceived = () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      showToast({variant:'info', message: "Demande d'ami reçue !"});
+    };
+
+    const hanleRequestsAccepted = (payload?: { message: string }) => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      showToast({
+        variant:'success', 
+        message: payload?.message || "Votre demande d'ami a été acceptée !" });
+    };
+
+    const handleFriendsRemoved = () => {
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+    };
+
+    socket.on('friend:request_received', handleRequestsReceived);
+    socket.on('friend:request_accepted', hanleRequestsAccepted );
+    socket.on('friend:removed', handleFriendsRemoved);
+
+    return () => {
+      socket.off('friend:request_received', handleRequestsReceived);
+      socket.off('friend:request_accepted', hanleRequestsAccepted );
+      socket.off('friend:removed', handleFriendsRemoved)
+    };
+
+  }, [isAuthenticated, queryClient, showToast]);
+
+  const pendingCount = isAuthenticated ? receivedRequests.length : 0;
+
 
   return (
     <header className="border-b border-chrome-line bg-chrome">
@@ -111,12 +161,18 @@ function Header() {
           <NavLink
             to="/friends"
             className={({ isActive }) =>
-              `text-xl font-semibold transition hover:text-nav-active ${
+              `relative inline-flex items-center gap-1.5 text-xl font-semibold transition hover:text-nav-active ${
                 isActive ? 'text-nav-active' : 'text-nav'
               }`
             }
           >
-            {t('header.friends')}
+            <span> {t('header.friends')}</span>
+            {pendingCount > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cyan-500 px-1.5 text-xs font-bold text-slate-950">
+                {pendingCount > 99 ? '99+' : pendingCount}
+              </span>
+            )}
+           
           </NavLink>
 
           <NavLink

@@ -46,6 +46,7 @@ import {
   type RoomState,
 } from '../game/protocol.js';
 import { SkipThrottle } from '@nestjs/throttler';
+import { PresenceService } from './presence.service.js';
 import { randomUUID } from 'node:crypto';
 const LOBBY_CHANNEL = 'lobby';
 // closed tab grace period - if we are triying to reconnect
@@ -77,6 +78,7 @@ export class EventsGateway
     private readonly rooms: RoomsService,
     private readonly users: UsersService,
     private readonly questions: QuestionsService,
+    private readonly presence: PresenceService,
   ) {}
 
   // Appelé une fois au démarrage. Deux middlewares, exécutés dans l'ordre
@@ -87,6 +89,7 @@ export class EventsGateway
   // Ils valent pour tout le namespace par défaut, donc aussi pour les futures
   // gateways qui l'utilisent : elles ne doivent pas en ajouter d'autres.
   afterInit(server: Server): void {
+    this.presence.setServer(server);
     server.use(
       socketAuthMiddleware(this.jwtService, (socketId, reason) =>
         this.logger.warn(`Connection refused (${reason}) : ${socketId}`),
@@ -117,7 +120,7 @@ export class EventsGateway
 
   // Les middlewares ont validé le JWT et chargé le profil : ici le socket
   // est forcément authentifié.
-  handleConnection(client: Socket): void {
+  async handleConnection(client: Socket): Promise<void> {
     const userId = userIdOf(client);
 
     this.registry.add(userId, client);
@@ -137,21 +140,28 @@ export class EventsGateway
       }
     }
 
+    const friendStatuses = await this.presence.onSocketConnected(userId, client);
+    if (!client.connected) return;
+
     this.logger.log(
       `Connected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s))`,
     );
     // the front waits for this to ask session:sync (lobby list + my room)
-    client.emit('session:ready', { userId });
+    client.emit('session:ready', { userId, friendStatuses });
   }
 
   handleDisconnect(client: Socket): void {
     const userId: unknown = client.data?.userId;
     if (typeof userId !== 'number') return; // refusé par un middleware
+
     this.registry.remove(userId, client);
     this.logger.log(
       `Disconnected : user=${userId} socket=${client.id} (${this.registry.count(userId)} socket(s) left)`,
     );
     if (this.registry.count(userId) > 0) return; // another tab is still open
+
+    this.presence.onSocketDisconnected(userId);
+
     const room = this.rooms.setConnected(userId, false);
     if (room) {
       this.emitRoomState(room);
@@ -189,9 +199,11 @@ export class EventsGateway
 
   // read all pub rooms + user current one
   @SubscribeMessage('session:sync') // label
-  handleSessionSync(@ConnectedSocket() client: Socket) {
+  async handleSessionSync(@ConnectedSocket() client: Socket) {
     // handler - the function that runs
     const userId = userIdOf(client);
+    const friendsStatuses = await this.presence.onSocketConnected(userId, client);
+    
     return this.answer(() => {
       const currentRoom = this.rooms.getRoomOf(userId);
       return {
@@ -201,6 +213,7 @@ export class EventsGateway
         currentGame: currentRoom
           ? this.hooks.gameSnapshot(userId, currentRoom)
           : null,
+        friendsStatuses,
       };
     });
   }
@@ -268,6 +281,7 @@ export class EventsGateway
     this.emitRoomState(room);
 
     if (wasLobby && room.state === 'PLAYING' && this.hooks.onAllReady) {
+      this.presence.broadcastRoomPlayers(room.players.map((p) => p.userId));
       return await this.hooks.onAllReady(room.code);
     }
     return { ok: true };
@@ -414,4 +428,17 @@ export class EventsGateway
       socket.emit(event, data);
     }
   }
+
+  bindFriendship(userA: number, userB: number): void {
+    this.presence.bindFriendship(userA, userB);
+  }
+
+  unbindFriendship(userA: number, userB: number): void {
+    this.presence.unbindFriendship(userA, userB);
+  }
+
+  broadcastRoomPlayers(players: { userId: number }[]): void {
+    this.presence.broadcastRoomPlayers(players.map((p) => p.userId));
+  }
+
 }

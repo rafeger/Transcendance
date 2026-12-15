@@ -437,7 +437,6 @@ export interface ClientToServerEvents {
   'room:ready': (payload: ReadyPayload, ack: AckFn) => void;
   'room:settings': (payload: SettingsPayload, ack: AckFn) => void;
   'tournament:start': (ack: AckFn) => void;
-  // 'room:start': (ack: AckFn) => void;
   'answer:submit': (payload: AnswerPayload, ack: AckFn) => void;
   'power:use': (
     payload: UsePowerPayload,

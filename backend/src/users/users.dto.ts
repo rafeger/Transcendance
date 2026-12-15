@@ -29,8 +29,12 @@ export class UpdateProfileDto {
         message: 'Bio must not exceed 200 characters.'
     })
     bio?: string;
-        
+    
+    @IsOptional()
+    @IsEmail({}, { message: 'Invalid email format' })
+    email?: string;
 }
+        
 
 export class SearchUserQueryDto {
 
