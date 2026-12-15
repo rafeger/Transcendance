@@ -40,12 +40,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
             });
         };
 
-        const handleDisconnect = (payload: {
-            userId: number,
-            status: UserPresenceStatus;
-        }) => {
-            console.log('[Presence] friend:status reçu :', payload);
-
+        const handleDisconnect = () => {
             setStatuses({});
         };
 
@@ -80,7 +75,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
     const getFriendStatus = useCallback((userId: number): UserPresenceStatus | undefined => 
         statuses[userId], [statuses]);
 
-    const removedFriendStatuses = useCallback((userId: number) => {
+    const removeFriendStatuses = useCallback((userId: number) => {
         setStatuses((prev) => {
             const next = {...prev};
             delete next[userId];
@@ -93,7 +88,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
             value={{
                 statuses,
                 getFriendStatus,
-                removedFriendStatuses
+                removeFriendStatuses
             }}
         >
             { children }

@@ -28,7 +28,7 @@ function Header() {
   const { data: receivedRequests = [] } = useQuery({
     queryKey: ['friends', 'requests', 'received'],
     queryFn: () => apiFetch<FriendshipDto[]>('/friends/requests/received'),
-    enable: isAuthenticated,
+    enabled: isAuthenticated,
   });
 
   useEffect(() => {

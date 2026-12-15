@@ -10,7 +10,6 @@ import AchievementCard from "../components/progression/AchievementCard";
 import { useMatchHistory, useUserStats } from "../lib/stats";
 import { useProgress } from "../lib/progression";
 import { Link, useParams, Navigate } from "react-router-dom";
-import { useFriendStatus } from '../contexts/usePresence.ts';
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
 
@@ -29,8 +28,6 @@ function PublicProfile() {
     const [player, setPlayer] = useState<PublicUser | null>(null);
     const [loading, setLoading] = useState(true);
     const [notFound, setNotFound] = useState(false);
-
-    const status = useFriendStatus(player?.id ?? 0);
 
     const { data: stats, isError: statsError } = useUserStats(username);
     const [historyPage, setHistoryPage] = useState(1);
@@ -77,7 +74,6 @@ function PublicProfile() {
     if (notFound || !player) return <Navigate to="/error404" replace/>;
 
     const unlocked = progression?.achievements.filter((a) => a.unlockedAt !== null) ?? [];
-    //  const presence = status && (status ?? 'offline') === 'offline';
 
     return (
         <main className="min-h-screen bg-page px-4 py-16">
