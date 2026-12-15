@@ -518,5 +518,59 @@
         "not_found": "Page not found!",
         "oops": "Oops! The page you're looking for doesn't exist or has been moved.",
         "return": "Return to Home"
+    },
+
+    "achievement_card": {
+        "first_game": {
+            "name": "First steps",
+            "description": "Finish a game."
+        },
+        "games_10": {
+            "name": "Regular",
+            "description": "Finish 10 games."
+        },
+        "games_50": {
+            "name": "Die-hard",
+            "description":"Finish 50 games."
+        },
+        "first_win": {
+            "name": "First victory",
+            "description":"Win a game."
+        },
+        "wins_10": {
+            "name": "Champion",
+            "description":"Win 10 games."
+        },
+        "correct_100": {
+            "name": "Scholar",
+            "description":"Give 100 correct answers in total."
+        },
+        "all_categories": {
+            "name": "Encyclopedia",
+            "description":"Meet questions from every category (Mix games count)."
+        },
+        "streak_10": {
+            "name": "Unstoppable",
+            "description1": ""
+        },
+        "perfect": {
+            "name": "Flawless",
+            "description1": "Answer every question right in a game of ",
+            "description2": " questions or more, played to the end."
+        },
+        "lightning": {
+            "name": "Lightning",
+            "description1": "Give ",
+            "description2": " correct answers or more in one game, with an average answer time under "
+        },
+        "full_house": {
+            "name": "Full house",
+            "description1": "Finish a game with ",
+            "description2": " players or more."
+        },
+        "level_10": {
+            "name": "Seasoned",
+            "description": "Reach level 10."
+        }
     }
 }

@@ -35,10 +35,10 @@ function AchievementCard({ achievement, compact = false }: Props) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-semibold">
-          {name}
+          {t(name)}
           <span className="sr-only">{unlocked ? ' (unlocked)' : ' (locked)'}</span>
         </p>
-        {!compact && <p className="text-sm text-muted">{description}</p>}
+        {!compact && <p className="text-sm text-muted">{t(description)}</p>}
         {unlocked ? (
           <p className="mt-1 text-xs text-muted">{t('achievements.unlocked_at')} {formatDate(unlockedAt)}</p>
         ) : progress ? (

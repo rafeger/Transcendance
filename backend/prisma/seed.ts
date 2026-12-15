@@ -55,10 +55,14 @@ const prisma = new PrismaClient({ adapter });
 async function seedUsers(): Promise<void> {
   const aliceHash = await argon2.hash("alice123");
   const bobHash = await argon2.hash("bob123");
+  const jenniferHash = await argon2.hash("jennifer123");
+  const charlieHash = await argon2.hash("charlie123");
   const result = await prisma.user.createMany({
     data: [
       { userName: "Alice", email: "alice@example.com", passHash: aliceHash },
       { userName: "Bob", email: "bob@example.com", passHash: bobHash },
+      { userName: "Jennifer", email: "jennifer@example.com", passHash: jenniferHash },
+      { userName: "Charlie", email: "charlie@example.com", passHash: charlieHash }
     ],
     skipDuplicates: true, // already there → skipped
   });
