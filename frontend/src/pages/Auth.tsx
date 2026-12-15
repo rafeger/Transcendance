@@ -250,7 +250,7 @@ function Auth() {
               )}
             </div>
 
-            <div className="mx-auto w-115 flex pl-30">
+            <div className="mx-auto w-115 flex ps-30">
               <Input
                 {...register('password')}
                 label={t('auth.password')}
@@ -263,7 +263,7 @@ function Auth() {
                 type="button"
                 variant="ghost"
                 onClick={() => setShowPassword((visible) => !visible)}
-                className="mt-7 text-xl pl-3"
+                className="mt-7 text-xl ps-3"
               >
                 {showPassword ? <FaRegEyeSlash /> : <FaRegEye />}
               </Button>

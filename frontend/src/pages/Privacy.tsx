@@ -75,7 +75,7 @@ function Privacy() {
 
         <Section title={t('policy.title_2')}>
           <div className="overflow-x-auto rounded-lg border border-slate-800 papyrus:border-border">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="bg-slate-900 text-slate-200 papyrus:bg-raised papyrus:text-fg">
                 <tr>
                   <th className="px-4 py-3 font-semibold">{t('policy.data')}</th>
@@ -104,7 +104,7 @@ function Privacy() {
         </Section>
 
         <Section title={t('policy.title_3')}>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               <strong className="text-fg">
                 {t('policy.text_3_1')}
@@ -128,7 +128,7 @@ function Privacy() {
         </Section>
 
         <Section title={t('policy.title_4')}>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               <strong className="text-fg">
                 {t('policy.text_4_1')}
@@ -156,7 +156,7 @@ function Privacy() {
           <p>
             {t('policy.text_5_1')}
           </p>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               {t('policy.text_5_2')} <strong className="text-fg">{t('policy.text_5_3')}</strong> :
               {t('policy.text_5_4')}
@@ -182,7 +182,7 @@ function Privacy() {
           <p>
             {t('policy.text_7_1')}
           </p>
-          <ul className="list-disc pl-6 space-y-2">
+          <ul className="list-disc ps-6 space-y-2">
             <li>
               <strong className="text-fg">{t('policy.text_7_2')}</strong> 
               {t('policy.text_7_3')}

@@ -28,6 +28,7 @@ export function AvatarUploader({
   avatarUrl,
   onChange,
 }: AvatarUploaderProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -73,18 +74,18 @@ export function AvatarUploader({
 
     setError(null);
     if (!ACCEPTED_TYPES.includes(file.type)) {
-      setError('Formats acceptés : PNG, JPEG ou WebP.');
+      setError(t('avatar.err_format'));
       return;
     }
     if (file.size > MAX_SOURCE_BYTES) {
-      setError('Image trop lourde (10 Mo maximum).');
+      setError(t('avatar.err_too_large'));
       return;
     }
     try {
       const blob = await toAvatarBlob(file);
       setPreview({ blob, url: URL.createObjectURL(blob) });
     } catch {
-      setError('Impossible de lire cette image.');
+      setError(t('avatar.err_unreadable'));
     }
   }
 
@@ -92,7 +93,6 @@ export function AvatarUploader({
     setError(null);
     remove.mutate();
   }
-  const { t } = useTranslation();
   const busy = upload.isPending || remove.isPending;
   const isDefault = avatarUrl === DEFAULT_AVATAR_URL;
 

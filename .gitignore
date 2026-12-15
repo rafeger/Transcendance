@@ -21,3 +21,4 @@ secrets/
 .DS_Store
 .idea/
 backend/dist-seed
+cookies.txt

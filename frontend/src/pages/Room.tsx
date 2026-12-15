@@ -211,7 +211,7 @@ function Room() {
                             {isTournament && (isHost ? (
                                 <button onClick={handleStartTournament} disabled={pending || !canStartTournament}
                                 className="mt-4 w-full rounded-lg bg-green-600 py-3 text-lg font-semibold hover:bg-green-500 disabled:opacity-40">
-                                    Start tournament
+                                    {t('waiting_room.start_tournament')}
                                 </button>
                             ) : canStartTournament && (
                                 <p className="mt-4 text-center text-slate-300">
