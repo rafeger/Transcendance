@@ -15,7 +15,7 @@ function TournamentBracket({ tournament, players, myId }: TournamentBracketProps
     const lastRound = lastRoundOf(tournament.matches);
     const groups: { name: string; matches: TournamentMatch[] }[] = [];
     for (const match of tournament.matches) {
-        const name = matchName(match.round, match.position, lastRound);
+        const name = matchName(match.round, match.position, lastRound, t);
         const group = groups.at(-1);
         if (group?.name === name) group.matches.push(match);
         else groups.push({ name, matches: [match] });

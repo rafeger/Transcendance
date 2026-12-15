@@ -125,7 +125,10 @@ export const STREAK_GOAL = 10;
 interface AchievementDef {
   code: AchievementCode;
   name: string;
+  /** Clé i18n (avec {{n}} / {{s}} si descriptionParams) ou texte simple. */
   description: string;
+  /** Nombres à injecter dans la description traduite. */
+  descriptionParams?: Record<string, number>;
   icon: string;
   /** Succès à cumuler (barre de progression) : où en est le joueur, et le but. */
   progress?: (t: PlayerTotals) => { current: number; goal: number };
@@ -192,14 +195,16 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     code: 'streak_10',
     name: 'achievement_card.streak_10.name',
-    description: `Give ${STREAK_GOAL} correct answers in a row in one game.`,
+    description: 'achievement_card.streak_10.description',
+    descriptionParams: { n: STREAK_GOAL },
     icon: '🔥',
     feat: (g) => g.bestStreak >= STREAK_GOAL,
   },
   {
     code: 'perfect',
     name: 'achievement_card.perfect.name',
-    description: `Answer every question right in a game of ${PERFECT_MIN_QUESTIONS} questions or more, played to the end.`,
+    description: 'achievement_card.perfect.description',
+    descriptionParams: { n: PERFECT_MIN_QUESTIONS },
     icon: '✨',
     feat: (g) =>
       !g.forfeit &&
@@ -210,7 +215,8 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     code: 'lightning',
     name: 'achievement_card.lightning.name',
-    description: `Give ${LIGHTNING_MIN_CORRECT} correct answers or more in one game, with an average answer time under ${LIGHTNING_MAX_AVG_MS / 1000} s.`,
+    description: 'achievement_card.lightning.description',
+    descriptionParams: { n: LIGHTNING_MIN_CORRECT, s: LIGHTNING_MAX_AVG_MS / 1000 },
     icon: '⚡',
     feat: (g) =>
       g.correctCount >= LIGHTNING_MIN_CORRECT &&
@@ -220,7 +226,8 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     code: 'full_house',
     name: 'achievement_card.full_house.name',
-    description: `Finish a game with ${FULL_HOUSE_PLAYERS} players or more.`,
+    description: 'achievement_card.full_house.description',
+    descriptionParams: { n: FULL_HOUSE_PLAYERS },
     icon: '👥',
     feat: (g) => !g.forfeit && g.playerCount >= FULL_HOUSE_PLAYERS,
   },
@@ -238,8 +245,8 @@ const BY_CODE = new Map(ACHIEVEMENTS.map((a) => [a.code, a]));
 export function achievementInfo(code: AchievementCode): AchievementInfo {
   const def = BY_CODE.get(code);
   if (!def) throw new Error(`Unknown achievement ${code}`);
-  const { name, description, icon } = def;
-  return { code, name, description, icon };
+  const { name, description, descriptionParams, icon } = def;
+  return { code, name, description, descriptionParams, icon };
 }
 
 export const isAchievementCode = (code: string): code is AchievementCode =>

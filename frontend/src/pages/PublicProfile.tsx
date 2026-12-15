@@ -10,6 +10,7 @@ import AchievementCard from "../components/progression/AchievementCard";
 import { useMatchHistory, useUserStats } from "../lib/stats";
 import { useProgress } from "../lib/progression";
 import { Link, useParams, Navigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const DEFAULT_AVATAR = "/api/avatars/default.svg";
 
@@ -24,6 +25,7 @@ export type PublicUser = {
 
 function PublicProfile() {
     const { username } = useParams<{ username: string }>();
+    const { t, i18n } = useTranslation();
     const { user: currentUser } = useAuth();
     const [player, setPlayer] = useState<PublicUser | null>(null);
     const [loading, setLoading] = useState(true);
@@ -70,7 +72,7 @@ function PublicProfile() {
         return <Navigate to="/profile" replace />;
     }
 
-    if (loading) return <main className="min-h-screen bg-page px-4 py-16">Loading...</main>;
+    if (loading) return <main className="min-h-screen bg-page px-4 py-16">{t('achievements.loading')}</main>;
     if (notFound || !player) return <Navigate to="/error404" replace/>;
 
     const unlocked = progression?.achievements.filter((a) => a.unlockedAt !== null) ?? [];
@@ -91,26 +93,26 @@ function PublicProfile() {
                         <PresenceBadge userId={player.id} fallbackOffline />
                     </div>
                         <p className="text-sm text-muted">
-                        Membre depuis {new Date(player.createdAt).toLocaleDateString('fr-Fr')}
+                        {t('friends.friend_card.member_since')} {new Date(player.createdAt).toLocaleDateString(i18n.language)}
                     </p>
                 </div>
             </div>
 
             <section className="mt-6">
-                <h2 className="border-b border-border pb-2 text-xl font-bold">Biographie</h2>
-                <p className="mt-3 text-fg">{player.bio || "Aucune biographie."}</p>
+                <h2 className="border-b border-border pb-2 text-xl font-bold">{t('profile.bio')}</h2>
+                <p className="mt-3 text-fg">{player.bio || t('profile.no_bio')}</p>
             </section>
 
              <section className="mt-10" aria-labelledby="achievements-title">
                 <div className="flex items-center justify-between border-b border-border pb-2">
-                    <h2 id="achievements-title" className="text-2xl font-bold">Achievements</h2>
+                    <h2 id="achievements-title" className="text-2xl font-bold">{t('profile.achievements')}</h2>
                     {progression && (
                         <span className="text-muted">{progression.unlocked} / {progression.total}</span>
                     )}
                 </div>
 
             {progression && (unlocked.length === 0 ? (
-                    <p className="mt-4">No achievement yet: finish a game to unlock “First steps”.</p>
+                    <p className="mt-4">{t('profile.no_achievements')}</p>
                 ) : (
                     <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         {unlocked.map((achievement) => (
@@ -120,31 +122,31 @@ function PublicProfile() {
                 ))}
                 <Link to="/achievements"
                 className="mt-4 inline-block font-medium underline decoration-primary underline-offset-4 hover:decoration-2">
-                    See all achievements and how to unlock them
+                    {t('profile.see_all')}
                 </Link>
             </section>
 
             <section className="mt-10">
                 <div className="flex items-center justify-between border-b border-border pb-2">
-                    <h2 className="text-2xl font-bold">Stats</h2>
+                    <h2 className="text-2xl font-bold">{t('profile.stats')}</h2>
                 </div>
 
                 {statsError ? (
-                    <p className="mt-4 text-error">Could not load your stats.</p>
+                    <p className="mt-4 text-error">{t('profile.stats_cards.error_stats')}</p>
                 ) : !stats ? (
-                    <p className="mt-4">Loading…</p>
+                    <p className="mt-4">{t('profile.stats_cards.loading_stats')}</p>
                 ) : (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 mt-4">
-                        <StatCard title="Games played" value={stats.gamesPlayed} />
-                        <StatCard title="Games won" value={stats.wins} />
-                        <StatCard title="Win rate" value={winRate} />
-                        <StatCard title="Best score" value={stats.bestScore} />
-                        <StatCard title="Correct answers"
+                        <StatCard title={t('profile.stats_cards.games_played')} value={stats.gamesPlayed} />
+                        <StatCard title={t('profile.stats_cards.games_won')} value={stats.wins} />
+                        <StatCard title={t('profile.stats_cards.win_rate')} value={winRate} />
+                        <StatCard title={t('profile.stats_cards.best_score')} value={stats.bestScore} />
+                        <StatCard title={t('profile.stats_cards.correct_answers')}
                         value={stats.correctRate === null ? "—" : `${stats.correctRate}%`} />
-                        <StatCard title="Average answer time"
+                        <StatCard title={t('profile.stats_cards.average')}
                         value={stats.avgResponseMs === null ? "—" : `${(stats.avgResponseMs / 1000).toFixed(1)} s`} />
-                        <StatCard title="Total points" value={stats.totalScore} />
-                        <StatCard title="Favorite category" value={stats.favoriteCategory ?? "—"} />
+                        <StatCard title={t('profile.stats_cards.total_pts')} value={stats.totalScore} />
+                        <StatCard title={t('profile.stats_cards.favorite_category')} value={stats.favoriteCategory ?? "—"} />
                     </div>
                 )}
             </section>
@@ -163,7 +165,7 @@ function PublicProfile() {
 
             <div className="mt-8">
                 <Link to="/friends">
-                <Button variant="secondary">Retour aux amis</Button>
+                <Button variant="secondary">{t('profile.back_to_friends')}</Button>
                 </Link>
             </div>
         </main>

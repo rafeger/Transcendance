@@ -249,93 +249,97 @@ describe('GameGateway', () => {
     });
   });
 
-  // describe('Tournoi (tournament:start, duels, walkover, égalité, finale)', () => {
-  //   const FOUR_IDS = Array.of(1, 2, 3, 4);
-  //   vi.spyOn(Math, 'random').mockReturnValue(0.99);
+  describe('Tournoi (tournament:start, duels, walkover, égalité, finale)', () => {
+    const FOUR_IDS = Array.of(1, 2, 3, 4);
 
-  //   const make4PlayerRoom = (activeIds: number[] = FOUR_IDS) =>
-  //     makeRoom({
-  //       isPublic: true,
-  //       players: activeIds.map((id) => ({
-  //         userId: id,
-  //         displayName: `User_${id}`,
-  //         connected: true,
-  //         ready: true,
-  //       })) as never,
-  //     });
+    // Tirage figé : avec 0.99, shuffle ne permute rien -> duels [1,2] puis [3,4]
+    beforeEach(() => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    });
+
+    const make4PlayerRoom = (activeIds: number[] = FOUR_IDS) =>
+      makeRoom({
+        isPublic: true,
+        players: activeIds.map((id) => ({
+          userId: id,
+          displayName: `User_${id}`,
+          connected: true,
+          ready: true,
+        })) as never,
+      });
       
-  //     it('démarre le tournoi (4 joueurs), lie la partie et notifie les deux duellistes (tournament:your-turn)', async () => {
-  //       const client = createMockSocket(1);
-  //       const room = make4PlayerRoom();
-  //       let currentRoom = room;
+      it('démarre le tournoi (4 joueurs), lie la partie et notifie les deux duellistes (tournament:your-turn)', async () => {
+        const client = createMockSocket(1);
+        const room = make4PlayerRoom();
+        let currentRoom = room;
         
-  //       mockRooms.startTournament.mockReturnValue(room);
-  //       mockTournaments.create.mockResolvedValue(77);
-  //       mockRooms.setTournament.mockImplementation((_code, tournament) => {
-  //         currentRoom = { ...currentRoom, tournament };
-  //         return currentRoom;
-  //       });
-  //       mockRooms.getRoom.mockImplementation(() => currentRoom);
-  //       mockSetup.prepare.mockResolvedValue({ gameId: 303, questions: DUMMY_QUESTIONS });
+        mockRooms.startTournament.mockReturnValue(room);
+        mockTournaments.create.mockResolvedValue(77);
+        mockRooms.setTournament.mockImplementation((_code, tournament) => {
+          currentRoom = { ...currentRoom, tournament };
+          return currentRoom;
+        });
+        mockRooms.getRoom.mockImplementation(() => currentRoom);
+        mockSetup.prepare.mockResolvedValue({ gameId: 303, questions: DUMMY_QUESTIONS });
         
-  //       const res = await gateway.handleTournamentStart(client);
+        const res = await gateway.handleTournamentStart(client);
         
-  //       expect(res).toEqual({ ok: true });
-  //       expect(mockTournaments.linkGame).toHaveBeenCalledWith(
-  //         303,
-  //         77,
-  //         expect.objectContaining({
-  //           round: 0,
-  //           position: 0,
-  //           playerIds: Array.of(1, 2),
-  //         }),
-  //       );
-  //       expect(mockEvents.emitToUser).toHaveBeenCalledWith(
-  //         1,
-  //         'tournament:your-turn',
-  //         expect.objectContaining({ roomCode: 'ROOM1', opponentId: 2, round: 0 }),
-  //       );
-  //       expect(mockEvents.emitToUser).toHaveBeenCalledWith(
-  //         2,
-  //         'tournament:your-turn',
-  //         expect.objectContaining({ roomCode: 'ROOM1', opponentId: 1, round: 0 }),
-  //       );
-  //     });
+        expect(res).toEqual({ ok: true });
+        expect(mockTournaments.linkGame).toHaveBeenCalledWith(
+          303,
+          77,
+          expect.objectContaining({
+            round: 0,
+            position: 0,
+            playerIds: Array.of(1, 2),
+          }),
+        );
+        expect(mockEvents.emitToUser).toHaveBeenCalledWith(
+          1,
+          'tournament:your-turn',
+          expect.objectContaining({ roomCode: 'ROOM1', opponentId: 2, round: 0 }),
+        );
+        expect(mockEvents.emitToUser).toHaveBeenCalledWith(
+          2,
+          'tournament:your-turn',
+          expect.objectContaining({ roomCode: 'ROOM1', opponentId: 1, round: 0 }),
+        );
+      });
       
-  //     it('gère un walkover immédiat si un joueur du premier duel a quitté entre startTournament et startNextMatch', async () => {
-  //       const client = createMockSocket(1);
-  //       const initialRoom = make4PlayerRoom();
-  //       // Le joueur 2 quitte juste après startTournament : il ne reste que 1, 3, 4
-  //       let currentRoom = make4PlayerRoom(Array.of(1, 3, 4));
+      it('gère un walkover immédiat si un joueur du premier duel a quitté entre startTournament et startNextMatch', async () => {
+        const client = createMockSocket(1);
+        const initialRoom = make4PlayerRoom();
+        // Le joueur 2 quitte juste après startTournament : il ne reste que 1, 3, 4
+        let currentRoom = make4PlayerRoom(Array.of(1, 3, 4));
         
-  //       mockRooms.startTournament.mockReturnValue(initialRoom);
-  //       mockTournaments.create.mockResolvedValue(77);
-  //       mockRooms.setTournament.mockImplementation((_code, tournament) => {
-  //         currentRoom = { ...currentRoom, tournament };
-  //         return currentRoom;
-  //       });
-  //       mockRooms.getRoom.mockImplementation(() => currentRoom);
-  //       mockSetup.prepare.mockResolvedValue({ gameId: 303, questions: DUMMY_QUESTIONS });
+        mockRooms.startTournament.mockReturnValue(initialRoom);
+        mockTournaments.create.mockResolvedValue(77);
+        mockRooms.setTournament.mockImplementation((_code, tournament) => {
+          currentRoom = { ...currentRoom, tournament };
+          return currentRoom;
+        });
+        mockRooms.getRoom.mockImplementation(() => currentRoom);
+        mockSetup.prepare.mockResolvedValue({ gameId: 303, questions: DUMMY_QUESTIONS });
         
-  //       const res = await gateway.handleTournamentStart(client);
+        const res = await gateway.handleTournamentStart(client);
         
-  //       expect(res).toEqual({ ok: true });
-  //       // Match 0 (1 vs 2) est gagné par walkover (joueur 1), puis pause avant le duel 3 vs 4
-  //       await vi.advanceTimersByTimeAsync(TOURNAMENT_PAUSE_MS);
+        expect(res).toEqual({ ok: true });
+        // Match 0 (1 vs 2) est gagné par walkover (joueur 1), puis pause avant le duel 3 vs 4
+        await vi.advanceTimersByTimeAsync(TOURNAMENT_PAUSE_MS);
         
-  //       expect(mockSetup.prepare).toHaveBeenCalledTimes(1);
-  //       expect(mockEvents.emitToUser).toHaveBeenCalledWith(
-  //         3,
-  //         'tournament:your-turn',
-  //         expect.objectContaining({ opponentId: 4 }),
-  //       );
-  //       expect(mockEvents.emitToUser).toHaveBeenCalledWith(
-  //         4,
-  //         'tournament:your-turn',
-  //         expect.objectContaining({ opponentId: 3 }),
-  //       );
-  //     });
-  //   });
+        expect(mockSetup.prepare).toHaveBeenCalledTimes(1);
+        expect(mockEvents.emitToUser).toHaveBeenCalledWith(
+          3,
+          'tournament:your-turn',
+          expect.objectContaining({ opponentId: 4 }),
+        );
+        expect(mockEvents.emitToUser).toHaveBeenCalledWith(
+          4,
+          'tournament:your-turn',
+          expect.objectContaining({ opponentId: 3 }),
+        );
+      });
+    });
 
 
   describe('room:rematch & présence en jeu', () => {

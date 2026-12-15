@@ -192,13 +192,13 @@ function Profile() {
                 {isEdit ? (
                     <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
 
-                        <Input label="Username" {... register('username')}
+                        <Input label={t('profile.label_username')} {... register('username')}
                         error={errors.username?.message} />
 
-                        <Input label="Biography (optional)" {... register('bio')}
+                        <Input label={t('profile.label_bio')} {... register('bio')}
                         error={errors.bio?.message} />
-                        
-                        <Input label="Email" {... register('email')}
+
+                        <Input label={t('profile.label_email')} {... register('email')}
                         error={errors.email?.message} />
 
                         <Button type="submit" variant="secondary"
@@ -211,7 +211,7 @@ function Profile() {
                     <div className="mt-6 space-y-4 p-2">
                         <p>{t('profile.label_username')}: {profile.username || t('profile.no_info')}</p>
                         <p>{t('profile.bio')}: {profile.bio || t('profile.no_info')}</p>
-                        <p>Email: {profile.email || "No information"}</p>
+                        <p>{t('profile.label_email')}: {profile.email || t('profile.no_info')}</p>
                     </div>
                 )}
             </section>
