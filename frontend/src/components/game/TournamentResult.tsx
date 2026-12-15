@@ -80,7 +80,7 @@ export function Champion({ tournament, players, myId, isHost, hostName, pending,
             )}
 
             {ranking.length > 0 && (
-                <ol className="mx-auto mt-8 max-w-sm space-y-2 text-left" aria-label="Final ranking">
+                <ol className="mx-auto mt-8 max-w-sm space-y-2 text-start" aria-label="Final ranking">
                     {ranking.map((userId, i) => (
                         <li key={userId}
                         className={`flex items-center gap-3 rounded-xl p-3 ${userId === myId ? "bg-raised" : "bg-inset"}`}>

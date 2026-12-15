@@ -88,7 +88,7 @@ function Achievements() {
                                 <table className="w-full text-sm">
                                     <caption className="sr-only">{t('achievements.total')}</caption>
                                     <thead>
-                                        <tr className="text-left text-muted">
+                                        <tr className="text-start text-muted">
                                             <th scope="col" className="pb-1 font-medium">{t('achievements.level')}</th>
                                             <th scope="col" className="pb-1 text-right font-medium">{t('achievements.total_xp')}</th>
                                         </tr>
@@ -97,7 +97,7 @@ function Achievements() {
                                         {rules.levels.slice(1, 10).map((row) => (
                                             <tr key={row.level} className="border-t border-border">
                                                 <td className="py-1">{row.level}</td>
-                                                <td className="py-1 text-right">{row.xp}</td>
+                                                <td className="py-1 text-end">{row.xp}</td>
                                             </tr>
                                         ))}
                                     </tbody>
