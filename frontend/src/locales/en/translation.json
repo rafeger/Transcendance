@@ -261,7 +261,6 @@
         "papyrus": "Papyrus",
         "language": "Language",
         "home": "Home",
-        "quiz": "Quiz",
         "lobby": "Lobby",
         "profile": "Profile",
         "friends": "Friends",
@@ -278,14 +277,6 @@
         "right": "All rights reserved.",
         "privacy": "Privacy policy",
         "terms": "Terms of use"
-    },
-    "game": {
-        "title": "Quiz Arena",
-        "quiz_finished": "Quiz finished!",
-        "your_score": "Your score: {{score}} / {{total}}",
-        "question_progress": "Question {{current}} of {{total}}",
-        "finish_quiz": "Finish",
-        "next_question": "Next question"
     },
     "game_screen": {
         "leave": "Leave the game",

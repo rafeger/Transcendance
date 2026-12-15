@@ -7,7 +7,6 @@ import { ProtectedRoute } from './components/guard/ProtectedRoute';
 import { RoomRouterSync } from './components/guard/RoomRouterSync';
 
 import Home from './pages/Home';
-import Quiz from './pages/Quiz';
 import Auth from './pages/Auth';
 import Lobby from './pages/Lobby';
 import MainLayout from './layout/Layout';
@@ -105,7 +104,6 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Auth />} />
           <Route path="/auth" element={<Auth />} />
-          <Route path="/quiz" element={<Quiz />} />
           <Route path="/lobby" element={<ProtectedRoute><Lobby /></ProtectedRoute>} />
           <Route path="/room/:code" element={<ProtectedRoute><Room /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />

@@ -29,7 +29,7 @@ interface ButtonStyleOptions {
 /**
  * Renvoie les classes d'un bouton.
  * Utilisable seul pour donner l'apparence d'un bouton à un <Link> :
- *   <Link to="/quiz" className={buttonStyles({ size: 'lg' })}>Jouer</Link>
+ *   <Link to="/lobby" className={buttonStyles({ size: 'lg' })}>Jouer</Link>
  */
 export function buttonStyles({
   variant = 'primary',
