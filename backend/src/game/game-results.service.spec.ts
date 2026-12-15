@@ -1,6 +1,14 @@
-// import type { PrismaService } from '../prisma/prisma.service.js';
-// import { GameResultsService } from './game-results.service.js';
-// import type { SessionResult } from './game-session.js';
+//import type { PrismaService } from '../prisma/prisma.service.js';
+import { GameResultsService } from './game-results.service.js';
+//import type { SessionResult } from './game-session.js';
+
+describe('GameResultsService', () => {
+  let service: GameResultsService;
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+});
 
 // const result: SessionResult = {
 //   gameId: 42,
@@ -28,7 +36,9 @@
 //   stats: [
 //     { userId: 2, answeredCount: 3, avgResponseMs: 2_500, bestStreak: 2 },
 //     { userId: 1, answeredCount: 0, avgResponseMs: null, bestStreak: 0 },
-//   ],
+//   ],import type { PrismaService } from '../prisma/prisma.service.js';
+// import { GameResultsService } from './game-results.service.js';
+// import type { SessionResult } from './game-session.js';
 // };
 
 // // faux Prisma : $transaction(fn) appelle fn avec un « tx » dont on espionne
@@ -62,9 +72,13 @@
 //       },
 //       {
 //         userId: 1,
-//         gamesFinished: 3,
-//         wins: 0,
-//         correctAnswers: 30,
+// //         gamesFiimport type { PrismaService } from '../prisma/prisma.service.js';
+// import { GameResultsService } from './game-results.service.js';
+// import type { SessionResult } from './game-session.js';nished: 3,
+// //         wins: 0,
+// //         import type { PrismaService } from '../prisma/prisma.service.js';
+// import { GameResultsService } from './game-results.service.js';
+// import type { SessionResult } from './game-session.js';correctAnswers: 30,
 //         categoriesPlayed: 5,
 //         categoriesTotal: 24,
 //       },
