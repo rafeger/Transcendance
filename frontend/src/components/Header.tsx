@@ -157,33 +157,37 @@ function Header() {
             {t('header.lobby')}
           </NavLink>
 
-          <NavLink
-            to="/profile"
-            className={({ isActive }) =>
-              `text-xl font-semibold transition hover:text-nav-active ${
-                isActive ? 'text-nav-active' : 'text-nav'
-              }`
-            }
-          >
-            {t('header.profile')}
-          </NavLink>
+          {/* Profil et Amis réservés aux connecté·es (cohérent avec le menu mobile) */}
+          {isAuthenticated && (
+            <>
+              <NavLink
+                to="/profile"
+                className={({ isActive }) =>
+                  `text-xl font-semibold transition hover:text-nav-active ${
+                    isActive ? 'text-nav-active' : 'text-nav'
+                  }`
+                }
+              >
+                {t('header.profile')}
+              </NavLink>
 
-          <NavLink
-            to="/friends"
-            className={({ isActive }) =>
-              `relative inline-flex items-center gap-1.5 text-xl font-semibold transition hover:text-nav-active ${
-                isActive ? 'text-nav-active' : 'text-nav'
-              }`
-            }
-          >
-            <span> {t('header.friends')}</span>
-            {pendingCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cyan-500 px-1.5 text-xs font-bold text-slate-950">
-                {pendingCount > 99 ? '99+' : pendingCount}
-              </span>
-            )}
-           
-          </NavLink>
+              <NavLink
+                to="/friends"
+                className={({ isActive }) =>
+                  `relative inline-flex items-center gap-1.5 text-xl font-semibold transition hover:text-nav-active ${
+                    isActive ? 'text-nav-active' : 'text-nav'
+                  }`
+                }
+              >
+                <span> {t('header.friends')}</span>
+                {pendingCount > 0 && (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cyan-500 px-1.5 text-xs font-bold text-slate-950">
+                    {pendingCount > 99 ? '99+' : pendingCount}
+                  </span>
+                )}
+              </NavLink>
+            </>
+          )}
 
           <NavLink
             to="/ranking"
@@ -244,34 +248,34 @@ function Header() {
                 </NavLink>
               ))}
 
-              <hr className="border-slate-200 dark:border-white/10" />
+              {/* on ne tranche rien tant que la session n'est pas vérifiée (comme le desktop) */}
+              {!isLoading && (
+                <>
+                  <hr className="border-slate-200 dark:border-white/10" />
 
-              {/* réglages : accessibles aussi en largeur réduite (le UserMenu est masqué) */}
-              <section aria-label={t('header.settings')} className="flex flex-col gap-3">
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  {t('header.settings')}
-                </h2>
-                <div className="flex items-center justify-between gap-4">
-                  <span>{t('header.theme')}</span>
-                  <ThemeSwitcher />
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <span>{t('header.language')}</span>
-                  <LanguageSelector />
-                </div>
-              </section>
+                  {isAuthenticated ? (
+                    <>
+                      {/* réglages compacts : seulement connecté·e (déconnecté·e, l'engrenage les porte déjà) */}
+                      <div
+                        role="group"
+                        aria-label={t('header.settings')}
+                        className="flex flex-wrap items-center justify-between gap-3"
+                      >
+                        <ThemeSwitcher />
+                        <LanguageSelector />
+                      </div>
 
-              <hr className="border-slate-200 dark:border-white/10" />
-
-              {isAuthenticated ? (
-                <Button variant="danger" className="w-full" onClick={handleLogout}>
-                  <LogOut aria-hidden="true" className="size-4" />
-                  {t('header.logout')}
-                </Button>
-              ) : (
-                <NavLink to="/auth" onClick={() => setMenuOpen(false)}>
-                  {t('header.login')}
-                </NavLink>
+                      <Button variant="danger" className="w-full" onClick={handleLogout}>
+                        <LogOut aria-hidden="true" className="size-4" />
+                        {t('header.logout')}
+                      </Button>
+                    </>
+                  ) : (
+                    <NavLink to="/auth" onClick={() => setMenuOpen(false)}>
+                      {t('header.login')}
+                    </NavLink>
+                  )}
+                </>
               )}
             </div>
           </nav>
