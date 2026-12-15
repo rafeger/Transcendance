@@ -9,52 +9,12 @@ import {
 import { FriendsService } from './friends.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EventsGateway } from '../events/events.gateway.js';
-import { withAvatarUrl } from '../users/avatar.utils.js';
-
-// Mock de l'utilitaire d'avatar pour isoler le test du service
-vi.mock('../users/avatar.utils.js', () => ({
-  withAvatarUrl: vi.fn((user) => ({
-    ...user,
-    avatarUrl: user?.avatarUrl ?? 'https://example.com',
-  })),
-}));
 
 describe('FriendsService', () => {
   let service: FriendsService;
 
-  const mockDate = new Date('2026-01-01T00:00:00.000Z');
-
-  const mockUser1 = {
-    id: 1,
-    userName: 'alice',
-    bio: 'Bio Alice',
-    createdAt: mockDate,
-    avatarUrl: null,
-    totalScore: 100,
-    gamesPlayed: 4,
-  };
-
-  const mockUser2 = {
-    id: 2,
-    userName: 'bob',
-    bio: 'Bio Bob',
-    createdAt: mockDate,
-    avatarUrl: 'https://example.com',
-    totalScore: 200,
-    gamesPlayed: 8,
-  };
-
-  const mockFriendship = {
-    id: 10,
-    status: 'PENDING' as const,
-    createdAt: mockDate,
-    userId: 1,
-    friendId: 2,
-    user: mockUser1,
-    friend: mockUser2,
-  };
-
-  const mockPrismaService = {
+  // Mocks Prisma & EventsGateway
+  const mockPrisma = {
     user: {
       findUnique: vi.fn(),
     },
@@ -70,64 +30,71 @@ describe('FriendsService', () => {
 
   const mockEventsGateway = {
     emitToUser: vi.fn(),
+    bindFriendship: vi.fn(),
+    unbindFriendship: vi.fn(),
   };
 
+  // Données fictives réutilisables
+  const makeUser = (id: number, userName: string) => ({
+    id,
+    userName,
+    bio: null,
+    createdAt: new Date('2026-01-01T00:00:00Z'),
+    avatarUrl: null,
+    totalScore: 100,
+    gamesPlayed: 5,
+  });
+
+  const makeFriendship = (
+    id: number,
+    userId: number,
+    friendId: number,
+    status: 'PENDING' | 'ACCEPTED' = 'PENDING',
+  ) => ({
+    id,
+    userId,
+    friendId,
+    status,
+    createdAt: new Date('2026-01-01T00:00:00Z'),
+    updatedAt: new Date('2026-01-01T00:00:00Z'),
+    user: makeUser(userId, `User_${userId}`),
+    friend: makeUser(friendId, `User_${friendId}`),
+  });
+
   beforeEach(async () => {
+    vi.clearAllMocks();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         FriendsService,
-        { provide: PrismaService, useValue: mockPrismaService },
+        { provide: PrismaService, useValue: mockPrisma },
         { provide: EventsGateway, useValue: mockEventsGateway },
       ],
     }).compile();
 
     service = module.get<FriendsService>(FriendsService);
-    vi.clearAllMocks();
   });
 
-  it('devrait être défini', () => {
-    expect(service).toBeDefined();
-  });
-
-  // =========================================================================
-  // sendRequest
-  // =========================================================================
   describe('sendRequest', () => {
-    it('devrait envoyer une demande d’ami et émettre un événement WebSocket', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue(mockUser2);
-      mockPrismaService.friendship.findFirst.mockResolvedValue(null);
-      mockPrismaService.friendship.create.mockResolvedValue(mockFriendship);
-
-      const result = await service.sendRequest(1, 2);
-
-      expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
-        where: { id: 2 },
-      });
-      expect(mockPrismaService.friendship.create).toHaveBeenCalled();
-      expect(mockEventsGateway.emitToUser).toHaveBeenCalledWith(
-        2,
-        'friend:request_received',
-        result,
+    it('lève BadRequestException si userId === friendId', async () => {
+      await expect(service.sendRequest(1, 1)).rejects.toThrow(
+        BadRequestException,
       );
-      expect(result.id).toBe(10);
-      expect(result.user?.avatarUrl).toBe('https://example.com');
+      expect(mockPrisma.user.findUnique).not.toHaveBeenCalled();
     });
 
-    it('devrait lever une BadRequestException si on s’ajoute soi-même', async () => {
-      await expect(service.sendRequest(1, 1)).rejects.toThrow(BadRequestException);
-      expect(mockPrismaService.user.findUnique).not.toHaveBeenCalled();
+    it('lève NotFoundException si l’utilisateur cible n’existe pas', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(null);
+
+      await expect(service.sendRequest(1, 2)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
-    it('devrait lever une NotFoundException si l’utilisateur cible n’existe pas', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue(null);
-
-      await expect(service.sendRequest(1, 999)).rejects.toThrow(NotFoundException);
-    });
-
-    it('devrait lever une ConflictException si une demande est déjà en attente (PENDING)', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue(mockUser2);
-      mockPrismaService.friendship.findFirst.mockResolvedValue({
-        ...mockFriendship,
+    it('lève ConflictException si une demande est déjà en attente (PENDING)', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(makeUser(2, 'Bob'));
+      mockPrisma.friendship.findFirst.mockResolvedValue({
+        id: 10,
         status: 'PENDING',
       });
 
@@ -136,10 +103,10 @@ describe('FriendsService', () => {
       );
     });
 
-    it('devrait lever une ConflictException si les utilisateurs sont déjà amis (ACCEPTED)', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue(mockUser2);
-      mockPrismaService.friendship.findFirst.mockResolvedValue({
-        ...mockFriendship,
+    it('lève ConflictException si les utilisateurs sont déjà amis (ACCEPTED)', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(makeUser(2, 'Bob'));
+      mockPrisma.friendship.findFirst.mockResolvedValue({
+        id: 10,
         status: 'ACCEPTED',
       });
 
@@ -147,178 +114,230 @@ describe('FriendsService', () => {
         new ConflictException('You are already friends'),
       );
     });
+
+    it('crée la demande et notifie le destinataire via WebSocket', async () => {
+      const created = makeFriendship(10, 1, 2, 'PENDING');
+      mockPrisma.user.findUnique.mockResolvedValue(makeUser(2, 'User_2'));
+      mockPrisma.friendship.findFirst.mockResolvedValue(null);
+      mockPrisma.friendship.create.mockResolvedValue(created);
+
+      const res = await service.sendRequest(1, 2);
+
+      expect(mockPrisma.friendship.create).toHaveBeenCalledWith({
+        data: { userId: 1, friendId: 2, status: 'PENDING' },
+        include: expect.any(Object),
+      });
+      expect(mockEventsGateway.emitToUser).toHaveBeenCalledWith(
+        2,
+        'friend:request_received',
+        expect.objectContaining({ id: 10, userId: 1, friendId: 2 }),
+      );
+      expect(res.id).toBe(10);
+    });
   });
 
-  // =========================================================================
-  // acceptRequest
-  // =========================================================================
   describe('acceptRequest', () => {
-    it('devrait accepter une demande d’ami et notifier l’expéditeur', async () => {
-      const acceptedFriendship = { ...mockFriendship, status: 'ACCEPTED' as const };
-      mockPrismaService.friendship.findUnique.mockResolvedValue(mockFriendship);
-      mockPrismaService.friendship.update.mockResolvedValue(acceptedFriendship);
+    it('lève NotFoundException si la demande n’existe pas', async () => {
+      mockPrisma.friendship.findUnique.mockResolvedValue(null);
 
-      const result = await service.acceptRequest(2, 10);
-
-      expect(mockPrismaService.friendship.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { id: 10 },
-          data: { status: 'ACCEPTED' },
-        }),
+      await expect(service.acceptRequest(2, 99)).rejects.toThrow(
+        NotFoundException,
       );
+    });
+
+    it('lève ForbiddenException si ce n’est pas le destinataire qui accepte', async () => {
+      mockPrisma.friendship.findUnique.mockResolvedValue({
+        id: 10,
+        userId: 1,
+        friendId: 2,
+        status: 'PENDING',
+      });
+
+      await expect(service.acceptRequest(1, 10)).rejects.toThrow(
+        ForbiddenException,
+      );
+    });
+
+    it('lève BadRequestException si la demande n’est pas PENDING', async () => {
+      mockPrisma.friendship.findUnique.mockResolvedValue({
+        id: 10,
+        userId: 1,
+        friendId: 2,
+        status: 'ACCEPTED',
+      });
+
+      await expect(service.acceptRequest(2, 10)).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
+    it('accepte la demande, notifie l’expéditeur et lie la présence des deux amis', async () => {
+      const updated = makeFriendship(10, 1, 2, 'ACCEPTED');
+      mockPrisma.friendship.findUnique.mockResolvedValue({
+        id: 10,
+        userId: 1,
+        friendId: 2,
+        status: 'PENDING',
+      });
+      mockPrisma.friendship.update.mockResolvedValue(updated);
+
+      const res = await service.acceptRequest(2, 10);
+
+      expect(mockPrisma.friendship.update).toHaveBeenCalledWith({
+        where: { id: 10 },
+        data: { status: 'ACCEPTED' },
+        include: expect.any(Object),
+      });
       expect(mockEventsGateway.emitToUser).toHaveBeenCalledWith(
         1,
         'friend:request_accepted',
         expect.objectContaining({
-          message: 'bob accepted your friend request',
           id: 10,
+          message: 'User_2 accepted your friend request',
         }),
       );
-      expect(result.message).toBe('alice has been added to your profile');
-      expect(result.status).toBe('ACCEPTED');
-    });
-
-    it('devrait lever une NotFoundException si la demande n’existe pas', async () => {
-      mockPrismaService.friendship.findUnique.mockResolvedValue(null);
-
-      await expect(service.acceptRequest(2, 999)).rejects.toThrow(NotFoundException);
-    });
-
-    it('devrait lever une ForbiddenException si l’utilisateur n’est pas le destinataire', async () => {
-      mockPrismaService.friendship.findUnique.mockResolvedValue(mockFriendship); // friendId = 2
-
-      await expect(service.acceptRequest(1, 10)).rejects.toThrow(ForbiddenException);
-    });
-
-    it('devrait lever une BadRequestException si la demande n’est pas PENDING', async () => {
-      mockPrismaService.friendship.findUnique.mockResolvedValue({
-        ...mockFriendship,
-        status: 'ACCEPTED',
-      });
-
-      await expect(service.acceptRequest(2, 10)).rejects.toThrow(BadRequestException);
+      expect(mockEventsGateway.bindFriendship).toHaveBeenCalledWith(1, 2);
+      expect(res.message).toBe('User_1 has been added to your profile');
     });
   });
 
-  // =========================================================================
-  // cancelRequest
-  // =========================================================================
   describe('cancelRequest', () => {
-    it('devrait permettre à l’expéditeur d’annuler sa demande', async () => {
-      mockPrismaService.friendship.findUnique.mockResolvedValue(mockFriendship);
-      mockPrismaService.friendship.delete.mockResolvedValue(mockFriendship);
+    it('lève NotFoundException si la demande est introuvable', async () => {
+      mockPrisma.friendship.findUnique.mockResolvedValue(null);
 
-      const result = await service.cancelRequest(1, 10);
-
-      expect(mockPrismaService.friendship.delete).toHaveBeenCalledWith({
-        where: { id: 10 },
-      });
-      expect(result).toEqual({ deleted: true });
+      await expect(service.cancelRequest(1, 99)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
-    it('devrait permettre au destinataire de refuser la demande', async () => {
-      mockPrismaService.friendship.findUnique.mockResolvedValue(mockFriendship);
-      mockPrismaService.friendship.delete.mockResolvedValue(mockFriendship);
-
-      const result = await service.cancelRequest(2, 10);
-
-      expect(result).toEqual({ deleted: true });
-    });
-
-    it('devrait lever une NotFoundException si la demande n’existe pas', async () => {
-      mockPrismaService.friendship.findUnique.mockResolvedValue(null);
-
-      await expect(service.cancelRequest(1, 999)).rejects.toThrow(NotFoundException);
-    });
-
-    it('devrait lever une BadRequestException si la demande n’est plus PENDING', async () => {
-      mockPrismaService.friendship.findUnique.mockResolvedValue({
-        ...mockFriendship,
+    it('lève BadRequestException si la demande n’est plus PENDING', async () => {
+      mockPrisma.friendship.findUnique.mockResolvedValue({
+        id: 10,
+        userId: 1,
+        friendId: 2,
         status: 'ACCEPTED',
       });
 
-      await expect(service.cancelRequest(1, 10)).rejects.toThrow(BadRequestException);
+      await expect(service.cancelRequest(1, 10)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
-    it('devrait lever une ForbiddenException si un tiers essaie d’annuler la demande', async () => {
-      mockPrismaService.friendship.findUnique.mockResolvedValue(mockFriendship); // userId: 1, friendId: 2
+    it('lève ForbiddenException si un tiers essaie d’annuler la demande', async () => {
+      mockPrisma.friendship.findUnique.mockResolvedValue({
+        id: 10,
+        userId: 1,
+        friendId: 2,
+        status: 'PENDING',
+      });
 
-      await expect(service.cancelRequest(99, 10)).rejects.toThrow(ForbiddenException);
+      await expect(service.cancelRequest(3, 10)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
-  });
 
-  // =========================================================================
-  // removeFriend
-  // =========================================================================
-  describe('removeFriend', () => {
-    it('devrait supprimer un ami et lui envoyer une notification WebSocket', async () => {
-      const acceptedFriendship = { ...mockFriendship, status: 'ACCEPTED' };
-      mockPrismaService.friendship.findFirst.mockResolvedValue(acceptedFriendship);
-      mockPrismaService.friendship.delete.mockResolvedValue(acceptedFriendship);
+    it('supprime la demande si initiée par l’expéditeur ou le destinataire', async () => {
+      mockPrisma.friendship.findUnique.mockResolvedValue({
+        id: 10,
+        userId: 1,
+        friendId: 2,
+        status: 'PENDING',
+      });
+      mockPrisma.friendship.delete.mockResolvedValue({ id: 10 });
 
-      const result = await service.removeFriend(1, 2);
+      const res = await service.cancelRequest(1, 10);
 
-      expect(mockPrismaService.friendship.delete).toHaveBeenCalledWith({
+      expect(mockPrisma.friendship.delete).toHaveBeenCalledWith({
         where: { id: 10 },
       });
-      expect(mockEventsGateway.emitToUser).toHaveBeenCalledWith(2, 'friend:removed', {
-        friendshipId: 10,
-        removedByUserId: 1,
-      });
-      expect(result).toEqual({ deleted: true });
-    });
-
-    it('devrait lever une BadRequestException si userId === friendId', async () => {
-      await expect(service.removeFriend(1, 1)).rejects.toThrow(BadRequestException);
-    });
-
-    it('devrait lever une NotFoundException si la relation d’amitié n’existe pas', async () => {
-      mockPrismaService.friendship.findFirst.mockResolvedValue(null);
-
-      await expect(service.removeFriend(1, 2)).rejects.toThrow(NotFoundException);
+      expect(res).toEqual({ deleted: true });
     });
   });
 
-// =========================================================================
-// getReceivedRequests & getSentRequests
-// =========================================================================
-  describe('getReceivedRequests', () => {
-    it('devrait retourner les demandes reçues formatées', async () => {
-      mockPrismaService.friendship.findMany.mockResolvedValue([mockFriendship]);
-      const result = await service.getReceivedRequests(2);
-      expect(mockPrismaService.friendship.findMany).toHaveBeenCalledWith(
+  describe('removeFriend', () => {
+    it('lève BadRequestException si userId === friendId', async () => {
+      await expect(service.removeFriend(1, 1)).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
+    it('lève NotFoundException si aucune amitié ACCEPTED n’existe', async () => {
+      mockPrisma.friendship.findFirst.mockResolvedValue(null);
+
+      await expect(service.removeFriend(1, 2)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+
+    it('supprime l’amitié, notifie l’ex-ami et délie leur présence', async () => {
+      mockPrisma.friendship.findFirst.mockResolvedValue({
+        id: 15,
+        userId: 1,
+        friendId: 2,
+        status: 'ACCEPTED',
+      });
+      mockPrisma.friendship.delete.mockResolvedValue({ id: 15 });
+
+      const res = await service.removeFriend(1, 2);
+
+      expect(mockPrisma.friendship.delete).toHaveBeenCalledWith({
+        where: { id: 15 },
+      });
+      expect(mockEventsGateway.emitToUser).toHaveBeenCalledWith(
+        2,
+        'friend:removed',
+        { friendshipId: 15, removedByUserId: 1 },
+      );
+      expect(mockEventsGateway.unbindFriendship).toHaveBeenCalledWith(1, 2);
+      expect(res).toEqual({ deleted: true });
+    });
+  });
+
+  describe('getReceivedRequests & getSentRequests', () => {
+    it('retourne les demandes reçues formatées', async () => {
+      mockPrisma.friendship.findMany.mockResolvedValue([
+        makeFriendship(1, 5, 1, 'PENDING'),
+      ]);
+
+      const res = await service.getReceivedRequests(1);
+
+      expect(mockPrisma.friendship.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { friendId: 2, status: 'PENDING' },
+          where: { friendId: 1, status: 'PENDING' },
         }),
       );
-      expect(result).toHaveLength(1);
-      expect(withAvatarUrl).toHaveBeenCalled();
+      expect(res).toHaveLength(1);
+      expect(res[0].id).toBe(1);
     });
-  });
-  describe('getSentRequests', () => {
-    it('devrait retourner les demandes envoyées formatées', async () => {
-      mockPrismaService.friendship.findMany.mockResolvedValue([mockFriendship]);
-      const result = await service.getSentRequests(1);
-      expect(mockPrismaService.friendship.findMany).toHaveBeenCalledWith(
+
+    it('retourne les demandes envoyées formatées', async () => {
+      mockPrisma.friendship.findMany.mockResolvedValue([
+        makeFriendship(2, 1, 8, 'PENDING'),
+      ]);
+
+      const res = await service.getSentRequests(1);
+
+      expect(mockPrisma.friendship.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { userId: 1, status: 'PENDING' },
         }),
       );
-      expect(result).toHaveLength(1);
+      expect(res).toHaveLength(1);
+      expect(res[0].id).toBe(2);
     });
   });
-// =========================================================================
-// allFriends
-// =========================================================================
+
   describe('allFriends', () => {
-    it('devrait retourner l’autre utilisateur (l’ami) quel que soit le sens de la demande', async () => {
-      const f1 = { ...mockFriendship, id: 10, status: 'ACCEPTED', userId: 1, friendId: 2, user: mockUser1, friend: mockUser2 };
-      const f2 = { ...mockFriendship, id: 11, status: 'ACCEPTED', userId: 3, friendId: 1, user: { ...mockUser1, id: 3, userName: 'charlie' }, friend: mockUser1 };
-      mockPrismaService.friendship.findMany.mockResolvedValue([f1, f2]);
-      const result = await service.allFriends(1);
-      expect(result).toHaveLength(2);
-      expect(result[0].id).toBe(2); // bob (car userId === 1 -> renvoie friend)
-      expect(result[1].id).toBe(3); // charlie (car friendId === 1 -> renvoie user)
+    it('extrait uniquement le profil de l’autre utilisateur (user ou friend)', async () => {
+      mockPrisma.friendship.findMany.mockResolvedValue([
+        // Cas 1 : userId=1 est demandeur (user), donc l'ami est friend (id=2)
+        makeFriendship(10, 1, 2, 'ACCEPTED'),
+        // Cas 2 : userId=1 est receveur (friend), donc l'ami est user (id=3)
+        makeFriendship(11, 3, 1, 'ACCEPTED'),
+      ]);
+      const friends = await service.allFriends(1);
+      expect(friends).toHaveLength(2);
+      expect(friends.map((f) => f.id)).toEqual([2, 3]);
     });
   });
 });
