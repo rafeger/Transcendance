@@ -1,5 +1,6 @@
 import { ProgressBar } from '../ui';
 import type { AchievementStatus } from '../../types/progression';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   achievement: AchievementStatus;
@@ -16,6 +17,7 @@ const formatDate = (iso: string) =>
 function AchievementCard({ achievement, compact = false }: Props) {
   const { name, description, icon, unlockedAt, progress } = achievement;
   const unlocked = unlockedAt !== null;
+  const { t } = useTranslation();
 
   return (
     <li
@@ -33,10 +35,10 @@ function AchievementCard({ achievement, compact = false }: Props) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-semibold">
-          {name}
+          {t(name)}
           <span className="sr-only">{unlocked ? ' (unlocked)' : ' (locked)'}</span>
         </p>
-        {!compact && <p className="text-sm text-muted">{description}</p>}
+        {!compact && <p className="text-sm text-muted">{t(description)}</p>}
         {unlocked ? (
           <p className="mt-1 text-xs text-muted">Unlocked {formatDate(unlockedAt)}</p>
         ) : progress ? (

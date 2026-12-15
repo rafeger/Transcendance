@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
-import { THEME_LABELS, THEMES } from '../lib/themes';
+import { THEMES } from '../lib/themes';
 import { useTranslation } from 'react-i18next';
 
 // Choix du thème : des boutons radio (un seul choix, flèches du clavier pour
@@ -28,7 +28,7 @@ function ThemeSwitcher() {
             onChange={() => setTheme(option)}
             className="sr-only"
           />
-          {THEME_LABELS[option]}
+          {t(`header.${option}`)}
         </label>
       ))}
     </fieldset>

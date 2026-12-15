@@ -41,7 +41,7 @@ function SettingsFields({ settings, disabled = false, onChange }: SettingsFields
 
     return (
         <div className="grid grid-cols-1 gap-4 rounded-xl bg-inset p-4 sm:grid-cols-2">
-            <Select label="Category" value={settings.category ?? ""} disabled={disabled}
+            <Select label={t('create_room.set_fields.category')} value={settings.category ?? ""} disabled={disabled}
             onChange={(e) => changeFilter({ ...settings, category: e.target.value === "" ? null : Number(e.target.value) })}>
                 <option value="">Mix ({t('create_room.set_fields.all_cat')})</option>
                 {sorted.map((c) => (
