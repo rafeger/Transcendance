@@ -387,6 +387,8 @@ export class EventsGateway
     if (!result) return; // was in no room
 
     this.leaveChannel(userId, result.room.code);
+    this.presence.broadcastStatus(userId);
+    
     // during a game: forfeit (GameGateway)
     this.hooks.playerLeft(userId, result.room, result.deleted);
     // tell all the user's tabs, so they don't keep
