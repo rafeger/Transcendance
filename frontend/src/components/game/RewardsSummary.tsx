@@ -1,9 +1,11 @@
 import { ProgressBar } from "../ui";
 import type { PlayerRewards } from "../../types/game";
+import { useTranslation } from "react-i18next";
 
 // Sur le podium : ce que la partie m'a rapporté (#45). XP poste par poste
 // (les règles, appliquées à ma partie), barre du niveau, succès débloqués.
 function RewardsSummary({ rewards }: { rewards: PlayerRewards }) {
+    const { t } = useTranslation();
     const { breakdown, xpGained, progress, previousLevel, achievements } = rewards;
     const parts = [
         breakdown.participation > 0 && `game finished +${breakdown.participation}`,
@@ -21,11 +23,11 @@ function RewardsSummary({ rewards }: { rewards: PlayerRewards }) {
                 {parts.length > 0 && <span className="text-sm text-fg/80">{parts.join(" · ")}</span>}
             </p>
             <ProgressBar className="mt-3" value={inLevel} max={needed} showLabel
-            label={levelUp ? `Level up! Level ${progress.level}` : `Level ${progress.level}`}
+            label={levelUp ? `${t('rewards_summary.level_up')} ${t('rewards_summary.level')} ${progress.level}` : `${t('rewards_summary.level')} ${progress.level}`}
             valueText={`${inLevel} / ${needed} XP`} />
             {achievements.length > 0 && (
                 <>
-                    <h3 className="mt-4 text-sm font-semibold">Achievements unlocked</h3>
+                    <h3 className="mt-4 text-sm font-semibold">{t('rewards_summary.unlocked')}</h3>
                     <ul className="mt-2 flex flex-wrap gap-2">
                         {achievements.map((a) => (
                             <li key={a.code} title={a.description}

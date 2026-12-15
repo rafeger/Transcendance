@@ -7,11 +7,11 @@ import FriendCard from '../components/friends/FriendCard';
 import type { FriendUser, FriendRelationStatus, FriendshipDto } from '../types/friends';
 import { socket } from '../lib/socket';
 import { usePresence } from '../contexts/usePresence';
-
+import { useTranslation } from "react-i18next";
 
 
 function Friends() {
-
+  const { t } = useTranslation();
   const { showToast } = useToast();
   const { user: currentUser } = useAuth();
   const queryClient = useQueryClient();
@@ -67,12 +67,12 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({ variant: "success", message: "Demande d'ami envoyé !" });
+      showToast({ variant: "success", message: t('friends.request_sent') });
     },
     onError: (err: Error) => {
       showToast({
         variant: 'error', 
-        message: err.message || "Impossible d'envoyer la demande."});
+        message: err.message || t('friends.impossible_send')});
     }
   });
 
@@ -83,12 +83,12 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({variant:'success', message: "Demande d'ami acceptée !" });
+      showToast({variant:'success', message: t('friends.request_accepted') });
     },
     onError: (err :Error) => {
       showToast({
         variant: 'error', 
-        message: err.message || "Impossible d'accepter la demande d'ami." });
+        message: err.message || t('friends.impossible_accept') });
     }
   });
 
@@ -99,12 +99,12 @@ function Friends() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({variant:'info', message: "Demande supprimée."});
+      showToast({variant:'info', message: t('friends.request_suppressed')});
     },
     onError: (err: Error) => {
       showToast({
         variant: 'error', 
-        message: err.message || "Impossible de supprimer la demande."});
+        message: err.message || t('friends.impossible_suppress')});
     },
   });
 
@@ -116,26 +116,26 @@ function Friends() {
     onSuccess: (_data, friendId) => {
       removeFriendStatuses(friendId);
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({ variant: 'info', message: "Ami(e) retiré(e) de votre liste." });
+      showToast({ variant: 'info', message: t('friends.friend_removed')});
     },
     onError: (err: Error) => {
       showToast({ 
         variant: 'error', 
-        message: err.message || "Impossible de retirer cet ami." });
+        message: err.message || t('friends.impossible_remove') });
     },
   });
 
   useEffect(() => {
     const handleRequestReceived = () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({variant:'info', message: "Demande d'ami reçue !"});
+      showToast({variant:'info', message: t('friends.request_recieved')});
     };
 
     const handleRequestAccepted = (payload?: { message?: string }) => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       showToast({
         variant:'success', 
-        message: payload?.message || "Votre demande d'ami a été acceptée !" });
+        message: payload?.message || t('friends.request_accepted')});
     };
 
     const handleFriendsRemoved = () => {
@@ -170,7 +170,7 @@ function Friends() {
     return (
       <main className="min-h-screen bg-page px-4 py-16">
         <div className="mx-auto max-w-3xl">
-          <p className="text-muted">Loading friends...</p>
+          <p className="text-muted">{t('friends.loading')}</p>
         </div>
       </main>
     );
@@ -180,7 +180,7 @@ function Friends() {
     return (
       <main className="min-h-screen bg-page px-4 py-16">
         <div className="mx-auto max-w-3xl">
-          <p className="text-slate-400">Impossible to load friends.</p>
+          <p className="text-slate-400">{t('friends.impossible_load')}</p>
         </div>
       </main>
     );
@@ -195,25 +195,25 @@ function Friends() {
       <div className="mx-auto max-w-3xl">
         <section>
           <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold">My Friends</h1>
+            <h1 className="text-3xl font-bold">{t('friends.my_friends')}</h1>
             <Button type="button" variant="primary" size="md"
                     onClick={() => {
                       setShowSearch(!showSearch);
                       if (showSearch) setSearchQuery('');
                     }}
                   >
-                    {showSearch ? 'Close search' : 'Add a friend'}
+                    {showSearch ? t('friends.close_search'): t('friends.add_a_friend')}
             </Button>
           </div>
 
           {showSearch && (
             <div className='mt-4 rounded-xl border border-border bg-surface p-4'>
               <Input
-                label="Search an username"
+                label={t('friends.search_username')}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search a player by username..."
+                placeholder= {t('friends.search_by_username')}
                 autoFocus
               />
 
@@ -221,11 +221,11 @@ function Friends() {
                 <div className='mt-4 space-y-3'>
                   {isSearching ? (
                     <p className='text-sm text-slate-400'>
-                      Searching...
+                      {t('friends.searching')}
                     </p>
                   ) : filteredSearchResults.length === 0 ? (
                     <p className='text-sm text-slate-400'>
-                      No player found.
+                      {t('friends.no_player')}
                     </p>
                   ) : (
                     filteredSearchResults.map((targetUser) => {
@@ -260,7 +260,7 @@ function Friends() {
             {receivedRequests.length > 0 && (
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-x1 font-semibold text-white"> Received requests</h2>
+                  <h2 className="text-x1 font-semibold text-white"> {t('friends.recieved_requests')}</h2>
                   <span className="rounded-full bg-cyan-500 px-2.5 py-0.5 text-xs font-bold text-slate-950">
                     {receivedRequests.length}
                   </span>
@@ -284,7 +284,7 @@ function Friends() {
             {sentRequests.length > 0 && (
               <div>
                 <h2 className='text-xl font-semibold text-white'>
-                  Sent requests
+                  {t('friends.sent_requests')}
                 </h2>
                 <div className='mt-3 space-y-3'>
                   {sentRequests.map((req) => (
@@ -305,9 +305,9 @@ function Friends() {
 
         <section className="mt-8">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">My friends list</h2>
+            <h2 className="text-xl font-semibold">{t('friends.friends_list')}</h2>
             <span className="text-sm text-slate-400">
-              {friends.length} ami(s)
+              {friends.length} {t('friends.friends')}
             </span>
           </div>
 
@@ -323,7 +323,7 @@ function Friends() {
             ))}
             {friends.length === 0 && (
               <p className="rounded-xl bg-slate-900 p-6 text-center text-slate-400">
-                You still don't have any friends.
+                {t('friends.no_friend')}
               </p>
             )}
           </div>

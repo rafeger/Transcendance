@@ -8,15 +8,21 @@ import { useAuth } from '../contexts/useAuth';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { FriendshipDto } from '../types/friends';
 import { socket } from '../lib/socket';
+import { IoSettingsSharp, IoMenu, IoClose } from "react-icons/io5";
+import LanguageSelector from './language/LanguageSelect';
+import { useTranslation } from 'react-i18next';
+import { apiFetch } from '../../lib/api';
 
 
 
 function Header() {
+  const { t } = useTranslation();
   const { isAuthenticated, isLoading } = useAuth();
   const [isSettingOpen, setSettingOpen] = useState(false);
 
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const [isMenuOpen, setMenuOpen] = useState(false);
   // connecté : les réglages sont dans le menu du compte (UserMenu)
   const showSettings = !isLoading && !isAuthenticated;
 
@@ -83,12 +89,17 @@ function Header() {
                 <section className="mt-4 max-w-sm rounded-xl border bg-rose-200 p-5
                 dark:bg-blue-700 papyrus:border-border papyrus:bg-surface">
                   <h2 className="text-xl font-bold">
-                    Settings
+                    {t('header.settings')}
                   </h2>
 
                   <div className="mt-4 flex items-center justify-between gap-4">
-                    <span>Theme</span>
+                    <span>{t('header.theme')}</span>
                     <ThemeSwitcher />
+                  </div>
+
+                  <div className='mt-4 flex items-center justify-between gap-4'>
+                    <span>{t('header.language')}</span>
+                    <LanguageSelector />
                   </div>
                 </section>
               )}
@@ -101,8 +112,7 @@ function Header() {
           <span className="text-brand-2">Arena</span>
         </Link>
         <nav
-          aria-label="Navigation principale"
-          className="flex items-center gap-4 md:gap-8"
+          className="hidden md:flex items-center gap-6"
         >
           <NavLink
             to="/"
@@ -113,7 +123,7 @@ function Header() {
               }`
             }
           >
-            Home
+            {t('header.home')}
           </NavLink>
 
           <NavLink
@@ -124,7 +134,7 @@ function Header() {
               }`
             }
           >
-            Quiz
+            {t('header.quiz')}
           </NavLink>
 
           <NavLink
@@ -135,7 +145,7 @@ function Header() {
               }`
             }
           >
-            Lobby
+            {t('header.lobby')}
           </NavLink>
 
           <NavLink
@@ -146,7 +156,7 @@ function Header() {
               }`
             }
           >
-            Profile
+            {t('header.profile')}
           </NavLink>
 
           <NavLink
@@ -163,6 +173,7 @@ function Header() {
                 {pendingCount > 99 ? '99+' : pendingCount}
               </span>
             )}
+            {t('header.friends')}
           </NavLink>
 
           <NavLink
@@ -173,7 +184,7 @@ function Header() {
               }`
             }
           >
-            Ranking
+            {t('header.ranking')}
           </NavLink>
 
           {/* largeur fixe : le logo ne bouge pas quand la photo remplace « Connexion » */}
@@ -189,11 +200,39 @@ function Header() {
                 className="rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-400
                 papyrus:bg-primary papyrus:hover:bg-primary-hover"
               >
-                Connexion
+                {t('header.login')}
               </Link>
             )}
           </div>
         </nav>
+
+        <button type='button'
+        onClick={() => setMenuOpen(!isMenuOpen)}
+        className='rounded-lg p-2 text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800 md:hidden'
+        aria-label='Open the menu' aria-expanded={isMenuOpen}>
+          {isMenuOpen ? <IoClose size={26}/> : <IoMenu size={26}/>}
+        </button>
+
+        {isMenuOpen && (
+          <nav className="border-t border-slate-200 bg-white px-6 py-4 dark:border-white/10 dark:bg-slate-950 md:hidden">
+            <div className="mx-auto flex max-w-7xl flex-col gap-4">
+              {[
+                { to: "/", label: t('header.home') },
+                { to: "/quiz", label: t('header.quiz') },
+                { to: "/lobby", label: t('header.lobby') },
+                { to: "/ranking", label: t('header.ranking') },
+                { to: "/friends", label: t('header.friends') },
+                { to: "/profile", label: t('header.profile') },
+                { to: "/auth", label: "Sign in"},
+              ].map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.to === "/"}
+                onClick={() => setMenuOpen(false)}>
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          </nav>
+        )}
       </div>
     </header>
   );
