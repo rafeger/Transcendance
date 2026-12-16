@@ -201,7 +201,7 @@ Roles were not fixed boxes: they evolved with the phases of the project and each
 ### Work organization
 
 - **Task distribution:** by feature — one GitHub issue per task, with its expected outcome, assigned to one member; issues grouped into **5 weekly milestones** so the project progressed step by step.
-- **Meetings:** _(to fill: frequency, format)_ — started by rafeger, then kept regular by jodde (PM).
+- **Meetings:** — started by rafeger (PO), then kept regular by jodde (PM) - once or twice a week, on line at the beginning then live.
 - **Roles over time:** rafeger launched the project organisation and the first meetings, then focused on the product backlog (PO). As deadlines got closer, jodde took over the project management (PM): meeting rhythm, schedule, task distribution and merge planning.
 - **Technical choices:** the stack (React + NestJS) was chosen together; jodde designed the infrastructure (containers, Makefile, HTTPS); lzannis, as Tech Lead, kept the overall technical consistency and arbitrated choices between members.
 - **Git workflow:** one branch per issue (`<issue-number>-<issue-title>`) → Pull Request reviewed by at least one other member → **Squash and merge** into `main`. Commit messages follow `CONTRIBUTING.md` (`type(scope): description (#issue)`). CI (GitHub Actions) runs lint, build and a dependency audit on every PR.
@@ -468,12 +468,11 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
 | Continuous integration                  | Lint, build, tests and dependency audit on every pull request                                                                                                   | ankim                                                              |
 | Demo data                               | `make demo` creates demo accounts and data for the evaluation                                                                                                   | ankim                                                              |
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
----
 
 ## Modules
 
-| Module                                                              | Type  |Pts| Member(s)                 | Status 
-| --------------------------------------------------------------------| ----  | - | --------------------------| 
+| Module                                                              | Type  | Pts | Member(s)                 | Status |
+| ------------------------------------------------------------------- | ----- | --- | ------------------------- | ------ |
 | Use a framework for both the frontend and backend (React + NestJS)  | Major | 2 | team                      | ✅ 
 | Real-time features with WebSockets (Socket.IO)                      | Major | 2 | lzannis, rafeger, ankim   | ✅ 
 | Complete web-based game (real-time multiplayer quiz)                | Major | 2 | rafeger, ankim, thhuynh   | ✅ 
@@ -491,9 +490,8 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
 | Standard user management and authentication                         | Major | 2 | rafeger, thhuynh, lzannis | ✅ 
 | Allow users to interact with other users (chat, profile, friends)   | Major | 2 | thhuynh, jodde, lzannis   | ✅ 
 | Support for multiple languages (≥ 3)                                | Minor | 1 | thhuynh, jodde            | ✅ 
-| Right-to-left (RTL) language support (Persian)                      | Minor | 1 | jodde                     | ✅ 
-
-| **Total** | | **25** merged | | |
+| Right-to-left (RTL) language support (Persian)                      | Minor | 1 | jodde                     | ✅ |
+| **Total**                                                           |       | **25** merged |                           |        |
 
 > **Points rule (subject):** 14 points are required; points above 14 only count as a bonus, **5 points maximum**.
 
