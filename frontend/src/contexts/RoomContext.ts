@@ -26,6 +26,7 @@ export type RoomContextType = {
   syncedGame: GameSnapshot | null;
   isSynced: boolean;
   isConnected: boolean;
+  isReconnecting: boolean;
 
   messages: ChatMessage[];
   sendMessage: (content: string) => void;
