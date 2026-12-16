@@ -169,15 +169,20 @@ Roles were not fixed boxes: they evolved with the phases of the project and each
 - **GitHub Issues / Projects** — task tracking, one issue per feature, assigned to a member; weekly milestones
 - **GitHub wiki** — explanations and test procedures for each issue
 - **Excalidraw** — shared board for the first drafts
-- **Communication channels:** _(to fill: Discord / Slack / …)_
+- **Communication channels:** _ Discord: dedicated channel
 
 ### Frontend
 
 - <framework / language> — <why>
+  React: component-based architecture combined with a massive ecosystem, making it easy to build, scale, and maintain complex, interactive user interfaces. Pairs well with TypeScript.
+
+
 
 ### Backend
 
 - <framework / language> — <why>
+  NestJS: modular architecture with built-in TypeScript support, which brings strict structure and scalability to Node.js backends.Organizes code into Modules, Controllers, and Services.
+  Vite: allow to see changes in real time while building code in dev mode, specially useful while building frontend.
 
 ### Database
 
@@ -507,22 +512,33 @@ erDiagram
   - [Product] Backlog, user journeys and mock-ups (Excalidraw) (#62)
   - [Real-time] Authenticated Socket.IO gateway (#74)
   - [Auth] Sign-up and login pages, protected routes (#81)
-  - [Users] Profile API and pages rework (#90, #92, #93)
+  - [Users] Profile API and pages rework (#24, #90, #92, #93)
   - [Game] Client-side disconnection and reconnection (#102)
   - [Docs] Wiki pages (explanations + tests) for issues #8, #18, #24, #25, #35
-  - [Social] Friends system and online status _(in progress)_
+  - [Social] Friends system and online status #36, #37
 
 - **Challenges & solutions:** _(to complete)_
   - **[Real-time] Authenticated gateway**
-    - JWT read from the HttpOnly cookie at the WebSocket handshake; a socket registry handles several tabs for the same user
+    - JWT read from the HttpOnly cookie at the WebSocket handshake; a socket registry handles several tabs for the same user.
   - **[Auth] Frontend forms**
-    - the same validation rules on both sides: zod schemas (frontend) mirroring the backend DTOs
+    - COnsistent validation rules on both sides: zod schemas (frontend) mirroring the backend DTOs.
   - **[Game] Reconnection**
-    - connected / disconnected status shown live; room state restored after a reload
+    - connected / disconnected status shown live; room state restored after a reload.
   - **[Real-Time] Game**
     - keep track of all the changes from the Profile, and update the Player Profile in the Room in real time.
-  - **[Backend] Profile**
-    - Set up the private Profile of a player with the informations logged during the subscription
+  - **[Users] Backend Profile**
+    - Set up the Profile API: creation of private and public Profile, search of a user by user id, DTOs.
+    - Creation of a User Module, connected to the EventsGateway, to verify that the user is identify, and keep track of the open windows of the same user.
+    - Get the player with the informations logged during the subscription from the database, send it to the frontend to display on the private and public Profile.
+  - **[Users] Frontend Profile**
+    - Link the Profile and PublicProfile to the backend to display correct and updated informations.
+  - **[Social] Backend Friend System**
+    - Built the Friends Module, connected to the EventsGateway(tab tracking) and the GameGateway(match staus) to update in real time the state of a player: online, in_game, offline, connected to the User Module to search user.
+    - Creation of a Friend Profile, API to send, receive, accept, cancel freind request, remove friend from list, DTOs.
+  - **[Social] Frontend Friend System**
+    - Creation of the Friends Page: added the FriendCard and PresenceBadge to the Components, as well as the PresenceContext.
+    - Accurately reflect of the Status of a Friend in real time, only visible by friends.
+    - Link to PublicProfile via the username or the avatar, on the Friends or Ranking Page.
 
 ### ankim
 
