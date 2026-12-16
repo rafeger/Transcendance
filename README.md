@@ -761,6 +761,9 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
     - keep track of all the changes from the Profile, and update the Player Profile in the Room in real time.
   - **[Backend] Profile**
     - Set up the private Profile of a player with the informations logged during the subscription
+  - ** Experience **:
+    - NestJS (Backend): The strict folder hierarchy and module interconnections initially required an adaptation period to understand how controllers, services, and providers wire together. Once understoods, I really appreciated the hierarchy of it, which made it easier to keep track of my mates changes, or link modules together like USERS, FRIENDS and EVENTS and GAMES. 
+    - React (Frontend): Getting started was much faster, though it took more practice to fully grab the modularity of the Context system. What stood out most to me was component versatility and the ability to dynamically update styles and UI states across the entire application from reusable building blocks.
 
 ### ankim
 

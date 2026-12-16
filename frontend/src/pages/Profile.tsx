@@ -83,7 +83,7 @@ function Profile() {
                 }
             }
             catch (error){
-                console.error("Error during thue update of the profile: ", error);
+                console.error("Error during the update of the profile: ", error);
             }
         };
 
