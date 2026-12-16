@@ -165,18 +165,18 @@ Roles were not fixed boxes: they evolved with the phases of the project and each
 
 ### Tools
 
-- **GitHub Issues / Projects** — task tracking, one issue per feature, assigned to a member; weekly milestones
+- **GitHub Issues / Projects** — task tracking, one issue per feature, assigned to a member; weekly milestones, compulsory PR review by another team member
 - **GitHub wiki** — explanations and test procedures for each issue
 - **Excalidraw** — shared board for the first drafts
-- **Communication channels:** _(to fill: Discord / Slack / …)_
+- **Communication channels:** - Discord, online and live meetings
 
 ### Frontend
 
 - <React, Tailwind CSS, Vite / TypeScript, CSS, HTML> — <why>
   We chose these frameworks and languages because it provides a good balance between development speed, performance and maintainability.
-  React is a JavaScript library used to create user interfaces and reusable components
-  TypeScript helps detecting errors during development, improves code readability and makes the application easier to maintain.
-  Vite is a build tool that provides a fast development server and quick builds. Tailwind CSS is used to style the app directly in the components. You can manage define colors and create responsive interfaces.
+  **React** is a JavaScript library used to create user interfaces and reusable components
+  **TypeScript** helps detecting errors during development, improves code readability and makes the application easier to maintain.
+  **Vite** is a build tool that provides a fast development server and quick builds. Tailwind CSS is used to style the app directly in the components. You can manage define colors and create responsive interfaces.
 
 ### Backend
 
@@ -299,17 +299,17 @@ erDiagram
 | Complete 2FA (TOTP)                                                 | Minor | 1 | jodde                     | ✅ 
 | Tournament system                                                   | Minor | 1 | ankim                     | ✅ 
 | Gamification system                                                 | Minor | 1 | rafeger                   | ✅ 
-| Spectator mode                                                      | Minor | 1 | ankim                     | ⚠️ to confirm: only the other players of a tournament room watch the duel |
-| Custom-made design system (≥ 10 reusable components)                | Minor | 1 | rafeger                   | ⚠️ candidate, not yet claimed: 11 components in `components/ui` |
-| Standard user management and authentication                         | Major | 2 | rafeger, thhuynh, lzannis | 🔄 friends + online status missing (#36) |
-| Allow users to interact with other users (chat, profile, friends)   | Major | 2 | thhuynh, jodde, lzannis   | 🔄 chat (#108) and friends (#36) in progress |
-| Support for multiple languages (≥ 3)                                | Minor | 1 | thhuynh, jodde            | 🔄 EN / FR / KO (+ FA) in progress |
-| Right-to-left (RTL) language support (Persian)                      | Minor | 1 | jodde                     | 🔄 in progress |
+| Spectator mode                                                      | Minor | 1 | ankim                     | ✅ 
+| Custom-made design system (≥ 10 reusable components)                | Minor | 1 | rafeger                   | ✅ 
+| Standard user management and authentication                         | Major | 2 | rafeger, thhuynh, lzannis | ✅ 
+| Allow users to interact with other users (chat, profile, friends)   | Major | 2 | thhuynh, jodde, lzannis   | ✅ 
+| Support for multiple languages (≥ 3)                                | Minor | 1 | thhuynh, jodde            | ✅ 
+| Right-to-left (RTL) language support (Persian)                      | Minor | 1 | jodde                     | ✅ 
 
-| **Total** | | **17** merged · up to **25** | | |
+| **Total** | | **25** merged | | |
 
 > **Points rule (subject):** 14 points are required; points above 14 only count as a bonus, **5 points maximum**.
-> Merged modules already give **17** (14 + 3 bonus) without the two ⚠️ candidates.
+
 
 ### Module details
 
