@@ -186,18 +186,18 @@ make demo
 ## Project Management
 
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-| Login       | Role(s)                          | Responsibilities 
-| :-----      |:--------------------------------:|:--------------
+| Login       | Role(s) | Responsibilities |
+| -----       | ------- | ---------------- |
 
-| **rafeger** | **Product Owner** · Developer   | Wrote the product backlog and prioritised features; set up the GitHub project and the Git environment (monorepo, team conventions); organised the first team meetings.
+| **rafeger** | **Product Owner** · Developer   | Wrote the product backlog and prioritised features; set up the GitHub project and the Git environment (monorepo, team conventions); organised the first team meetings. |
 
-| **jodde**   | **Project Manager** · Developer | Kept meetings regular; tracked progress and deadlines and reminded the team of the project status; took over the schedule and task distribution when deadlines got tighter; managed blockers and the merge order. Designed the infrastructure (Docker / Podman, Makefile, HTTPS).
+| **jodde**   | **Project Manager** · Developer | Kept meetings regular; tracked progress and deadlines and reminded the team of the project status; took over the schedule and task distribution when deadlines got tighter; managed blockers and the merge order. Designed the infrastructure (Docker / Podman, Makefile, HTTPS). |
 
-| **lzannis** | **Tech Lead** · Developer       | Ensured the technical consistency of the project: arbitrated technical choices between members, coordinated the shared parts of the code and resolved merge conflicts between branches, guided interface choices.
+| **lzannis** | **Tech Lead** · Developer       | Ensured the technical consistency of the project: arbitrated technical choices between members, coordinated the shared parts of the code and resolved merge conflicts between branches, guided interface choices. |
 
-| **ankim**   | **Developer**                   | Data and game-room backend: database schema and migrations (Prisma), OpenTDB question import, rooms / lobbies, tournament system; continuous integration (GitHub Actions); demo data for the evaluation.
+| **ankim**   | **Developer**                   | Data and game-room backend: database schema and migrations (Prisma), OpenTDB question import, rooms / lobbies, tournament system; continuous integration (GitHub Actions); demo data for the evaluation. |
 
-| **thhuynh** | **Developer**                   | Frontend: React application skeleton, profile, lobby / waiting room and statistics pages; internationalization (English / French / Korean); room chat interface. 
+| **thhuynh** | **Developer**                   | Frontend: React application skeleton, profile, lobby / waiting room and statistics pages; internationalization (English / French / Korean); room chat interface. |
 
 
 Roles were not fixed boxes: they evolved with the phases of the project and each member's availability, and relied on everyone's technical and interpersonal strengths. This flexibility is what kept the team together.
@@ -748,9 +748,9 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
   - [Users] Profile API and pages rework (#90, #92, #93)
   - [Game] Client-side disconnection and reconnection (#102)
   - [Docs] Wiki pages (explanations + tests) for issues #8, #18, #24, #25, #35
-  - [Social] Friends system and online status _(in progress)_
+  - [Social] Friends system and online status
 
-- **Challenges & solutions:** _(to complete)_
+- **Challenges & solutions:**
   - **[Real-time] Authenticated gateway**
     - JWT read from the HttpOnly cookie at the WebSocket handshake; a socket registry handles several tabs for the same user
   - **[Auth] Frontend forms**
@@ -761,7 +761,7 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
     - keep track of all the changes from the Profile, and update the Player Profile in the Room in real time.
   - **[Backend] Profile**
     - Set up the private Profile of a player with the informations logged during the subscription
-  - ** Experience **:
+  - **Experience**:
     - NestJS (Backend): The strict folder hierarchy and module interconnections initially required an adaptation period to understand how controllers, services, and providers wire together. Once understoods, I really appreciated the hierarchy of it, which made it easier to keep track of my mates changes, or link modules together like USERS, FRIENDS and EVENTS and GAMES. 
     - React (Frontend): Getting started was much faster, though it took more practice to fully grab the modularity of the Context system. What stood out most to me was component versatility and the ability to dynamically update styles and UI states across the entire application from reusable building blocks.
 
