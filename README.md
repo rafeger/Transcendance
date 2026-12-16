@@ -196,6 +196,7 @@ make demo
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Roles were not fixed boxes: they evolved with the phases of the project and each member's availability, and relied on everyone's technical and interpersonal strengths. This flexibility is what kept the team together.
+
 ---
 
 ### Work organization
