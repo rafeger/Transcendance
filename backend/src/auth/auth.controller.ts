@@ -105,9 +105,14 @@ export class AuthController {
     return { message: 'Logged in' };
   }
 
+  // Public : le frontend l'appelle à chaque chargement, connecté ou non.
+  // Pas de session → 200 { user: null } au lieu d'un 401, car Chrome affiche
+  // toute réponse 4xx en rouge dans la console (sujet : zéro erreur console).
   @Get('me')
-  me(@Req() req: Request & { user: JwtPayload }) {
-    return this.authService.me(req.user.sub);
+  @Public()
+  async me(@Req() req: Request) {
+    const token: string | undefined = req.cookies?.access_token;
+    return { user: await this.authService.sessionUser(token) };
   }
 
   @Post('logout')

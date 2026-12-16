@@ -10,7 +10,9 @@ let socketUserId: number | null = null;
 async function fetchMe(): Promise<User | null> {
   try {
     const response = await fetch('/api/auth/me', { credentials: 'include' });
-    return response.ok ? ((await response.json()) as User) : null;
+    if (!response.ok) return null;
+    const data = (await response.json()) as { user: User | null }; // user: null = pas connecté
+    return data.user;
   } catch {
     return null;
   }

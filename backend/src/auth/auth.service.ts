@@ -90,6 +90,28 @@ export class AuthService {
     return { ...withAvatarUrl(rest), hasPassword: passHash !== null };
   }
 
+  /**
+   * « Qui est connecté ? » : l'utilisateur de la session, ou null s'il n'y en a pas.
+   * Mêmes vérifications que JwtAuthGuard, mais sans exception : ne pas être connecté
+   * est une réponse normale ici, pas une erreur.
+   */
+  async sessionUser(token: string | undefined) {
+    if (!token) return null; // pas de cookie
+    let payload: JwtPayload;
+    try {
+      payload = await this.jwt.verifyAsync<JwtPayload>(token); // signature + expiration
+    } catch {
+      return null; // token falsifié ou expiré
+    }
+    if (payload.twofa === 'pending') return null; // mot de passe OK, code 2FA pas encore validé
+    try {
+      return await this.me(payload.sub);
+    } catch (error) {
+      if (error instanceof UnauthorizedException) return null; // compte supprimé entre-temps
+      throw error; // autre erreur (BDD…) : on ne la déguise pas en « pas connecté »
+    }
+  }
+
   async loginWith42(code: string, redirectUri: string) {
     const clientId = this.config.getOrThrow('OAUTH_CLIENT_ID');
     const clientSecret = this.config.getOrThrow('OAUTH_CLIENT_SECRET');
