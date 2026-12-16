@@ -23,9 +23,15 @@ describe('FriendsService', () => {
       findFirst: vi.fn(),
       findMany: vi.fn(),
       create: vi.fn(),
-      update: vi.fn(),
-      delete: vi.fn(),
+      updateMany: vi.fn(),
+      deleteMany: vi.fn(),
     },
+    // transaction : le callback reçoit le même faux client
+    $transaction: vi.fn(
+      (callback: (tx: unknown) => Promise<unknown>): Promise<unknown> =>
+        callback(mockPrisma),
+    ),
+    $executeRaw: vi.fn().mockResolvedValue(1),
   };
 
   const mockEventsGateway = {
@@ -123,6 +129,7 @@ describe('FriendsService', () => {
 
       const res = await service.sendRequest(1, 2);
 
+      expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
       expect(mockPrisma.friendship.create).toHaveBeenCalledWith({
         data: { userId: 1, friendId: 2, status: 'PENDING' },
         include: expect.any(Object),
@@ -134,10 +141,34 @@ describe('FriendsService', () => {
       );
       expect(res.id).toBe(10);
     });
+
+    it('verrouille la paire avant de vérifier, avec la même clé dans les deux sens (test de charge)', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(makeUser(2, 'Bob'));
+      mockPrisma.friendship.findFirst.mockResolvedValue(null);
+      mockPrisma.friendship.create.mockResolvedValue(
+        makeFriendship(10, 1, 2, 'PENDING'),
+      );
+
+      await service.sendRequest(1, 2);
+      await service.sendRequest(2, 1);
+
+      // $executeRaw`…` : (morceaux du gabarit, ...valeurs)
+      const keys = mockPrisma.$executeRaw.mock.calls.map((call) =>
+        call.slice(1),
+      );
+      expect(keys).toEqual([
+        [1, 2],
+        [1, 2],
+      ]);
+      expect(mockPrisma.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(
+        mockPrisma.friendship.findFirst.mock.invocationCallOrder[0],
+      );
+    });
   });
 
   describe('acceptRequest', () => {
     it('lève NotFoundException si la demande n’existe pas', async () => {
+      mockPrisma.friendship.updateMany.mockResolvedValue({ count: 0 });
       mockPrisma.friendship.findUnique.mockResolvedValue(null);
 
       await expect(service.acceptRequest(2, 99)).rejects.toThrow(
@@ -146,6 +177,7 @@ describe('FriendsService', () => {
     });
 
     it('lève ForbiddenException si ce n’est pas le destinataire qui accepte', async () => {
+      mockPrisma.friendship.updateMany.mockResolvedValue({ count: 0 });
       mockPrisma.friendship.findUnique.mockResolvedValue({
         id: 10,
         userId: 1,
@@ -159,6 +191,7 @@ describe('FriendsService', () => {
     });
 
     it('lève BadRequestException si la demande n’est pas PENDING', async () => {
+      mockPrisma.friendship.updateMany.mockResolvedValue({ count: 0 });
       mockPrisma.friendship.findUnique.mockResolvedValue({
         id: 10,
         userId: 1,
@@ -173,20 +206,15 @@ describe('FriendsService', () => {
 
     it('accepte la demande, notifie l’expéditeur et lie la présence des deux amis', async () => {
       const updated = makeFriendship(10, 1, 2, 'ACCEPTED');
-      mockPrisma.friendship.findUnique.mockResolvedValue({
-        id: 10,
-        userId: 1,
-        friendId: 2,
-        status: 'PENDING',
-      });
-      mockPrisma.friendship.update.mockResolvedValue(updated);
+      mockPrisma.friendship.updateMany.mockResolvedValue({ count: 1 });
+      mockPrisma.friendship.findUnique.mockResolvedValue(updated);
 
       const res = await service.acceptRequest(2, 10);
 
-      expect(mockPrisma.friendship.update).toHaveBeenCalledWith({
-        where: { id: 10 },
+      // acceptée seulement si encore PENDING et adressée à ce joueur
+      expect(mockPrisma.friendship.updateMany).toHaveBeenCalledWith({
+        where: { id: 10, friendId: 2, status: 'PENDING' },
         data: { status: 'ACCEPTED' },
-        include: expect.any(Object),
       });
       expect(mockEventsGateway.emitToUser).toHaveBeenCalledWith(
         1,
@@ -199,10 +227,32 @@ describe('FriendsService', () => {
       expect(mockEventsGateway.bindFriendship).toHaveBeenCalledWith(1, 2);
       expect(res.message).toBe('User_1 has been added to your profile');
     });
+
+    it('deux acceptations simultanées : une seule réussit et notifie (test de charge)', async () => {
+      mockPrisma.friendship.updateMany
+        .mockResolvedValueOnce({ count: 1 })
+        .mockResolvedValueOnce({ count: 0 }); // déjà ACCEPTED pour la seconde
+      mockPrisma.friendship.findUnique.mockResolvedValue(
+        makeFriendship(10, 1, 2, 'ACCEPTED'),
+      );
+
+      const results = await Promise.allSettled([
+        service.acceptRequest(2, 10),
+        service.acceptRequest(2, 10),
+      ]);
+
+      expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected']);
+      expect((results[1] as PromiseRejectedResult).reason).toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(mockEventsGateway.emitToUser).toHaveBeenCalledTimes(1);
+      expect(mockEventsGateway.bindFriendship).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('cancelRequest', () => {
     it('lève NotFoundException si la demande est introuvable', async () => {
+      mockPrisma.friendship.deleteMany.mockResolvedValue({ count: 0 });
       mockPrisma.friendship.findUnique.mockResolvedValue(null);
 
       await expect(service.cancelRequest(1, 99)).rejects.toThrow(
@@ -210,7 +260,8 @@ describe('FriendsService', () => {
       );
     });
 
-    it('lève BadRequestException si la demande n’est plus PENDING', async () => {
+    it('lève BadRequestException si la demande n’est plus PENDING (acceptée au même instant)', async () => {
+      mockPrisma.friendship.deleteMany.mockResolvedValue({ count: 0 });
       mockPrisma.friendship.findUnique.mockResolvedValue({
         id: 10,
         userId: 1,
@@ -224,6 +275,7 @@ describe('FriendsService', () => {
     });
 
     it('lève ForbiddenException si un tiers essaie d’annuler la demande', async () => {
+      mockPrisma.friendship.deleteMany.mockResolvedValue({ count: 0 });
       mockPrisma.friendship.findUnique.mockResolvedValue({
         id: 10,
         userId: 1,
@@ -237,18 +289,17 @@ describe('FriendsService', () => {
     });
 
     it('supprime la demande si initiée par l’expéditeur ou le destinataire', async () => {
-      mockPrisma.friendship.findUnique.mockResolvedValue({
-        id: 10,
-        userId: 1,
-        friendId: 2,
-        status: 'PENDING',
-      });
-      mockPrisma.friendship.delete.mockResolvedValue({ id: 10 });
+      mockPrisma.friendship.deleteMany.mockResolvedValue({ count: 1 });
 
       const res = await service.cancelRequest(1, 10);
 
-      expect(mockPrisma.friendship.delete).toHaveBeenCalledWith({
-        where: { id: 10 },
+      // supprimée seulement si encore PENDING et si on en fait partie
+      expect(mockPrisma.friendship.deleteMany).toHaveBeenCalledWith({
+        where: {
+          id: 10,
+          status: 'PENDING',
+          OR: [{ userId: 1 }, { friendId: 1 }],
+        },
       });
       expect(res).toEqual({ deleted: true });
     });
@@ -276,11 +327,11 @@ describe('FriendsService', () => {
         friendId: 2,
         status: 'ACCEPTED',
       });
-      mockPrisma.friendship.delete.mockResolvedValue({ id: 15 });
+      mockPrisma.friendship.deleteMany.mockResolvedValue({ count: 1 });
 
       const res = await service.removeFriend(1, 2);
 
-      expect(mockPrisma.friendship.delete).toHaveBeenCalledWith({
+      expect(mockPrisma.friendship.deleteMany).toHaveBeenCalledWith({
         where: { id: 15 },
       });
       expect(mockEventsGateway.emitToUser).toHaveBeenCalledWith(
@@ -290,6 +341,22 @@ describe('FriendsService', () => {
       );
       expect(mockEventsGateway.unbindFriendship).toHaveBeenCalledWith(1, 2);
       expect(res).toEqual({ deleted: true });
+    });
+
+    it('retrait simultané par l’autre ami : 404, sans notification (test de charge)', async () => {
+      mockPrisma.friendship.findFirst.mockResolvedValue({
+        id: 15,
+        userId: 1,
+        friendId: 2,
+        status: 'ACCEPTED',
+      });
+      mockPrisma.friendship.deleteMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.removeFriend(1, 2)).rejects.toThrow(
+        NotFoundException,
+      );
+      expect(mockEventsGateway.emitToUser).not.toHaveBeenCalled();
+      expect(mockEventsGateway.unbindFriendship).not.toHaveBeenCalled();
     });
   });
 
