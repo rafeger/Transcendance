@@ -52,7 +52,7 @@ imported once into an offline snapshot, so no external call is made during a gam
 ### Key Features
 
 - **Accounts & security:** sign up / log in with email and password (Argon2id hash) or with a 42 account
-  (OAuth 2.0); optional two-factor authentication (TOTP) with recovery codes; session in an HttpOnly cookie;
+(OAuth 2.0); optional two-factor authentication (TOTP) with recovery codes; session in an HttpOnly cookie;
   HTTPS everywhere; every form validated on both the frontend and the backend.
 - **Real-time multiplayer quiz:** public or private rooms, 2 to 6 players, ready system; host settings
   (category, difficulty or Mix, number of questions, time per question); 50/50 and freeze power-ups;
@@ -436,10 +436,9 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
 
 ## Features List
 
-<!-- Members are taken from the authors of the merged pull requests (#…): each member should check their lines. -->
-
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Feature                                 | Description                                                                                                                                                     | Member(s)                                                          |
-| ------- | ----------- | --------- |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Sign up / log in (email + password)     | Account creation and login; Argon2id password hash; JWT session in an HttpOnly cookie; forms validated on the frontend (Zod) and the backend (class-validator)  | jodde (backend), lzannis (pages)                                   |
 | Log in with 42                          | Sign in / sign up through 42's OAuth 2.0 (separate from email/password accounts)                                                                                | jodde                                                              |
 | Two-factor authentication               | TOTP with QR code, two-step login, encrypted secret, hashed recovery codes                                                                                      | jodde                                                              |
@@ -453,27 +452,23 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
 | Game customization                      | Number of questions, category, difficulty or Mix, time per question; 50/50 and freeze power-ups                                                                 | rafeger, thhuynh                                                   |
 | Disconnection & reconnection            | 15 s grace period then forfeit; a reloaded tab gets back into its game                                                                                          | rafeger (server), lzannis (client)                                 |
 | Room chat                               | Real-time chat between the players of a room                                                                                                                    | jodde, thhuynh                                                     |                                                  
-| Tournament                              | 4-player knockout bracket, walkovers, tied duels replayed, winner stored in the database                                                                        | ankim |
-| Spectator view                          | During a tournament, the players who are not in the current duel watch it live                                                                                  | ankim |
-| Statistics & match history              | Stats per player (games, wins, average answer time, favourite category) with charts; paginated match history                                                    | rafeger (API), thhuynh (pages) |
-| Leaderboard                             | Ranking by score or by XP                                                                                                                                       | rafeger, thhuynh |
-| Gamification                            | XP, levels, 12 achievements, end-of-game rewards summary                                                                                                        | rafeger |
-| Design system & themes                  | Reusable UI components, light / dark / papyrus themes, `/dev/ui` catalogue                                                                                      | rafeger |
-| Languages                               | English, French, Korean and Persian, language switcher                                                                                                          | thhuynh, jodde |
-| Right-to-left                           | Whole layout mirrored for Persian                                                                                                                               | jodde |
-| Questions                               | 5,296 OpenTDB questions imported into an offline snapshot and seeded at startup; random selection per game                                                      | ankim (import), jodde (selection service) |
-| Privacy Policy & Terms of Service       | Legal pages linked from the footer, in every language                                                                                                           | rafeger |
-| One-command launch & HTTPS              | Docker / Podman Compose, `Makefile`, nginx reverse proxy with TLS                                                                                               | jodde |
-| Continuous integration                  | Lint, build, tests and dependency audit on every pull request                                                                                                   | ankim |
-| Demo data                               | `make demo` creates demo accounts and data for the evaluation                                                                                                   | ankim |
-
+| Tournament                              | 4-player knockout bracket, walkovers, tied duels replayed, winner stored in the database                                                                        | ankim                                                              |
+| Spectator view                          | During a tournament, the players who are not in the current duel watch it live                                                                                  | ankim                                                              |
+| Statistics & match history              | Stats per player (games, wins, average answer time, favourite category) with charts; paginated match history                                                    | rafeger (API), thhuynh (pages)                                     |
+| Leaderboard                             | Ranking by score or by XP                                                                                                                                       | rafeger, thhuynh                                                   |
+| Gamification                            | XP, levels, 12 achievements, end-of-game rewards summary                                                                                                        | rafeger                                                            |
+| Design system & themes                  | Reusable UI components, light / dark / papyrus themes, `/dev/ui` catalogue                                                                                      | rafeger                                                            |
+| Languages                               | English, French, Korean and Persian, language switcher                                                                                                          | thhuynh, jodde                                                     |
+| Right-to-left                           | Whole layout mirrored for Persian                                                                                                                               | jodde                                                              |
+| Questions                               | 5,296 OpenTDB questions imported into an offline snapshot and seeded at startup; random selection per game                                                      | ankim (import), jodde (selection service)                          |
+| Privacy Policy & Terms of Service       | Legal pages linked from the footer, in every language                                                                                                           | rafeger                                                            |
+| One-command launch & HTTPS              | Docker / Podman Compose, `Makefile`, nginx reverse proxy with TLS                                                                                               | jodde                                                              |
+| Continuous integration                  | Lint, build, tests and dependency audit on every pull request                                                                                                   | ankim                                                              |
+| Demo data                               | `make demo` creates demo accounts and data for the evaluation                                                                                                   | ankim                                                              |
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---
 
 ## Modules
-
-<!-- WORKING DRAFT (2026-12-13) — built from the team's module review of 2026-12-09 and the current `main`.
-     Before submission: remove the Status column and every module that is not fully working and demonstrable
-     ("a non-functional module = 0 points"). -->
 
 | Module                                                              | Type  |Pts| Member(s)                 | Status 
 | --------------------------------------------------------------------| ----  | - | --------------------------| 
@@ -503,7 +498,6 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
 
 ### Module details
 
-<!-- One block per module. "Why" is mandatory for modules of choice; keep "Implementation" short and concrete. -->
 
 #### Framework for frontend and backend (Major)
 
@@ -863,16 +857,18 @@ was kept was read, understood and, where needed, rewritten by the member in char
 can explain and modify it during the evaluation. Code was always reviewed by at least one other team
 member before being merged.
 
-_Tools: Claude (Anthropic) — each member adds the tools they used._
+_Tools: Claude (Anthropic) — Gemini (Google)._
 
-| Area | How AI was used | Parts of the project |
-| ---- | --------------- | -------------------- |
-| **Planning** | Splitting the project into coherent tasks to create the GitHub issues, estimating and balancing the effort between members, and listing the expected outcome of each issue. Grouping the issues into **5 milestones, one per week**, so that the project progressed step by step in a logical order. | GitHub issues and milestones |
-| **Research** | Writing summary notes on the technical knowledge needed before starting a task, and recommending documentation and articles to read (see [References](#references)). | Infrastructure, authentication, database, real-time, i18n |
-| **Learning** | Testing the knowledge we had acquired by asking us questions, helping us work out the answers, and widening the topic to understand its stakes beyond the project itself (e.g. security trade-offs, alternatives to the chosen technology). | All modules, preparation of the evaluation |
-| **Code review** | Pointing out blocking issues and omissions (bugs, security gaps, unhandled edge cases, subject requirements) and suggesting possible solutions, which the author then chose, adapted and implemented. | Pull requests before peer review |
-| **Project follow-up** | Gathering the status of the project and of the remaining tasks; helping to identify priorities (merge order, modules to secure) and to make technical trade-offs. | Weekly follow-up, merge planning |
-| **README** | Preparing summary material by collecting, from the Git history, the merged pull requests and the GitHub wiki, the work done by each developer. This produced a **working draft** that each developer then completed and amended according to their own work and knowledge. | Team Information, Modules, Individual Contributions, References |
+| **Planning** | Splitting the project into coherent tasks to create the GitHub issues, estimating and balancing the effort between members, and listing the expected outcome of each issue. 
+                  Grouping the issues into **5 milestones, one per week**, so that the project progressed step by step in a logical order.                                                    | GitHub issues and milestones |
+| **Research** | Writing summary notes on the technical knowledge needed before starting a task, and recommending documentation and articles to read (see [References](#references)).         | Infrastructure, authentication, database, real-time, i18n |
+| **Learning** | Testing the knowledge we had acquired by asking us questions, helping us work out the answers, and widening the topic to understand its stakes beyond the project itself 
+                (e.g. security trade-offs, alternatives to the chosen technology).                                                                                                            | All modules, preparation of the evaluation |
+| **Code review** | Pointing out blocking issues and omissions (bugs, security gaps, unhandled edge cases, subject requirements) and suggesting possible solutions, which the author then chose,
+                     adapted and implemented.                                                                                                                                                 | Pull requests before peer review |
+| **Project follow-up** | Gathering the status of the project and of the remaining tasks; helping to identify priorities (merge order, modules to secure) and to make technical trade-offs.   | Weekly follow-up, merge planning |
+| **README** | Preparing summary material by collecting, from the Git history, the merged pull requests and the GitHub wiki, the work done by each developer. 
+                This produced a **working draft** that each developer then completed and amended according to their own work and knowledge.                                                   | Team Information, Modules, Individual Contributions, References |
 
 ---
 
