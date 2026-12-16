@@ -173,7 +173,7 @@ function Auth() {
           {/* Onglets  Sign In / Register */}
           <div
             className="mt-6 grid grid-cols-2 gap-2 rounded-lg bg-indigo-950
-        p-1 w-150 mx-auto max-w-md papyrus:bg-raised"
+        p-1 w-full mx-auto max-w-md papyrus:bg-raised"
           >
             <Button
               type="button"
