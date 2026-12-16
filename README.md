@@ -376,27 +376,27 @@ erDiagram
 - **Implementation:** XP and levels, 12 achievements, XP leaderboard; stored in the database and shown with progress bars and an end-of-game rewards summary.
 - **Member(s):** rafeger
 
-#### Spectator mode (Minor) — _to confirm_
+#### Spectator mode (Minor) 
 
 - **Implementation:** during a tournament, the players of the room watch the current duel live. To claim the module: check that any user can watch an ongoing game.
 - **Member(s):** ankim
 
-#### Standard user management (Major) — _in progress_
+#### Standard user management (Major) 
 
 - **Implementation:** editable profile, avatar upload with a default avatar, profile page; friends and online status in progress (#36).
 - **Member(s):** rafeger (avatar), thhuynh (profile page), lzannis (profile API, friends)
 
-#### Allow users to interact (Major) — _in progress_
+#### Allow users to interact (Major)
 
 - **Implementation:** basic chat scoped to the game room, profile pages, friends system — all three required.
 - **Member(s):** thhuynh, jodde (chat), lzannis (friends)
 
-#### Multiple languages (Minor) — _in progress_
+#### Multiple languages (Minor) 
 
 - **Implementation:** react-i18next, English / French / Korean (+ Persian), language switcher; all user-facing text must be translatable.
 - **Member(s):** thhuynh, jodde
 
-#### Right-to-left language support (Minor) — _in progress_
+#### Right-to-left language support (Minor) 
 
 - **Implementation:** Persian; `dir="rtl"` set on `<html>` when the language changes; logical Tailwind classes (`start` / `end`, `ps` / `pe`…) so the whole layout is mirrored, not only the text.
 - **Member(s):** jodde
@@ -552,19 +552,36 @@ erDiagram
 ### ankim
 
 - **Contributed to:**
-  - [CI] GitHub Actions: lint, build, dependency audit (#65)
-  - [Database] Prisma schema v1 and migrations (#69)
-  - [Data] OpenTDB question import and offline snapshot (#75)
-  - [Game] Rooms / lobbies management (#96)
-  - [Tournament] Tournament system and spectator mode (#114)
-  - [Backend] NestJS backend skeleton (#6) _(to confirm)_
-  - [Demo] Demo data for the evaluation _(in progress)_
+- [Infra] CI/CD Github Workflows: clean continuous integration
+- [Backend] NestJS Skeleton
+- [Data] Importation of OpenTDB via API
+- [Data] Creation and establishment of Prisma + schemas
+- [Backend] Creation of rooms + implementation
+- [Backend] Creation of tournament logic
 
-- **Challenges & solutions:** _(to complete)_
-  - **[Data] Question import**
-    - OpenTDB rate limits → questions imported once into a JSON snapshot (5,296 questions, 24 categories) and seeded into the database at launch: no external call during a game
-  - **[Tournament]**
-    - bracket logic written as pure, tested functions (4 or 8 players, third-place match, walkovers, tied duels replayed); stale tournaments cancelled when the server restarts
+- **Challenges & solutions:** <...>
+
+[Infra] CI/CD GitHub Workflows: clean continuous integration
+- GitHub Actions on every push/PR: backend, frontend and Docker jobs.
+- Clean install, lint, build, tests and a security audit.
+[Backend] NestJS Skeleton
+- NestJS app split into modules (auth, users, game, events, stats… -- created after, using the base).
+- Shared Prisma service, config, REST + WebSockets, runs in Docker.
+[Data] Importation of OpenTDB via API technology
+- Script that pulls Open Trivia DB questions and handles the rate limit.
+- Decodes them, adds category/difficulty and saves them for the seed.
+[Data] Creation and establishment of Prisma + schemas
+- Using API technology
+- PostgreSQL schema: users, questions, games, players, answers.
+- Versioned migrations and a seed, so everyone has the same database.
+[Backend] Creation of rooms + implementation
+- Using gateway I.O technology
+- Real-time rooms with a code, public/private, 2–6 players, ready system.
+- Handles disconnects, forfeits and rematches; starts automatically.
+[Backend] Creation of tournament logic
+- Using gateway I.O technology
+- 4-player knockout bracket started by the host.
+- Winners move up automatically, ties replayed, absent players forfeit, "your turn" notice.
 
 ---
 
