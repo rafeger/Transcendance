@@ -185,7 +185,11 @@ Roles were not fixed boxes: they evolved with the phases of the project and each
 
 ### Database
 
-- **<DBMS>** — <why this choice>
+- **<Prisma ORM, POSTGRESQL >** — <why>
+Prisma is an open-source Object-Relational Mapping made specifically for Node.js and TypeScript. Prisma allows for the manipulation of databases (PostgreSQL) with typed code. 
+We describe our models and relations in a file (`schema.prisma`) and then Prisma generates a typed client (`Prisma Client`) to read and write the data. Because the technical stack used for this project is composed of TypeScript, we decided to use this database framework. 
+
+PostgreSQL is a free, open-source, object-relational database system for strict SQL compliance. It is widely used as a default backend for web and mobile app, analytics, and hybrid workloads -- which made it an obvious selection for this project. 
 
 ### Other technologies & libraries
 
