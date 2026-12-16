@@ -185,21 +185,24 @@ make demo
 
 ## Project Management
 
-| Login       | Role(s)                         | Responsibilities 
-| -----       | --------------------------------| 
-| **rafeger** | **Product Owner** · Developer   | Wrote the product backlog and prioritised features; set up the GitHub project and the Git environment (monorepo, team conventions); organised the first team meetings. 
-| **jodde**   | **Project Manager** · Developer | Kept meetings regular; tracked progress and deadlines and reminded the team of the project status; took over the schedule and task distribution when deadlines got tighter; managed blockers and the merge order. Designed the infrastructure (Docker / Podman, Makefile, HTTPS). 
-| **lzannis** | **Tech Lead** · Developer       | Ensured the technical consistency of the project: arbitrated technical choices between members, coordinated the shared parts of the code and resolved merge conflicts between branches, guided interface choices. 
-| **ankim**   | **Developer**                   | Data and game-room backend: database schema and migrations (Prisma), OpenTDB question import, rooms / lobbies, tournament system; continuous integration (GitHub Actions); demo data for the evaluation. 
-| **thhuynh** | **Developer**                   | Frontend: React application skeleton, profile, lobby / waiting room and statistics pages; internationalization (English / French / Korean); room chat interface. 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Login       | Role(s)                                    | Responsibilities |
+| -----       | -----------------                          | ---------------- |
+| **rafeger** | **Product Owner** · Developer   | Wrote the product backlog and prioritised features; set up the GitHub project and the Git environment (monorepo, team conventions); organised the first team meetings. |
+| **jodde**   | **Project Manager** · Developer | Kept meetings regular; tracked progress and deadlines and reminded the team of the project status; took over the schedule and task distribution when deadlines got tighter; managed blockers and the merge order. Designed the infrastructure (Docker / Podman, Makefile, HTTPS). |
+| **lzannis** | **Tech Lead** · Developer       | Ensured the technical consistency of the project: arbitrated technical choices between members, coordinated the shared parts of the code and resolved merge conflicts between branches, guided interface choices. |
+| **ankim**   | **Developer**                   | Data and game-room backend: database schema and migrations (Prisma), OpenTDB question import, rooms / lobbies, tournament system; continuous integration (GitHub Actions); demo data for the evaluation. |
+| **thhuynh** | **Developer**                   | Frontend: React application skeleton, profile, lobby / waiting room and statistics pages; internationalization (English / French / Korean); room chat interface. |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Roles were not fixed boxes: they evolved with the phases of the project and each member's availability, and relied on everyone's technical and interpersonal strengths. This flexibility is what kept the team together.
+
 ---
 
 ### Work organization
 
 - **Task distribution:** by feature — one GitHub issue per task, with its expected outcome, assigned to one member; issues grouped into **5 weekly milestones** so the project progressed step by step.
-- **Meetings:** _(to fill: frequency, format)_ — started by rafeger, then kept regular by jodde (PM).
+- **Meetings:** — started by rafeger (PO), then kept regular by jodde (PM) - once or twice a week, on line at the beginning then live.
 - **Roles over time:** rafeger launched the project organisation and the first meetings, then focused on the product backlog (PO). As deadlines got closer, jodde took over the project management (PM): meeting rhythm, schedule, task distribution and merge planning.
 - **Technical choices:** the stack (React + NestJS) was chosen together; jodde designed the infrastructure (containers, Makefile, HTTPS); lzannis, as Tech Lead, kept the overall technical consistency and arbitrated choices between members.
 - **Git workflow:** one branch per issue (`<issue-number>-<issue-title>`) → Pull Request reviewed by at least one other member → **Squash and merge** into `main`. Commit messages follow `CONTRIBUTING.md` (`type(scope): description (#issue)`). CI (GitHub Actions) runs lint, build and a dependency audit on every PR.
@@ -466,12 +469,11 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
 | Continuous integration                  | Lint, build, tests and dependency audit on every pull request                                                                                                   | ankim                                                              |
 | Demo data                               | `make demo` creates demo accounts and data for the evaluation                                                                                                   | ankim                                                              |
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
----
 
 ## Modules
 
-| Module                                                              | Type  |Pts| Member(s)                 | Status 
-| --------------------------------------------------------------------| ----  | - | --------------------------| 
+| Module                                                              | Type  | Pts | Member(s)                 | Status |
+| ------------------------------------------------------------------- | ----- | --- | ------------------------- | ------ |
 | Use a framework for both the frontend and backend (React + NestJS)  | Major | 2 | team                      | ✅ 
 | Real-time features with WebSockets (Socket.IO)                      | Major | 2 | lzannis, rafeger, ankim   | ✅ 
 | Complete web-based game (real-time multiplayer quiz)                | Major | 2 | rafeger, ankim, thhuynh   | ✅ 
@@ -489,9 +491,8 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
 | Standard user management and authentication                         | Major | 2 | rafeger, thhuynh, lzannis | ✅ 
 | Allow users to interact with other users (chat, profile, friends)   | Major | 2 | thhuynh, jodde, lzannis   | ✅ 
 | Support for multiple languages (≥ 3)                                | Minor | 1 | thhuynh, jodde            | ✅ 
-| Right-to-left (RTL) language support (Persian)                      | Minor | 1 | jodde                     | ✅ 
-
-| **Total** | | **25** merged | | |
+| Right-to-left (RTL) language support (Persian)                      | Minor | 1 | jodde                     | ✅ |
+| **Total**                                                           |       | **25** merged |                           |        |
 
 > **Points rule (subject):** 14 points are required; points above 14 only count as a bonus, **5 points maximum**.
 
@@ -741,9 +742,9 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
   - [Users] Profile API and pages rework (#90, #92, #93)
   - [Game] Client-side disconnection and reconnection (#102)
   - [Docs] Wiki pages (explanations + tests) for issues #8, #18, #24, #25, #35
-  - [Social] Friends system and online status _(in progress)_
+  - [Social] Friends system and online status
 
-- **Challenges & solutions:** _(to complete)_
+- **Challenges & solutions:**
   - **[Real-time] Authenticated gateway**
     - JWT read from the HttpOnly cookie at the WebSocket handshake; a socket registry handles several tabs for the same user
   - **[Auth] Frontend forms**
@@ -754,6 +755,9 @@ conditions) lives in the code (`backend/src/progression/progression.ts`); the da
     - keep track of all the changes from the Profile, and update the Player Profile in the Room in real time.
   - **[Backend] Profile**
     - Set up the private Profile of a player with the informations logged during the subscription
+  - **Experience**:
+    - NestJS (Backend): The strict folder hierarchy and module interconnections initially required an adaptation period to understand how controllers, services, and providers wire together. Once understoods, I really appreciated the hierarchy of it, which made it easier to keep track of my mates changes, or link modules together like USERS, FRIENDS and EVENTS and GAMES. 
+    - React (Frontend): Getting started was much faster, though it took more practice to fully grab the modularity of the Context system. What stood out most to me was component versatility and the ability to dynamically update styles and UI states across the entire application from reusable building blocks.
 
 ### ankim
 
