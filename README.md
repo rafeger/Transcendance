@@ -185,6 +185,7 @@ make demo
 
 ## Project Management
 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Login       | Role(s)                         | Responsibilities 
 | -----       | --------------------------------| 
 | **rafeger** | **Product Owner** · Developer   | Wrote the product backlog and prioritised features; set up the GitHub project and the Git environment (monorepo, team conventions); organised the first team meetings. 
@@ -192,6 +193,7 @@ make demo
 | **lzannis** | **Tech Lead** · Developer       | Ensured the technical consistency of the project: arbitrated technical choices between members, coordinated the shared parts of the code and resolved merge conflicts between branches, guided interface choices. 
 | **ankim**   | **Developer**                   | Data and game-room backend: database schema and migrations (Prisma), OpenTDB question import, rooms / lobbies, tournament system; continuous integration (GitHub Actions); demo data for the evaluation. 
 | **thhuynh** | **Developer**                   | Frontend: React application skeleton, profile, lobby / waiting room and statistics pages; internationalization (English / French / Korean); room chat interface. 
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Roles were not fixed boxes: they evolved with the phases of the project and each member's availability, and relied on everyone's technical and interpersonal strengths. This flexibility is what kept the team together.
 ---
