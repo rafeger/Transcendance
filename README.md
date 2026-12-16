@@ -70,26 +70,25 @@ The OAuth callback URL is built automatically from the address you open in the b
    - **Description:** Quiz game for ft_transcendence
    - **Application type:** 42 Pedagogical Project
    - **Website:** `https://localhost:8443` (or `https://<MACHINE_IP>:8443`)
-   - **Redirect URI:** `https://localhost:8443/api/auth/42/callback`
      _(42 allows several — also add `https://<MACHINE_IP>:8443/api/auth/42/callback` for remote access)_
 
 
 3. **Fill in .env file**  with credentials
-
-| Variable              | Description                | Example                                                                                |
-| --------------------- | -------------------------- | -------------------------------------------------------------------------------------- |
-| `NODE_ENV`            | Backend environment        | `production` (keep the default)                                                        |
-| `PORT`                | Backend port inside the container | `3000` (keep the default)                                                       |
-| `POSTGRES_USER`       | Database user              | `<user>`                                                                               |
-| `POSTGRES_PASSWORD`   | Database password          | 'openssl rand -hex 16'    (generate secret according to the security requirements)     |
-| `POSTGRES_DB`         | Database name              | `transcendance`                                                                        |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Variable              | Description                | Example                                                                                                                                                          |
+| --------------------- | -------------------------- | -----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `NODE_ENV`            | Backend environment        | `production` (keep the default)                                                                                                                                  |
+| `PORT`                | Backend port inside the container | `3000` (keep the default)                                                                                                                                 |
+| `POSTGRES_USER`       | Database user              | `<user>`                                                                                                                                                         |
+| `POSTGRES_PASSWORD`   | Database password          | 'openssl rand -hex 16'    (generate secret according to the security requirements)                                                                               |
+| `POSTGRES_DB`         | Database name              | `transcendance`                                                                                                                                                  |
 | `DATABASE_URL`        | Connection string used by Prisma — **must repeat the same user, password and database name** as above | `postgresql://<user>:<password>@db:5432/transcendance` (`db` = database service name) |
-| `VITE_API_URL`        | Backend URL for the frontend in dev mode | `http://localhost:3000` (keep the default)                                |
-| `JWT_SECRET`          | Secret used to sign tokens | 'openssl rand -base64 32' (generate secret according to the security requirements)     |
-| `TWOFA_ENC_KEY`       | Key encrypting the 2FA (TOTP) secrets — 32 bytes, base64 | 'openssl rand -base64 32' (required: the backend refuses to start without it) |
-| `OAUTH_CLIENT_ID`     | 42 app UID                 | `u-s4t2ud-...` (provided by 42, never self-generated)                                  |
-| `OAUTH_CLIENT_SECRET` | 42 app secret              | `s-s4t2ud-…`   (provided by 42, never self-generated)                                  |
-
+| `VITE_API_URL`        | Backend URL for the frontend in dev mode | `http://localhost:3000` (keep the default)                                                                                                         |
+| `JWT_SECRET`          | Secret used to sign tokens | 'openssl rand -base64 32' (generate secret according to the security requirements)                                                                               |
+| `TWOFA_ENC_KEY`       | Key encrypting the 2FA (TOTP) secrets — 32 bytes, base64 | 'openssl rand -base64 32' (required: the backend refuses to start without it)                                                      |
+| `OAUTH_CLIENT_ID`     | 42 app UID                 | `u-s4t2ud-...` (provided by 42, never self-generated)                                                                                                            |
+| `OAUTH_CLIENT_SECRET` | 42 app secret              | `s-s4t2ud-…`   (provided by 42, never self-generated)                                                                                                            |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 > ⚠️ Never commit the `.env` file. Only `.env.example` is versioned.
 
 ### Run the programm
@@ -409,23 +408,41 @@ erDiagram
 ### rafeger
 
 - **Contributed to:**
-  - [Project] Monorepo initialisation and team conventions (#53), README skeleton (#64)
-  - [Game] Quiz rules and real-time protocol specification — `GAME_SPEC.md` (#63)
-  - [UI] Design system: Tailwind theme tokens and reusable components (#71); papyrus theme, account menu and logout (#117)
-  - [Legal] First drafts of the Privacy Policy and Terms of Service pages (#76)
+  - [Project] Monorepo setup and team conventions (formatting rules, GitHub issue template, Prettier), README skeleton (#53, #64, #73)
+  - [Game] Quiz rules and WebSocket protocol specification — `GAME_SPEC.md` (#63)
+  - [UI] Design system: Tailwind theme tokens (light / dark), reusable components, `/dev/ui` catalogue (#71)
+  - [UI] Papyrus theme (default theme) and account menu (#117)
   - [Users] Avatar upload with a default avatar (#84)
-  - [Game] Server-authoritative game engine (#98) and game screen: questions, timer, ranking (#99)
-  - [Stats] Stats API: history and leaderboard (#105)
-  - [Gamification] XP, levels and achievements (#118)
+  - [Real-time] Socket tied to the session: opened at login, reset when the account changes, closed at logout (#87)
+  - [Game] Server-authoritative game engine and game gateway: full game, disconnections, forfeits, reconnection, rematch, results saved to the database (#98)
+  - [Game] Game screen: question, answers, timer, reveal, scoreboard (#99)
+  - [Game] Game customization: time per question, 50/50 and freeze power-ups (#105)
+  - [Stats] Statistics API, match history and leaderboard, stats page wired to real data (#105)
+  - [Gamification] XP, levels and achievements, end-of-game rewards, XP leaderboard (#118)
+  - [Legal] Privacy Policy and Terms of Use in 4 languages
+  - [Quality] Load test with 30–50 simultaneous players and race-condition fixes
+  - [i18n] Last hard-coded texts translated, achievement names in notifications
 
-- **Challenges & solutions:** _(to complete)_
-  - **[Game] Server-authoritative engine**
-    - the game session is a pure class (no socket, no database): it receives the players and the questions, emits through a callback and reads time from an injected clock → fully unit-testable without waiting
-    - anti-cheat: the correct answer only leaves the server at the reveal; deadlines and points are computed from server time
-  - **[UI] Themes**
-    - colours defined as tokens (CSS variables) switched by a class on `<html>`: components never need to know the active theme; contrast checked against WCAG AA (`docs/THEMES.md`)
-  - **[Gamification] XP and achievements**
-    - rewards saved in the same transaction as the game results; idempotent (a game is only saved once, even if two calls race)
+- **Challenges & solutions:**
+  - **Server-authoritative game engine**
+    - the server owns the timer, the scoring and the ranking; the client only sends the chosen answer
+    - the correct answer is only sent at the reveal; answers removed by a 50/50 are only sent to that player
+    - pure `GameSession` engine with an injectable clock: deterministic tests without real timers
+    - score based on the remaining time (`base × (0.5 + 0.5 × remaining / duration)`), with a 300 ms grace for network latency
+  - **Disconnections**
+    - 15 s grace period during a game, then forfeit; `session:sync` puts a reloaded tab back into its game
+    - games still running at shutdown are cancelled, and leftover ones are cleaned up at startup
+  - **Saving results safely**
+    - one transaction: game `FINISHED`, per-player results, totals, XP and achievements
+    - idempotent: `updateMany … WHERE status = 'IN_PROGRESS'`, so a game can only be saved once
+    - an achievement can only be unlocked once (composite primary key `(userId, code)`)
+  - **Avatar upload**
+    - file type checked on the magic bytes, 2 MB max, random file names, default avatar when none is set
+  - **Design system and themes**
+    - colours defined once as Tailwind tokens, with `dark:` and `papyrus:` custom variants: no hard-coded colours in components
+  - **Concurrency (load test)**
+    - script simulating 30–50 players: last-seat races, duplicate answers, disconnection bursts, crossed friend requests, then a database consistency check
+    - found 8 failing checks out of 16; fixed with a Postgres advisory lock on each friend pair, conditional updates instead of read-then-write, and cancelling a game whose room empties while it starts: 16/16```
 
 ### thhuynh
 
