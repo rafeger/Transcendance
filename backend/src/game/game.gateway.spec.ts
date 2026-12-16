@@ -61,9 +61,8 @@ describe('GameGateway', () => {
 
   const mockResults = {
     cancelStaleGames: vi.fn().mockResolvedValue(undefined),
-    cancelGame: vi.fn().mockResolvedValue(undefined),
+    cancel: vi.fn().mockResolvedValue(undefined),
     save: vi.fn().mockResolvedValue(undefined),
-    saveGame: vi.fn().mockResolvedValue(undefined),
   };
 
   const mockTournaments = {
@@ -171,6 +170,7 @@ describe('GameGateway', () => {
       expect(mockEvents.emitRoomState).toHaveBeenCalledWith(room);
       expect(mockEvents.emitLobbyRooms).toHaveBeenCalled();
       expect(GameSession.prototype.start).toHaveBeenCalledTimes(1);
+      expect(mockResults.cancel).not.toHaveBeenCalled();
     });
 
     it('rouvre le salon et retourne QUESTIONS_UNAVAILABLE si pas assez de questions', async () => {
@@ -188,7 +188,7 @@ describe('GameGateway', () => {
       expect(mockRooms.reopen).toHaveBeenCalledWith('ROOM1');
     });
 
-    it('rouvre le salon et retourne NOT_ENOUGH_PLAYERS si un joueur a quitté pendant la préparation', async () => {
+    it('rouvre le salon, annule la partie créée et retourne NOT_ENOUGH_PLAYERS si un joueur a quitté pendant la préparation', async () => {
       const room = makeRoom();
       mockRooms.startByCode.mockReturnValue(room);
       mockSetup.prepare.mockResolvedValue({ gameId: 101, questions: DUMMY_QUESTIONS });
@@ -202,6 +202,24 @@ describe('GameGateway', () => {
 
       expect(res).toEqual({ ok: false, code: 'NOT_ENOUGH_PLAYERS' });
       expect(mockRooms.reopen).toHaveBeenCalledWith('ROOM1');
+      // la partie déjà créée en base ne reste pas IN_PROGRESS (test de charge)
+      expect(mockResults.cancel).toHaveBeenCalledWith(101);
+      expect(GameSession.prototype.start).not.toHaveBeenCalled();
+    });
+
+    it('salon vidé pendant la préparation : partie annulée en base (test de charge)', async () => {
+      mockRooms.startByCode.mockReturnValue(makeRoom());
+      mockSetup.prepare.mockResolvedValue({
+        gameId: 101,
+        questions: DUMMY_QUESTIONS,
+      });
+      mockRooms.getRoom.mockReturnValue(null); // tout le monde est parti
+
+      const res = await gateway.startRoom('ROOM1');
+
+      expect(res).toEqual({ ok: false, code: 'NOT_ENOUGH_PLAYERS' });
+      expect(mockResults.cancel).toHaveBeenCalledWith(101);
+      expect(GameSession.prototype.start).not.toHaveBeenCalled();
     });
   });
 

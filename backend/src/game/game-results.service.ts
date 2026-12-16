@@ -51,7 +51,13 @@ export class GameResultsService {
     const rewards = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.game.updateMany({
         where: { id: result.gameId, status: 'IN_PROGRESS' },
-        data: { status: 'FINISHED', endedAt },
+        data: {
+          status: 'FINISHED',
+          endedAt,
+          // recalculé sur les joueurs vraiment en partie : des joueurs ont
+          // pu partir pendant la préparation (test de charge)
+          mode: result.ranking.length === 2 ? 'DUEL' : 'MULTIPLAYER',
+        },
       });
       if (count === 0) return null;
 
