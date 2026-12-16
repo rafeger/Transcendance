@@ -33,6 +33,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   // connection state
   const [isConnected, setIsConnected] = useState<boolean>(socket.connected);
+  const [isReconnecting, setIsReconnecting] = useState<boolean>(false);
   const [isSynced, setIsSynced] = useState(false);
   // state rooms
   const [rooms, setRooms] = useState<RoomSummary[]>([]);
@@ -71,12 +72,20 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     }
     function onConnect() {
       setIsConnected(true);
+      setIsReconnecting(false);
       sync();
     }
 
-    function onDisconnect() {
+    function onDisconnect(reason: string) {
       setIsSynced(false);
       setIsConnected(false); // déclenche bandeau "Reconnection..."
+
+      if (reason !== 'io client disconnect') {
+        setIsReconnecting(true);
+      }
+      else {
+        setIsReconnecting(false);
+      }
     }
 
     function onRoomState(room: RoomState) {
@@ -171,6 +180,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         currentRoom: user ? currentRoom : null,
         syncedGame: user ? syncedGame : null,
         isSynced: user ? isSynced : false,
+        isReconnecting: user ? isReconnecting : false,
         createRoom,
         joinRoom,
         leaveRoom,
