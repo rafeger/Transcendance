@@ -186,17 +186,13 @@ make demo
 ## Project Management
 
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-| Login       | Role(s) | Responsibilities |
-| -----       | ------- | ---------------- |
+| Login       | Role(s)                          | Responsibilities |
+| -----       | -------                         | ---------------- |
 
 | **rafeger** | **Product Owner** · Developer   | Wrote the product backlog and prioritised features; set up the GitHub project and the Git environment (monorepo, team conventions); organised the first team meetings. |
-
 | **jodde**   | **Project Manager** · Developer | Kept meetings regular; tracked progress and deadlines and reminded the team of the project status; took over the schedule and task distribution when deadlines got tighter; managed blockers and the merge order. Designed the infrastructure (Docker / Podman, Makefile, HTTPS). |
-
 | **lzannis** | **Tech Lead** · Developer       | Ensured the technical consistency of the project: arbitrated technical choices between members, coordinated the shared parts of the code and resolved merge conflicts between branches, guided interface choices. |
-
 | **ankim**   | **Developer**                   | Data and game-room backend: database schema and migrations (Prisma), OpenTDB question import, rooms / lobbies, tournament system; continuous integration (GitHub Actions); demo data for the evaluation. |
-
 | **thhuynh** | **Developer**                   | Frontend: React application skeleton, profile, lobby / waiting room and statistics pages; internationalization (English / French / Korean); room chat interface. |
 
 
