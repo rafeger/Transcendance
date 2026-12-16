@@ -1,0 +1,241 @@
+{
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "updated": "Dernière mise à jour : %DATE%",
+    "intro": [
+      "QuizArena est un site de quiz multijoueur créé par une équipe d'étudiants dans le cadre du projet ft_transcendence de l'école 42 Paris. C'est un projet pédagogique gratuit et non commercial.",
+      "Cette page explique quelles données personnelles QuizArena traite, pourquoi, qui peut les voir, combien de temps elles sont gardées et comment exercer vos droits, conformément au Règlement général sur la protection des données (RGPD)."
+    ],
+    "sections": [
+      {
+        "title": "1. Responsable du traitement",
+        "content": [
+          "Le responsable du traitement est l'équipe d'étudiants qui développe et fait fonctionner QuizArena.",
+          "Pour nous contacter au sujet de cette politique ou de vos données, passez par la [page du projet](project:). N'y publiez aucune information personnelle : demandez simplement un contact privé, et un membre de l'équipe vous répondra."
+        ]
+      },
+      {
+        "title": "2. Données collectées",
+        "content": [
+          "Nous ne collectons que ce dont le site a besoin pour fonctionner.",
+          {
+            "table": {
+              "head": ["Donnée", "Origine", "Qui peut la voir"],
+              "rows": [
+                ["Adresse email", "Vous, à l'inscription (ou votre compte 42)", "Vous seul"],
+                ["Mot de passe", "Vous, à l'inscription. Nous n'en gardons qu'une empreinte Argon2id, jamais le mot de passe lui-même", "Personne"],
+                ["Pseudo", "Vous (ou votre login 42)", "Les joueurs connectés"],
+                ["Bio et avatar (facultatifs)", "Vous, sur votre page de profil", "Les joueurs connectés"],
+                ["Identifiant de compte 42", "42, si vous vous connectez avec 42", "Personne"],
+                ["Double authentification (facultative)", "Créée quand vous l'activez : un secret chiffré (AES-256-GCM) et des codes de secours hachés", "Personne"],
+                ["Résultats de parties", "Le serveur de jeu : score, bonnes réponses, temps de réponse, classement, abandons, parties et tournois joués", "Les joueurs connectés (historique, statistiques, classement)"],
+                ["Progression", "Calculée à partir de vos parties : XP, niveau, succès et date de déblocage", "Les joueurs connectés"],
+                ["Amis", "Vos demandes d'ami et vos amitiés", "Vous et l'autre joueur concerné"],
+                ["Statut en ligne", "Calculé en direct (en ligne, en partie, hors ligne), jamais enregistré", "Vos amis"],
+                ["Messages du chat", "Vous, dans un salon de jeu. Ils sont transmis en direct aux joueurs du salon et ne sont jamais enregistrés", "Les joueurs du même salon"]
+              ]
+            }
+          },
+          "Nous ne collectons aucune donnée sensible, aucune donnée de paiement ni de localisation, et nous n'utilisons aucun outil de publicité ou de mesure d'audience."
+        ]
+      },
+      {
+        "title": "3. Pourquoi nous les utilisons",
+        "content": [
+          {
+            "list": [
+              "**Créer votre compte, vous connecter et le protéger** (mot de passe, double authentification, connexion avec 42) : c'est nécessaire pour fournir le service que vous demandez (art. 6.1.b du RGPD).",
+              "**Faire fonctionner les parties et les fonctions sociales** (salons, scores, classement, succès, amis, chat, statut en ligne) : également nécessaire pour fournir le service (art. 6.1.b du RGPD).",
+              "**Protéger le site contre les abus** (limitation des tentatives de connexion répétées, prévention de la triche, journaux techniques) : notre intérêt légitime à garder le service sûr (art. 6.1.f du RGPD)."
+            ]
+          },
+          "Vos données ne sont jamais vendues, jamais utilisées à des fins publicitaires et jamais transmises à quiconque pour son propre usage."
+        ]
+      },
+      {
+        "title": "4. Cookies et stockage dans le navigateur",
+        "content": [
+          "QuizArena n'utilise aucun cookie publicitaire ou de suivi : il n'a donc pas besoin de vous demander votre consentement. Il ne stocke que ce qui est nécessaire au fonctionnement du site :",
+          {
+            "list": [
+              "**access_token** (cookie) : vous garde connecté. Il est HttpOnly (le JavaScript de la page ne peut pas le lire), Secure (envoyé uniquement en HTTPS) et SameSite=Lax. Il expire au bout d'1 heure, ou de 5 minutes pendant la vérification de votre code de double authentification.",
+              "**Cookie de connexion avec 42** : protège l'aller-retour vers 42 contre les falsifications. Il expire au bout de 5 minutes.",
+              "**Thème et langue** (dans le stockage local de votre navigateur) : retiennent vos choix d'affichage. Ils ne quittent jamais votre appareil."
+            ]
+          },
+          "La déconnexion supprime le cookie de session. Vous pouvez aussi tous les effacer à tout moment dans les réglages de votre navigateur."
+        ]
+      },
+      {
+        "title": "5. Destinataires des données",
+        "content": [
+          "Vos données ne sont traitées que par l'équipe de QuizArena, sur le serveur qui fait tourner le projet. Le site ne charge rien depuis d'autres sites (ni polices, ni scripts, ni images externes).",
+          {
+            "list": [
+              "**42** : si vous choisissez « Se connecter avec 42 », vous vous identifiez sur le site de 42, qui nous transmet ensuite votre identifiant 42, votre login et votre adresse email. Nous ne demandons rien d'autre. Sur son site, c'est la politique de confidentialité de 42 qui s'applique.",
+              "**Open Trivia Database** : les questions du quiz viennent de cette base et ont été importées à l'avance. Aucune donnée vous concernant ne lui est jamais envoyée."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "6. Durée de conservation",
+        "content": [
+          {
+            "list": [
+              "**Compte, profil et progression** : tant que votre compte existe.",
+              "**Résultats de parties, succès et amitiés** : supprimés avec votre compte. Les parties jouées avec d'autres restent dans leur historique, sans vos résultats.",
+              "**Statut en ligne et messages du chat** : non conservés. Ils n'existent que pendant que vous êtes connecté.",
+              "**Journaux techniques** (connexions et erreurs) : gardés uniquement pour faire fonctionner et corriger le serveur, 6 mois au plus.",
+              "**À la fin du projet** : la base de données est supprimée, et tous les comptes avec elle."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "7. Sécurité",
+        "content": [
+          {
+            "list": [
+              "Le site n'est servi qu'en HTTPS.",
+              "Les mots de passe et les codes de secours sont hachés avec Argon2id, et le secret de double authentification est chiffré avec AES-256-GCM.",
+              "Le cookie de session est illisible pour le JavaScript de la page, les tentatives de connexion sont limitées et le serveur vérifie chaque requête.",
+              "La double authentification est disponible sur votre page de profil : nous vous conseillons de l'activer."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8. Vos droits",
+        "content": [
+          "Selon le RGPD, vous avez le droit :",
+          {
+            "list": [
+              "d'**accéder** à vos données : la plupart sont sur votre page de profil, et nous pouvons vous en envoyer une copie complète ;",
+              "de les **rectifier** : vous pouvez modifier votre pseudo, votre adresse email, votre bio et votre avatar sur votre page de profil ;",
+              "de les **effacer** : demandez-nous de supprimer votre compte et toutes les données qui y sont liées ;",
+              "d'en **obtenir une copie** dans un format lisible par une machine (portabilité) ;",
+              "de vous **opposer** à leur utilisation, ou de nous demander de la **limiter**."
+            ]
+          },
+          "Pour exercer ces droits, contactez-nous comme indiqué à la section 1. Nous répondons sous un mois, et nous pouvons vous demander de prouver que le compte est bien le vôtre.",
+          "Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la [CNIL](https://www.cnil.fr), l'autorité française de protection des données."
+        ]
+      },
+      {
+        "title": "9. Mineurs",
+        "content": [
+          "QuizArena s'adresse aux personnes de 15 ans et plus. Avant 15 ans, il faut l'accord d'un parent ou d'un représentant légal pour créer un compte."
+        ]
+      },
+      {
+        "title": "10. Modifications de cette politique",
+        "content": [
+          "Nous pouvons mettre à jour cette politique quand le site évolue. La date en haut de la page indique la dernière version. Si un changement modifie sensiblement l'utilisation de vos données, nous l'annoncerons sur le site.",
+          "Voir aussi nos [Conditions d'utilisation](/terms)."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Conditions d'utilisation",
+    "updated": "Dernière mise à jour : %DATE%",
+    "intro": [
+      "Ces conditions encadrent l'utilisation de QuizArena, un site de quiz multijoueur créé par des étudiants dans le cadre du projet ft_transcendence de l'école 42 Paris. Le service est gratuit et non commercial.",
+      "En créant un compte ou en utilisant le site, vous acceptez ces conditions. Si vous ne les acceptez pas, merci de ne pas utiliser QuizArena."
+    ],
+    "sections": [
+      {
+        "title": "1. Le service",
+        "content": [
+          "QuizArena permet de jouer à des quiz en temps réel contre d'autres joueurs : salons publics ou privés de 2 à 6 joueurs, tournois en duels, classement, XP, niveaux et succès, liste d'amis et chat dans les salons de jeu.",
+          "Le service peut évoluer à tout moment, au fil du projet."
+        ]
+      },
+      {
+        "title": "2. Votre compte",
+        "content": [
+          {
+            "list": [
+              "Vous pouvez créer un compte avec une adresse email et un mot de passe, ou vous connecter avec votre compte 42.",
+              "Vous devez avoir au moins 15 ans, ou l'accord d'un parent ou d'un représentant légal.",
+              "Les informations que vous donnez doivent être exactes, et votre pseudo ne doit pas usurper l'identité de quelqu'un.",
+              "Gardez votre mot de passe secret : vous êtes responsable de ce qui est fait avec votre compte. Activez la double authentification pour mieux le protéger.",
+              "Si vous pensez que quelqu'un d'autre utilise votre compte, changez votre mot de passe et contactez-nous."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "3. Règles de conduite",
+        "content": [
+          "En utilisant QuizArena, vous vous engagez à ne pas :",
+          {
+            "list": [
+              "publier de contenu injurieux, haineux, discriminatoire, harcelant, violent ou sexuel, que ce soit dans le chat ou dans votre pseudo, votre bio ou votre avatar ;",
+              "inonder le chat de messages ou harceler d'autres joueurs ;",
+              "tricher : jouer avec des bots, des scripts ou tout outil automatisé, ou utiliser plusieurs comptes pour gonfler votre score, votre XP ou votre classement ;",
+              "profiter d'un bug au lieu de le signaler ;",
+              "tenter d'accéder aux comptes ou aux données d'autres personnes, attaquer, surcharger ou perturber le service, ou contourner ses mesures de sécurité."
+            ]
+          },
+          "Merci de signaler tout bug ou abus à l'équipe (voir la section 10)."
+        ]
+      },
+      {
+        "title": "4. Parties, scores et récompenses",
+        "content": [
+          {
+            "list": [
+              "Les scores, classements, XP, niveaux et succès sont calculés par le serveur, qui fait seul référence.",
+              "Si vous perdez la connexion pendant une partie, vous avez 15 secondes pour revenir. Au-delà, ou si vous quittez le salon, vous abandonnez : vos bonnes réponses comptent toujours, mais vous ne pouvez pas gagner la partie.",
+              "En cas de bug ou de triche, l'équipe peut corriger ou annuler des résultats.",
+              "Les points, l'XP et les succès n'ont aucune valeur monétaire et ne peuvent pas être échangés."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "5. Vos contenus",
+        "content": [
+          "Vous restez propriétaire de ce que vous publiez (pseudo, bio, avatar, messages du chat). Vous autorisez QuizArena à l'afficher aux autres joueurs, uniquement pour fournir le service. Vous devez détenir les droits sur les images que vous envoyez, et vous êtes responsable de ce que vous publiez.",
+          "Les messages du chat ne sont pas enregistrés : ils sont seulement transmis aux joueurs du même salon."
+        ]
+      },
+      {
+        "title": "6. Modération et sanctions",
+        "content": [
+          "Si vous ne respectez pas ces conditions, l'équipe peut, selon la gravité, retirer le contenu en cause, changer un pseudo inapproprié, annuler des résultats, ou suspendre ou supprimer votre compte. Sauf urgence, nous vous en indiquerons la raison."
+        ]
+      },
+      {
+        "title": "7. Propriété intellectuelle",
+        "content": [
+          "Le code, le design et les textes de QuizArena appartiennent aux membres de l'équipe du projet.",
+          "Les questions du quiz viennent de l'[Open Trivia Database](https://opentdb.com), disponible sous licence [Creative Commons Attribution - Partage dans les mêmes conditions 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Ces questions restent sous cette licence."
+        ]
+      },
+      {
+        "title": "8. Disponibilité et responsabilité",
+        "content": [
+          "QuizArena est un projet étudiant fourni « en l'état », sans garantie de disponibilité ni de continuité. Le service peut être interrompu, modifié ou arrêté à tout moment, notamment à la fin du projet.",
+          "L'équipe fait de son mieux pour que les questions soient exactes et le service sûr, mais ne peut pas garantir l'absence d'erreurs. Elle n'est pas responsable de la perte de données de jeu (scores, statistiques, classements)."
+        ]
+      },
+      {
+        "title": "9. Données personnelles et modification des conditions",
+        "content": [
+          "L'utilisation de vos données est expliquée dans notre [Politique de confidentialité](/privacy).",
+          "Nous pouvons mettre à jour ces conditions. La date en haut de la page indique la dernière version. Si vous continuez à utiliser le site après un changement, vous acceptez la nouvelle version."
+        ]
+      },
+      {
+        "title": "10. Droit applicable et contact",
+        "content": [
+          "Ces conditions sont soumises au droit français.",
+          "Pour toute question, contactez l'équipe via la [page du projet](project:)."
+        ]
+      }
+    ]
+  }
+}

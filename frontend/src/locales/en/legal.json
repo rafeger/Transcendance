@@ -1,0 +1,241 @@
+{
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "Last updated: %DATE%",
+    "intro": [
+      "QuizArena is a multiplayer quiz website created by a team of students as part of the ft_transcendence project at 42 Paris. It is a free, non-commercial educational project.",
+      "This page explains which personal data QuizArena processes, why, who can see it, how long it is kept and how you can exercise your rights under the EU General Data Protection Regulation (GDPR)."
+    ],
+    "sections": [
+      {
+        "title": "1. Who is responsible for your data",
+        "content": [
+          "The data controller is the student team that develops and runs QuizArena.",
+          "To contact us about this policy or about your data, use the [project page](project:). Do not post personal information publicly there: just ask for a private contact and a member of the team will answer you."
+        ]
+      },
+      {
+        "title": "2. What data we collect",
+        "content": [
+          "We only collect what the site needs to work.",
+          {
+            "table": {
+              "head": ["Data", "Where it comes from", "Who can see it"],
+              "rows": [
+                ["Email address", "You, when you sign up (or your 42 account)", "Only you"],
+                ["Password", "You, when you sign up. We only keep an Argon2id hash of it, never the password itself", "Nobody"],
+                ["Username", "You (or your 42 login)", "Signed-in players"],
+                ["Bio and avatar (optional)", "You, on your profile page", "Signed-in players"],
+                ["42 account identifier", "42, if you sign in with 42", "Nobody"],
+                ["Two-factor authentication (optional)", "Created when you turn it on: an encrypted secret (AES-256-GCM) and hashed recovery codes", "Nobody"],
+                ["Game results", "The game server: score, correct answers, answer times, rank, forfeits, games and tournaments played", "Signed-in players (history, statistics, leaderboard)"],
+                ["Progression", "Computed from your games: XP, level, achievements and the date they were unlocked", "Signed-in players"],
+                ["Friends", "Your friend requests and friendships", "You and the other player concerned"],
+                ["Online status", "Computed live (online, in game, offline), never stored", "Your friends"],
+                ["Chat messages", "You, in a game room. They are sent live to the players of the room and never stored", "Players in the same room"]
+              ]
+            }
+          },
+          "We do not collect any sensitive data, payment data or location data, and we use no advertising or audience measurement tool."
+        ]
+      },
+      {
+        "title": "3. Why we use it",
+        "content": [
+          {
+            "list": [
+              "**Creating your account, signing you in and protecting it** (password, two-factor authentication, sign-in with 42): this is necessary to provide the service you ask for (Art. 6(1)(b) GDPR).",
+              "**Running the games and the social features** (rooms, scores, leaderboard, achievements, friends, chat, online status): also necessary to provide the service (Art. 6(1)(b) GDPR).",
+              "**Protecting the site against abuse** (limiting repeated sign-in attempts, preventing cheating, technical logs): our legitimate interest in keeping the service secure (Art. 6(1)(f) GDPR)."
+            ]
+          },
+          "Your data is never sold, never used for advertising and never shared with anyone for their own purposes."
+        ]
+      },
+      {
+        "title": "4. Cookies and browser storage",
+        "content": [
+          "QuizArena uses no advertising or tracking cookie, so it does not need to ask for your consent. It only stores what the site needs to work:",
+          {
+            "list": [
+              "**access_token** (cookie): keeps you signed in. It is HttpOnly (the page's JavaScript cannot read it), Secure (only sent over HTTPS) and SameSite=Lax. It expires after 1 hour, or after 5 minutes while your two-factor code is being checked.",
+              "**Sign-in with 42 cookie**: protects the round trip to 42 against forgery. It expires after 5 minutes.",
+              "**Theme and language** (in your browser's local storage): remember your display choices. They never leave your device."
+            ]
+          },
+          "Signing out deletes the session cookie. You can also delete all of these at any time in your browser settings."
+        ]
+      },
+      {
+        "title": "5. Who receives your data",
+        "content": [
+          "Your data is only processed by the QuizArena team, on the server that runs the project. The site loads nothing from other websites (no external fonts, scripts or images).",
+          {
+            "list": [
+              "**42**: if you choose \"Sign in with 42\", you sign in on 42's website, which then sends us your 42 identifier, login and email address. We ask for nothing else. 42's own privacy policy applies on its website.",
+              "**Open Trivia Database**: the quiz questions come from this database and were imported in advance. No data about you is ever sent to it."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "6. How long we keep it",
+        "content": [
+          {
+            "list": [
+              "**Account, profile and progression**: as long as your account exists.",
+              "**Game results, achievements and friendships**: deleted with your account. Games you played with others stay in their history, without your results.",
+              "**Online status and chat messages**: not kept. They only exist while you are connected.",
+              "**Technical logs** (connections and errors): kept only to run and fix the server, 6 months at most.",
+              "**At the end of the project**: the database is deleted, and all accounts with it."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "7. How we protect it",
+        "content": [
+          {
+            "list": [
+              "The site is only served over HTTPS.",
+              "Passwords and recovery codes are hashed with Argon2id, and the two-factor secret is encrypted with AES-256-GCM.",
+              "The session cookie cannot be read by the page's JavaScript, sign-in attempts are limited, and the server checks every request.",
+              "Two-factor authentication is available on your profile page: we recommend turning it on."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "8. Your rights",
+        "content": [
+          "Under the GDPR, you have the right to:",
+          {
+            "list": [
+              "**access** your data: most of it is on your profile page, and we can send you a full copy;",
+              "**correct** it: you can change your username, email address, bio and avatar on your profile page;",
+              "**erase** it: ask us to delete your account and all the data linked to it;",
+              "**get a copy** of it in a machine-readable format (data portability);",
+              "**object** to its use, or ask us to **restrict** it."
+            ]
+          },
+          "To exercise these rights, contact us as explained in section 1. We answer within one month, and we may ask you to prove that the account is yours.",
+          "If you think your rights are not respected, you can file a complaint with the French data protection authority, the [CNIL](https://www.cnil.fr)."
+        ]
+      },
+      {
+        "title": "9. Minors",
+        "content": [
+          "QuizArena is intended for people aged 15 and over. If you are under 15, you need the agreement of a parent or legal guardian to create an account."
+        ]
+      },
+      {
+        "title": "10. Changes to this policy",
+        "content": [
+          "We may update this policy when the site changes. The date at the top of the page shows the latest version. If a change significantly affects how your data is used, we will announce it on the site.",
+          "See also our [Terms of Use](/terms)."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "updated": "Last updated: %DATE%",
+    "intro": [
+      "These terms govern the use of QuizArena, a multiplayer quiz website created by students as part of the ft_transcendence project at 42 Paris. The service is free and non-commercial.",
+      "By creating an account or using the site, you accept these terms. If you do not accept them, please do not use QuizArena."
+    ],
+    "sections": [
+      {
+        "title": "1. The service",
+        "content": [
+          "QuizArena lets you play quizzes in real time against other players: public or private rooms of 2 to 6 players, 1-versus-1 tournaments, a leaderboard, XP, levels and achievements, a friends list and a chat in game rooms.",
+          "The service may change at any time as the project evolves."
+        ]
+      },
+      {
+        "title": "2. Your account",
+        "content": [
+          {
+            "list": [
+              "You can create an account with an email address and a password, or sign in with your 42 account.",
+              "You must be at least 15 years old, or have the agreement of a parent or legal guardian.",
+              "The information you give must be accurate, and your username must not impersonate anyone.",
+              "Keep your password secret: you are responsible for what is done with your account. Turn on two-factor authentication to protect it better.",
+              "If you think someone else is using your account, change your password and contact us."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "3. Rules of conduct",
+        "content": [
+          "When you use QuizArena, you agree not to:",
+          {
+            "list": [
+              "post insulting, hateful, discriminatory, harassing, violent or sexual content, whether in the chat or in your username, bio or avatar;",
+              "flood the chat or harass other players;",
+              "cheat: play with bots, scripts or any automated tool, or use several accounts to boost your score, XP or ranking;",
+              "take advantage of a bug instead of reporting it;",
+              "try to access other people's accounts or data, attack, overload or disrupt the service, or get around its security measures."
+            ]
+          },
+          "Please report any bug or abuse to the team (see section 10)."
+        ]
+      },
+      {
+        "title": "4. Games, scores and rewards",
+        "content": [
+          {
+            "list": [
+              "Scores, rankings, XP, levels and achievements are computed by the server, which is the only reference.",
+              "If you lose your connection during a game, you have 15 seconds to come back. After that, or if you leave the room, you forfeit: your correct answers still count, but you cannot win the game.",
+              "If a bug or cheating is found, the team may correct or cancel results.",
+              "Points, XP and achievements have no monetary value and cannot be exchanged."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "5. Your content",
+        "content": [
+          "You remain the owner of what you publish (username, bio, avatar, chat messages). You allow QuizArena to show it to the other players, only to provide the service. You must have the rights to the images you upload, and you are responsible for what you publish.",
+          "Chat messages are not stored: they are only sent to the players in the same room."
+        ]
+      },
+      {
+        "title": "6. Moderation and sanctions",
+        "content": [
+          "If you break these terms, the team may, depending on how serious it is, remove the content concerned, change an inappropriate username, cancel results, or suspend or delete your account. Except in urgent cases, we will tell you why."
+        ]
+      },
+      {
+        "title": "7. Intellectual property",
+        "content": [
+          "The code, design and texts of QuizArena belong to the members of the project team.",
+          "The quiz questions come from the [Open Trivia Database](https://opentdb.com), which is available under the [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/) license. These questions remain under that license."
+        ]
+      },
+      {
+        "title": "8. Availability and liability",
+        "content": [
+          "QuizArena is a student project provided \"as is\", with no guarantee of availability or continuity. The service may be interrupted, changed or stopped at any time, in particular when the project ends.",
+          "The team does its best to keep the questions accurate and the service secure, but cannot guarantee that the site is free of errors. It is not responsible for the loss of game data (scores, statistics, rankings)."
+        ]
+      },
+      {
+        "title": "9. Personal data and changes to these terms",
+        "content": [
+          "How we use your data is explained in our [Privacy Policy](/privacy).",
+          "We may update these terms. The date at the top of the page shows the latest version. If you keep using the site after a change, you accept the new version."
+        ]
+      },
+      {
+        "title": "10. Applicable law and contact",
+        "content": [
+          "These terms are governed by French law.",
+          "For any question, contact the team through the [project page](project:)."
+        ]
+      }
+    ]
+  }
+}
