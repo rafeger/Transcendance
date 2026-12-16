@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { FaGithub, FaDiscord, FaInstagram } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { PROJECT_URL } from '../lib/legal';
 
 function Footer() {
   const { t } = useTranslation();
@@ -22,7 +23,7 @@ function Footer() {
 
         <div className="flex items-center gap-5">
           <a
-            href="https://github.com/"
+            href={PROJECT_URL}
             target="_blank"
             rel="noreferrer"
             aria-label="Github"
