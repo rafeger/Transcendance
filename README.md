@@ -197,7 +197,8 @@ Roles were not fixed boxes: they evolved with the phases of the project and each
 ### Justification of major technical choices
 
 <!-- Explain trade-offs: why this framework over another, constraints of the subject, team experience, etc. -->
-
+lzannis: NestJS (Backend): The strict folder hierarchy and module interconnections initially required an adaptation period to understand how controllers, services, and providers wire together. Once understoods, I really appreciated the hierarchy of it, which made it easier to keep track of my mates changes, or link modules together like USERS, FRIENDS and EVENTS and GAMES.
+React (Frontend): Getting started was much faster, though it took more practice to fully grab the modularity of the Context system. What stood out most to me was component versatility and the ability to dynamically update styles and UI states across the entire application from reusable building blocks.
 ---
 
 ## Database Schema
@@ -379,9 +380,9 @@ erDiagram
 - **Implementation:** during a tournament, the players of the room watch the current duel live. To claim the module: check that any user can watch an ongoing game.
 - **Member(s):** ankim
 
-#### Standard user management (Major) — _in progress_
+#### Standard user management (Major) —
 
-- **Implementation:** editable profile, avatar upload with a default avatar, profile page; friends and online status in progress (#36).
+- **Implementation:** editable profile, avatar upload with a default avatar, profile page; friends and online status, access to other users profile (#24, 36, 37).
 - **Member(s):** rafeger (avatar), thhuynh (profile page), lzannis (profile API, friends)
 
 #### Allow users to interact (Major) — _in progress_
