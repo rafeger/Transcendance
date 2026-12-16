@@ -1,8 +1,8 @@
 _This project has been created as part of the 42 curriculum by rafeger, thhuynh, jodde, lzannis, ankim ._
 
-# <Project Name> — ft_transcendence
+# QuizzArena — ft_transcendence
 
-> One-line pitch: e.g. _A real-time multiplayer quiz web application powered by the Open Trivia Database._
+> _A real-time multiplayer quiz web application powered by the Open Trivia Database._
 
 ---
 
@@ -26,24 +26,66 @@ _This project has been created as part of the 42 curriculum by rafeger, thhuynh,
 
 ### Overview
 
-**<Project Name>** is a web-based quiz platform built for the ft_transcendence project at 42 Paris.
-Players can <...>. Questions are sourced from the [Open Trivia Database (OpenTDB)](https://opentdb.com/).
+**QuizzArena** is a real-time multiplayer quiz web application built for the ft_transcendence project at 42 Paris.
+Players create or join a game room (public, or private with a code), from 2 to 6 players. The host chooses the
+category, the difficulty, the number of questions and the time per question; then everybody answers the same
+question at the same time, and the fastest correct answers earn the most points. The server is the only referee:
+it owns the timer, the scores and the correct answers.
+
+Around the game, the platform offers user accounts (email and password, or a 42 account, with optional two-factor
+authentication), friends with a real-time online status, a chat in each game room, statistics and match history,
+leaderboards, 4-player tournaments, XP, levels and achievements. The interface is available in four languages,
+including Persian with a right-to-left layout.
+
+Questions come from the [Open Trivia Database (OpenTDB)](https://opentdb.com/): 5,296 questions in 24 categories,
+imported once into an offline snapshot, so no external call is made during a game.
 
 ### Goal
 
-<!-- The objective of the project, both from the subject's point of view and the team's. -->
+- **Subject goal:** build a complete and secure web application (frontend, backend and database) that starts
+  with a single command in containers, is served over HTTPS, handles many simultaneous users without race
+  conditions or data corruption, and implements modules worth at least 14 points.
+- **Team goal:** make a game that people actually want to play together (short, fair, real-time matches), and
+  learn to deliver it as a team of five: one issue per task, reviewed pull requests, continuous integration and
+  shared conventions, so that every member can explain and modify any part of the project.
 
 ### Key Features
 
-- <!-- e.g. User accounts & authentication -->
-- <!-- e.g. Solo and multiplayer quiz games -->
-- <!-- e.g. Real-time matches -->
-- <!-- e.g. Leaderboards & stats -->
-- <!-- e.g. Friends / chat -->
+- **Accounts & security:** sign up / log in with email and password (Argon2id hash) or with a 42 account
+  (OAuth 2.0); optional two-factor authentication (TOTP) with recovery codes; session in an HttpOnly cookie;
+  HTTPS everywhere; every form validated on both the frontend and the backend.
+- **Real-time multiplayer quiz:** public or private rooms, 2 to 6 players, ready system; host settings
+  (category, difficulty or Mix, number of questions, time per question); 50/50 and freeze power-ups;
+  server-side timer and scoring.
+- **Reliable games:** a disconnected player keeps their seat for 15 seconds and gets back into the game when
+  they reconnect; after that, the game goes on without them (forfeit).
+- **Tournaments:** 4-player knockout bracket; the players who are not in the current duel watch it live.
+- **Social:** friend requests (send, accept, refuse, remove), real-time online / in-game status, public profile
+  pages, chat inside the game room.
+- **Stats & progression:** statistics with charts, paginated match history, leaderboards (by score or by XP),
+  XP, levels and 12 achievements.
+- **Interface:** responsive design system with three themes (light, dark, papyrus); English, French, Korean and
+  Persian (right-to-left); Privacy Policy and Terms of Service pages.
 
-mettre des screens pour chaque truc mentionne au dessus .
+<!-- TODO: add a screenshot for each key feature above. -->
 
 ## Instructions
+
+### Prerequisites
+
+| Requirement | Version / detail | Why |
+| ----------- | ---------------- | --- |
+| **Linux or macOS** with `git` and `make` | any recent version | clone the repository, run the `Makefile` |
+| **Docker** with **Compose v2** (`docker compose`) **or Podman** with `podman compose` | Docker Engine 24+ / Podman 4+ (tested on 42 computers: Podman, podman-compose 1.6.0) | builds and runs the 3 containers; the `Makefile` uses Podman if it is installed, Docker otherwise |
+| **openssl** | any | generates the secrets of the `.env` file |
+| **Free ports** | `8443` (HTTPS) and `8080` (HTTP, redirects to HTTPS) | the only ports opened on the host; no root rights needed |
+| **Google Chrome** | latest stable | browser the project is tested on |
+| **Internet access** | first build only | downloads the base images and npm packages |
+| _Optional:_ a **42 intra account** | — | to register the 42 application used by "Log in with 42" |
+| _Optional:_ an **authenticator app** | FreeOTP, Google Authenticator… | to test two-factor authentication |
+
+Node.js, PostgreSQL and nginx do **not** need to be installed on the host: they run inside the containers
+(`node:24-alpine`, `postgres:16-alpine`, `nginx:alpine`).
 
 ### Installation
 
@@ -141,7 +183,7 @@ make demo
 - make logs 📜 follow all logs
 - make logs-dev 📜 follow all dev logs
 
-## Team Information
+## Project Management
 
 | Login       | Role(s)                         | Responsibilities 
 | -----       | --------------------------------| 
@@ -170,112 +212,260 @@ Roles were not fixed boxes: they evolved with the phases of the project and each
 - **Excalidraw** — shared board for the first drafts
 - **Communication channels:** - Discord, online and live meetings
 
+### Technical stack
+
+The whole project is written in **TypeScript**, on the frontend and on the backend.
+
 ### Frontend
 
-- <React, Tailwind CSS, Vite / TypeScript, CSS, HTML> — <why>
-  We chose these frameworks and languages because it provides a good balance between development speed, performance and maintainability.
-  **React** is a JavaScript library used to create user interfaces and reusable components
-  **TypeScript** helps detecting errors during development, improves code readability and makes the application easier to maintain.
-  **Vite** is a build tool that provides a fast development server and quick builds. Tailwind CSS is used to style the app directly in the components. You can manage define colors and create responsive interfaces.
+We chose these frameworks and languages because they give a good balance between development speed,
+performance and maintainability.
+
+- **React 19** — JavaScript library used to create user interfaces and reusable components.
+- **TypeScript** — helps detect errors during development, improves code readability and makes the application easier to maintain.
+- **Vite** — build tool that provides a fast development server and quick builds. In production, the compiled
+  files are served by nginx: no development server runs during the evaluation.
+- **Tailwind CSS 4** — styles the app directly in the components; colours are defined once as design tokens
+  (three themes), and responsive layouts are easy to build.
+- **React Router 7** — page routing (lobby, room, profile, friends, ranking, legal pages…).
+- **TanStack Query 5** — fetching and caching of the REST API data.
+- **React Hook Form + Zod 4** — forms and client-side validation (the backend validates again).
+- **i18next / react-i18next** — translations (English, French, Korean, Persian) and right-to-left switch.
+- **Socket.IO client** — real-time connection to the backend.
+- **Recharts** (statistics charts), **lucide-react / react-icons** (icons), **qrcode.react** (2FA QR code).
 
 ### Backend
 
-- <framework / language> — <why>
+- **NestJS 12** (TypeScript, on **Node.js 24**) — the application is split into modules (auth, users, friends,
+  events, game, stats, progression…) with dependency injection, guards and pipes. All routes are under `/api`.
+- **Socket.IO 4** (`@nestjs/websockets`) — gateways for rooms, games, chat and presence; the user is identified
+  at the handshake from the session cookie.
+- **Authentication:** `@nestjs/jwt` (JWT stored in an HttpOnly cookie), **argon2** (Argon2id password hashing),
+  **speakeasy** (TOTP), Node.js `crypto` (AES-256-GCM encryption of the 2FA secrets).
+- **Validation:** **class-validator / class-transformer** with a global `ValidationPipe` on every DTO.
+- **Security:** **helmet** (HTTP security headers), **@nestjs/throttler** (rate limiting), **cookie-parser**.
+- **Tests and quality:** **Vitest** + **Supertest** (unit and integration tests), **oxlint**, **Prettier**.
 
 ### Database
 
-- **<Prisma ORM, POSTGRESQL >** — <why>
-Prisma is an open-source Object-Relational Mapping made specifically for Node.js and TypeScript. Prisma allows for the manipulation of databases (PostgreSQL) with typed code. 
-We describe our models and relations in a file (`schema.prisma`) and then Prisma generates a typed client (`Prisma Client`) to read and write the data. Because the technical stack used for this project is composed of TypeScript, we decided to use this database framework. 
+- **PostgreSQL 16** + **Prisma 7 (ORM)**
 
-PostgreSQL is a free, open-source, object-relational database system for strict SQL compliance. It is widely used as a default backend for web and mobile app, analytics, and hybrid workloads -- which made it an obvious selection for this project. 
+Prisma is an open-source Object-Relational Mapping made specifically for Node.js and TypeScript. Prisma allows for the manipulation of databases (PostgreSQL) with typed code.
+We describe our models and relations in a file (`schema.prisma`) and then Prisma generates a typed client (`Prisma Client`) to read and write the data. Because the technical stack used for this project is composed of TypeScript, we decided to use this database framework.
+
+PostgreSQL is a free, open-source, object-relational database system for strict SQL compliance. It is widely used as a default backend for web and mobile app, analytics, and hybrid workloads -- which made it an obvious selection for this project.
+
+Our data is strongly **relational** (users ↔ games ↔ players ↔ questions ↔ answers, friendships, tournaments),
+and several actions must stay correct when many users act at the same time: PostgreSQL gives us **transactions**,
+**foreign keys** and **unique constraints** (a player joins a game once, an achievement is unlocked once), and
+SQL aggregates for the statistics and leaderboards. A document database would have made these guarantees harder.
 
 ### Other technologies & libraries
 
-- **OpenTDB API** — question source
-- <WebSockets lib, auth lib, reverse proxy, etc.>
-- **Docker / Podman** — containerization
+- **OpenTDB API** — question source (imported once into a JSON snapshot, then seeded at startup).
+- **nginx** — single HTTPS entry point (TLS 1.2 / 1.3): serves the compiled frontend and forwards `/api` and
+  `/socket.io` to the backend; HTTP requests are redirected to HTTPS.
+- **Docker / Podman** + **Compose** — containerization; one command (`make`) builds and starts the 3 services
+  (`frontend` with nginx, `backend`, `db`).
+- **GitHub Actions** — continuous integration on every pull request: install, lint, build, tests and dependency audit.
 
 ### Justification of major technical choices
 
-<!-- Explain trade-offs: why this framework over another, constraints of the subject, team experience, etc. -->
+- **React + NestJS, both in TypeScript:** one language for the five of us, and the same types and validation
+  ideas on both sides. NestJS imposes a clear structure (modules, services, controllers, gateways), which let us
+  work in parallel on separate parts without stepping on each other. Both have large communities and good documentation.
+- **Socket.IO rather than raw WebSockets:** game rooms need exactly what Socket.IO adds on top of WebSockets:
+  rooms (one channel per game room), acknowledgements (each action gets an answer), and automatic reconnection.
+  NestJS supports it out of the box.
+- **Server-authoritative game:** the server owns the timer, the scores and the correct answer (sent only at the
+  reveal). Clients cannot cheat, and every player sees the same state.
+- **PostgreSQL + Prisma:** relational data and transactions (see [Database](#database)); Prisma for typed
+  queries and versioned migrations, raw SQL where a query needs it (random question draw, aggregates).
+- **JWT in an HttpOnly cookie** rather than in `localStorage`: JavaScript cannot read it, which limits the impact
+  of an XSS attack; the same cookie authenticates the REST requests and the WebSocket handshake.
+- **Light stack for 42 computers:** the reference machine is a 42 computer with rootless Podman and little free
+  RAM. Hence: port 8443 instead of 443, full image names, compiled frontend served by nginx instead of a Node dev
+  server, and no heavy extra service.
 
 ---
 
 ## Database Schema
 
-<!-- Replace with your real schema. Mermaid renders natively on GitHub. -->
+The schema is defined in [`backend/prisma/schema.prisma`](backend/prisma/schema.prisma) and applied with
+versioned Prisma migrations. Each Prisma model is one PostgreSQL table (11 tables + 1 join table).
 
 ```mermaid
 erDiagram
-    USER ||--o{ GAME_PLAYER : plays
-    GAME ||--o{ GAME_PLAYER : has
-    GAME ||--o{ GAME_QUESTION : contains
-    QUESTION ||--o{ GAME_QUESTION : used_in
-    USER ||--o{ FRIENDSHIP : has
+    User ||--o{ Friendship : "sends (userId)"
+    User ||--o{ Friendship : "receives (friendId)"
+    User ||--o{ RecoveryCode : has
+    User ||--o{ UserAchievement : unlocks
+    Game |o--o{ UserAchievement : "unlocked during"
+    User ||--o{ GamePlayer : plays
+    Game ||--o{ GamePlayer : has
+    Game ||--o{ GameQuestion : contains
+    Question ||--o{ GameQuestion : "used in"
+    Question ||--|{ Answer : has
+    Category ||--o{ Question : groups
+    Category |o--o{ Game : "chosen for (null = Mix)"
+    Tournament |o--o{ Game : "is made of"
+    User ||--o{ Tournament : hosts
+    User |o--o{ Tournament : wins
+    User }o--o{ Tournament : "takes part in"
 
-    USER {
+    User {
         int id PK
-        string username
-        string email
-        string password_hash
-        string avatar_url
-        datetime created_at
+        int fortytwoId UK "nullable, 42 account id"
+        string userName UK
+        string email UK
+        string passHash "nullable, Argon2id hash (null for 42 accounts)"
+        string bio "nullable"
+        string avatarUrl "nullable"
+        boolean twoFactorEnabled
+        string twoFactorSecret "nullable, AES-256-GCM encrypted"
+        int totalScore
+        int gamesPlayed
+        int xp "level is derived from it"
+        datetime createdAt
     }
-    GAME {
+    Friendship {
         int id PK
-        string mode
-        string status
-        datetime started_at
-        datetime ended_at
+        int userId FK "who sent the request"
+        int friendId FK "who received it"
+        FriendshipStatus status "PENDING, ACCEPTED, BLOCKED"
+        datetime createdAt
     }
-    GAME_PLAYER {
+    RecoveryCode {
         int id PK
-        int game_id FK
-        int user_id FK
+        int userId FK
+        string codeHash
+        datetime usedAt "nullable"
+        datetime createdAt
+    }
+    UserAchievement {
+        int userId PK, FK
+        string code PK "achievement id in the code catalogue"
+        int gameId FK "nullable"
+        datetime unlockedAt
+    }
+    Game {
+        int id PK
+        string title
+        Mode mode "SOLO, DUEL, MULTIPLAYER"
+        MatchStatus status "WAITING, IN_PROGRESS, FINISHED, CANCELLED"
+        int categoryId FK "nullable = Mix"
+        Difficulty difficulty "nullable = Mix"
+        int tournamentId FK "nullable"
+        int round "nullable, tournament round"
+        int position "nullable, place in the round"
+        datetime startedAt "nullable"
+        datetime endedAt "nullable"
+    }
+    GamePlayer {
+        int id PK
+        int gameId FK
+        int userId FK
         int score
+        int correctCount
+        int answeredCount
+        int avgResponseMs "nullable"
+        boolean forfeit
+        int rank "nullable, 1 = winner"
+        datetime joinedAt
+        datetime finishedAt "nullable"
     }
-    QUESTION {
-        int id PK
-        string category
-        string difficulty
-        string text
-        string correct_answer
-    }
-    GAME_QUESTION {
-        int id PK
-        int game_id FK
-        int question_id FK
+    GameQuestion {
+        int gameId PK, FK
+        int questionId PK, FK
         int position
     }
-    FRIENDSHIP {
+    Question {
         int id PK
-        int user_id FK
-        int friend_id FK
-        string status
+        string hash UK "avoids duplicates when seeding"
+        string text
+        QuestionType type "MULTIPLE, BOOLEAN"
+        Difficulty difficulty "EASY, MEDIUM, HARD"
+        int categoryId FK
+    }
+    Answer {
+        int id PK
+        int questionId FK
+        string text
+        boolean isCorrect
+    }
+    Category {
+        int id PK
+        int opentdbId UK
+        string name UK
+    }
+    Tournament {
+        int id PK
+        string name
+        string roomCode
+        MatchStatus status
+        int hostId FK
+        int winnerId FK "nullable"
+        datetime createdAt
     }
 ```
 
 ### Tables / relationships
 
-| Table  | Description | Key fields |
-| ------ | ----------- | ---------- |
-| `user` | <...>       | <...>      |
-| `game` | <...>       | <...>      |
-| <...>  | <...>       | <...>      |
+| Table | Description | Key fields (type) | Relationships |
+| ----- | ----------- | ----------------- | ------------- |
+| `User` | A player account (email/password or 42) | `id` (int, PK), `userName` (string, unique), `email` (string, unique), `passHash` (string, nullable), `fortytwoId` (int, unique, nullable), `twoFactorEnabled` (boolean), `xp` / `totalScore` / `gamesPlayed` (int) | has many `GamePlayer`, `Friendship` (sent and received), `RecoveryCode`, `UserAchievement`; hosts, plays and wins `Tournament`s |
+| `Friendship` | A friend request and its state | `id` (int, PK), `userId` / `friendId` (int, FK → `User`), `status` (enum) | `User` → `User`; unique `(userId, friendId)`: one request per pair |
+| `RecoveryCode` | Single-use 2FA recovery codes | `id` (int, PK), `userId` (int, FK), `codeHash` (string), `usedAt` (datetime, nullable) | many per `User` |
+| `UserAchievement` | Achievements unlocked by a player | `(userId, code)` (composite PK), `gameId` (int, FK, nullable), `unlockedAt` (datetime) | `User` 1–n; `Game` 0..1–n; the composite PK prevents unlocking twice |
+| `Game` | One match (or one tournament duel) | `id` (int, PK), `mode` / `status` / `difficulty` (enums), `categoryId` (int, FK, nullable), `tournamentId` (int, FK, nullable), `round` / `position` (int, nullable) | has many `GamePlayer` and `GameQuestion`; belongs to a `Category` (none = Mix) and optionally to a `Tournament` |
+| `GamePlayer` | A player's result in a game | `id` (int, PK), `gameId` / `userId` (int, FK), `score`, `correctCount`, `answeredCount`, `avgResponseMs` (int), `forfeit` (boolean), `rank` (int, nullable) | join between `User` and `Game`; unique `(gameId, userId)`: a player joins a game once |
+| `GameQuestion` | Questions drawn for a game, in order | `(gameId, questionId)` (composite PK), `position` (int) | join between `Game` and `Question`; unique `(gameId, position)` |
+| `Question` | An OpenTDB question | `id` (int, PK), `hash` (string, unique), `text` (string), `type` / `difficulty` (enums), `categoryId` (int, FK) | belongs to a `Category`; has 2 to 4 `Answer`s |
+| `Answer` | A possible answer | `id` (int, PK), `questionId` (int, FK), `text` (string), `isCorrect` (boolean) | many per `Question` |
+| `Category` | An OpenTDB category | `id` (int, PK), `opentdbId` (int, unique), `name` (string, unique) | has many `Question`s and `Game`s |
+| `Tournament` | A tournament played in a room | `id` (int, PK), `name` / `roomCode` (string), `status` (enum), `hostId` (int, FK), `winnerId` (int, FK, nullable) | has many `Game`s (the duels); players linked through the implicit join table `_TournamentPlayers` |
+
+**Enums:** `FriendshipStatus` (PENDING, ACCEPTED, BLOCKED) · `MatchStatus` (WAITING, IN_PROGRESS, FINISHED,
+CANCELLED) · `Mode` (SOLO, DUEL, MULTIPLAYER) · `Difficulty` (EASY, MEDIUM, HARD) · `QuestionType` (MULTIPLE, BOOLEAN).
+
+**Deletions:** deleting a user deletes their results, friendships, recovery codes and achievements (`Cascade`);
+deleting a game keeps the achievements it unlocked (`gameId` set to null). The achievement catalogue (names,
+conditions) lives in the code (`backend/src/progression/progression.ts`); the database only stores who unlocked what.
 
 ---
 
 ## Features List
 
-| Feature            | Description | Member(s) |
-| ------------------ | ----------- | --------- |
-| <Authentication>   | <...>       | <login>   |
-| <Quiz game (solo)> | <...>       | <login>   |
-| <Multiplayer>      | <...>       | <login>   |
-| <Leaderboard>      | <...>       | <login>   |
-| <...>              | <...>       | <...>     |
-| Log in with 42     | Sign in / sign up through 42's OAuth 2.0 (separate from email/password accounts) | jodde |
+<!-- Members are taken from the authors of the merged pull requests (#…): each member should check their lines. -->
+
+| Feature                                 | Description                                                                                                                                                     | Member(s)                                                          |
+| ------- | ----------- | --------- |
+| Sign up / log in (email + password)     | Account creation and login; Argon2id password hash; JWT session in an HttpOnly cookie; forms validated on the frontend (Zod) and the backend (class-validator)  | jodde (backend), lzannis (pages)                                   |
+| Log in with 42                          | Sign in / sign up through 42's OAuth 2.0 (separate from email/password accounts)                                                                                | jodde                                                              |
+| Two-factor authentication               | TOTP with QR code, two-step login, encrypted secret, hashed recovery codes                                                                                      | jodde                                                              |
+| Security hardening                      | HTTPS only, security headers, rate limiting, input validation everywhere, secrets in `.env`                                                                     | jodde                                                              |
+| User profile                            | View and edit one's profile (name, bio), avatar upload with a default avatar, public profile pages                                                              | thhuynh (profile page), rafeger (avatar), lzannis (public profile) |
+| Friends                                 | Send, accept, refuse or cancel a friend request; remove a friend; friends list                                                                                  | lzannis                                                            |
+| Online status                           | Friends' status (offline / online / in game) updated in real time                                                                                               | lzannis                                                            |
+| Real-time connection                    | Socket.IO gateway authenticated by the session cookie; socket opened at login and closed at logout                                                              | lzannis, rafeger                                                   |
+| Game rooms (lobby)                      | Public room list and private rooms by code, 2 to 6 players, ready system, host settings                                                                         | ankim (backend), thhuynh, lzannis (pages)                          |
+| Quiz game                               | Server-authoritative engine: same question for everybody, server timer, speed-based scoring, reveal, final ranking                                              | rafeger                                                            |
+| Game customization                      | Number of questions, category, difficulty or Mix, time per question; 50/50 and freeze power-ups                                                                 | rafeger, thhuynh                                                   |
+| Disconnection & reconnection            | 15 s grace period then forfeit; a reloaded tab gets back into its game                                                                                          | rafeger (server), lzannis (client)                                 |
+| Room chat                               | Real-time chat between the players of a room                                                                                                                    | jodde, thhuynh                                                     |                                                  
+| Tournament                              | 4-player knockout bracket, walkovers, tied duels replayed, winner stored in the database                                                                        | ankim |
+| Spectator view                          | During a tournament, the players who are not in the current duel watch it live                                                                                  | ankim |
+| Statistics & match history              | Stats per player (games, wins, average answer time, favourite category) with charts; paginated match history                                                    | rafeger (API), thhuynh (pages) |
+| Leaderboard                             | Ranking by score or by XP                                                                                                                                       | rafeger, thhuynh |
+| Gamification                            | XP, levels, 12 achievements, end-of-game rewards summary                                                                                                        | rafeger |
+| Design system & themes                  | Reusable UI components, light / dark / papyrus themes, `/dev/ui` catalogue                                                                                      | rafeger |
+| Languages                               | English, French, Korean and Persian, language switcher                                                                                                          | thhuynh, jodde |
+| Right-to-left                           | Whole layout mirrored for Persian                                                                                                                               | jodde |
+| Questions                               | 5,296 OpenTDB questions imported into an offline snapshot and seeded at startup; random selection per game                                                      | ankim (import), jodde (selection service) |
+| Privacy Policy & Terms of Service       | Legal pages linked from the footer, in every language                                                                                                           | rafeger |
+| One-command launch & HTTPS              | Docker / Podman Compose, `Makefile`, nginx reverse proxy with TLS                                                                                               | jodde |
+| Continuous integration                  | Lint, build, tests and dependency audit on every pull request                                                                                                   | ankim |
+| Demo data                               | `make demo` creates demo accounts and data for the evaluation                                                                                                   | ankim |
 
 ---
 
@@ -317,41 +507,49 @@ erDiagram
 
 #### Framework for frontend and backend (Major)
 
+- **Why:** A framework on each side gives the team a shared structure instead of ad-hoc code: React components and hooks for a very interactive interface, NestJS modules, dependency injection, guards and pipes for a backend split into clear parts. Both use TypeScript, so the five of us work with one language.
 - **Implementation:** React 19 + Vite on the frontend; NestJS (TypeScript) on the backend, with modules, dependency injection and global validation.
 - **Member(s):** team
 
 #### Real-time features — WebSockets (Major)
 
+- **Why:** A quiz played together needs the server to push the same state to every player at the same moment (question, timer, scores, room changes, presence). Polling over HTTP would be slower and heavier. Socket.IO adds rooms, acknowledgements and automatic reconnection on top of WebSockets.
 - **Implementation:** Socket.IO gateway; JWT read from the HttpOnly cookie at the handshake; one room channel per game room; live room state, game events and presence.
 - **Member(s):** lzannis, rafeger, ankim
 
 #### Complete web-based game (Major)
 
+- **Why:** The game is the heart of the project. A quiz suits a team of five: rules everybody understands, real content (OpenTDB), and a solid base for the other modules (real time, multiplayer, tournaments, customization, statistics).
 - **Implementation:** real-time quiz on OpenTDB questions. The server is authoritative: timer, answers and points are computed server-side; the correct answer only leaves the server at the reveal. Clear rules and win / draw conditions (`GAME_SPEC.md`).
 - **Member(s):** rafeger (engine, game screen), ankim (rooms), thhuynh (lobby)
 
 #### Remote players (Major)
 
+- **Why:** The game is meant to be played from different computers, so it has to deal with network latency and lost connections: a short disconnection must not ruin the game for the other players.
 - **Implementation:** players on different machines join the same room over HTTPS / WSS; a disconnected player keeps their seat for a grace period and resynchronises on reconnection (`session:sync`).
 - **Member(s):** lzannis, rafeger
 
 #### Multiplayer game — more than two players (Major)
 
+- **Why:** A quiz is more fun with a group of friends than in a duel. Supporting up to 6 players in the same room fits the game and reuses the same real-time engine.
 - **Implementation:** 2 to 6 players per room; every player sees the same question at the same time; a question closes when all connected players have answered or the server timer expires.
 - **Member(s):** rafeger, ankim
 
 #### ORM (Minor)
 
+- **Why:** Typed queries that match our TypeScript code, one schema file as the single source of truth, and versioned migrations so that every member (and the evaluation machine) gets the same database. Raw SQL stays available for the queries the ORM expresses badly.
 - **Implementation:** Prisma schema and versioned migrations; raw SQL (`$queryRaw`) kept for the queries that need it (random draw, aggregates).
 - **Member(s):** ankim
 
 #### Game statistics and match history (Minor)
 
+- **Why:** Every game result is already stored; statistics, history and leaderboards turn this data into feedback for the players and a reason to play again.
 - **Implementation:** stats API (games, wins, average answer time, favourite category), paginated match history and leaderboard; profile charts.
 - **Member(s):** rafeger (API), thhuynh (pages)
 
 #### Game customization (Minor)
 
+- **Why:** The host can adapt a game to the group (short or long, easy or hard, a favourite category), which makes games less repetitive; power-ups add a bit of strategy.
 - **Implementation:** host settings with defaults — number of questions, category, difficulty (or Mix), time per question; power-ups (50/50, freeze); three visual themes.
 - **Member(s):** rafeger, thhuynh
 
@@ -363,41 +561,55 @@ erDiagram
 
 #### Two-factor authentication — TOTP (Minor)
 
+- **Why:** Protects an account even if its password has leaked. TOTP works offline with any authenticator app, with no SMS cost and no phone number to store.
 - **Implementation:** QR-code enrolment, two-step login with a short-lived pending token, secret encrypted at rest (AES-256-GCM), hashed recovery codes, protected deactivation (password + code). Reserved to email/password accounts.
 - **Member(s):** jodde
 
 #### Tournament system (Minor)
 
-- **Implementation:** 4 or 8 players, server-side bracket (who plays whom, in which order), third-place match, walkovers; results stored in the database.
+- **Why:** Gives players a goal beyond a single game: a short competition with a winner, built on the existing rooms and game engine.
+- **Implementation:** 4-player rooms (the bracket logic also supports 8), server-side bracket (who plays whom, in which order), third-place match, walkovers; results stored in the database.
 - **Member(s):** ankim
 
 #### Gamification (Minor)
 
+- **Why:** Rewards regular play and gives players short-term goals (next level, next achievement); it builds on the results already saved after each game.
 - **Implementation:** XP and levels, 12 achievements, XP leaderboard; stored in the database and shown with progress bars and an end-of-game rewards summary.
 - **Member(s):** rafeger
 
 #### Spectator mode (Minor) 
 
+- **Why:** In a tournament, the players who are not in the current duel would otherwise wait in front of an empty screen; watching the duel live keeps everyone involved.
 - **Implementation:** during a tournament, the players of the room watch the current duel live. To claim the module: check that any user can watch an ongoing game.
 - **Member(s):** ankim
 
+#### Custom-made design system (Minor)
+
+- **Why:** one set of components and colour tokens keeps the five members' pages consistent, makes themes and responsive layouts cheap, and avoids re-styling every page by hand.
+- **Implementation:** reusable components in `frontend/src/components/ui/` (Avatar, Badge, Button, Card, Field, Input, Modal, PresenceBadge, ProgressBar, Select, Spinner, Toast); colour palette defined once as Tailwind tokens with three themes (light, dark, papyrus); icons from lucide-react; catalogue page `/dev/ui`. _Typography: to complete (rafeger)._
+- **Member(s):** rafeger
+
 #### Standard user management (Major) 
 
-- **Implementation:** editable profile, avatar upload with a default avatar, profile page; friends and online status in progress (#36).
+- **Why:** The base of any multi-user application: players need an identity others can recognise (name, avatar, profile page) and a way to find their friends; the social features depend on it.
+- **Implementation:** editable profile, avatar upload with a default avatar, profile page; friends and real-time online status (#123, #125).
 - **Member(s):** rafeger (avatar), thhuynh (profile page), lzannis (profile API, friends)
 
 #### Allow users to interact (Major)
 
+- **Why:** A multiplayer game is social: players want to talk in the room, look at each other's profile and keep their friends to play together again.
 - **Implementation:** basic chat scoped to the game room, profile pages, friends system — all three required.
 - **Member(s):** thhuynh, jodde (chat), lzannis (friends)
 
 #### Multiple languages (Minor) 
 
+- **Why:** Our players (and our team) are international. With i18next, every text lives in translation files, so a language can be added without touching the components.
 - **Implementation:** react-i18next, English / French / Korean (+ Persian), language switcher; all user-facing text must be translatable.
 - **Member(s):** thhuynh, jodde
 
 #### Right-to-left language support (Minor) 
 
+- **Why:** Supporting a right-to-left language proves that the layout really is language-independent: the whole interface must be mirrored, not only the text. Persian is a widely used right-to-left language.
 - **Implementation:** Persian; `dir="rtl"` set on `<html>` when the language changes; logical Tailwind classes (`start` / `end`, `ps` / `pe`…) so the whole layout is mirrored, not only the text.
 - **Member(s):** jodde
 
