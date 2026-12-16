@@ -5,12 +5,17 @@ import enLang from './locales/en/translation.json';
 import frLang from './locales/fr/translation.json';
 import koLang from './locales/ko/translation.json';
 import faLang from './locales/fa/translation.json';
+// Pages légales (/privacy, /terms) : namespace à part, longs textes structurés
+import enLegal from './locales/en/legal.json';
+import frLegal from './locales/fr/legal.json';
+import koLegal from './locales/ko/legal.json';
+import faLegal from './locales/fa/legal.json';
 
 const resources = {
-  en: { translation: enLang },
-  fr: { translation: frLang },
-  ko: { translation: koLang },
-  fa: { translation: faLang },
+  en: { translation: enLang, legal: enLegal },
+  fr: { translation: frLang, legal: frLegal },
+  ko: { translation: koLang, legal: koLegal },
+  fa: { translation: faLang, legal: faLegal },
 };
 
 // Langues écrites de droite à gauche (ici le persan).
@@ -40,6 +45,8 @@ i18n
     resources,
     lng: savedLang(),
     fallbackLng: 'en',
+    ns: ['translation', 'legal'],
+    defaultNS: 'translation',
     interpolation: {
       // React escapes what it renders; escape t() output yourself
       // before dangerouslySetInnerHTML
