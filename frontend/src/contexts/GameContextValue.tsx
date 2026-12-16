@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { socket } from '../lib/socket';
 import { matchName } from '../lib/tournament';
+import { achievementText } from '../lib/progression';
 import { useToast } from '../components/ui';
 import { gameReducer, INITIAL_GAME } from '../lib/gameReducer';
 import { GameContext } from './GameContext';
@@ -122,17 +123,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const mine = payload.rewards.find((r) => r.userId === myId);
       if (!mine) return;
       for (const achievement of mine.achievements) {
+        // le serveur envoie le code du succès : nom et description traduits ici
+        const { name, description } = achievementText(t, achievement);
         showToast({
-          title: 'Achievement unlocked!',
-          message: `${achievement.icon} ${achievement.name} — ${achievement.description}`,
+          title: t('rewards_summary.achievement_unlocked'),
+          message: `${achievement.icon} ${name} — ${description}`,
           variant: 'success',
           duration: 8_000,
         });
       }
       if (mine.progress.level > mine.previousLevel) {
         showToast({
-          title: 'Level up!',
-          message: `You reached level ${mine.progress.level}.`,
+          title: t('rewards_summary.level_up'),
+          message: t('rewards_summary.level_reached', { level: mine.progress.level }),
           variant: 'success',
           duration: 6_000,
         });
@@ -142,7 +145,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return () => {
       socket.off('game:rewards', onRewards);
     };
-  }, [myId, showToast, queryClient]);
+  }, [myId, showToast, queryClient, t]);
 
   // après un session:sync (connexion, F5) : on repart de l'état du serveur
   useEffect(() => {

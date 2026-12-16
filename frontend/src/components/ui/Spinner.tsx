@@ -1,4 +1,5 @@
 import { LoaderCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 type SpinnerSize = 'sm' | 'md' | 'lg';
 
@@ -24,11 +25,12 @@ interface SpinnerProps {
 
 export function Spinner({
   size = 'md',
-  label = 'Chargement…',
+  label,
   showLabel = false,
   decorative = false,
   className = '',
 }: SpinnerProps) {
+  const { t } = useTranslation();
   const icon = (
     <LoaderCircle
       aria-hidden="true"
@@ -46,7 +48,7 @@ export function Spinner({
       className={`inline-flex items-center gap-2 ${className}`}
     >
       {icon}
-      <span className={showLabel ? 'text-sm' : 'sr-only'}>{label}</span>
+      <span className={showLabel ? 'text-sm' : 'sr-only'}>{label ?? t('common.loading')}</span>
     </span>
   );
 }

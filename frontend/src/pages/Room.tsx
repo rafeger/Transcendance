@@ -186,8 +186,7 @@ function Room() {
                             */}
                             {missingPlayers > 0 ? (
                                 <p className="mt-2 text-center text-sm text-muted">
-                                    {t('waiting_room.waiting')} {missingPlayers} {t('waiting_room.more')}{missingPlayers > 1 ? "s" : ""}:
-                                    {t('waiting_room.starts')} ({room.maxPlayers} players) {t('waiting_room.everyone')}
+                                    {t('waiting_room.missing_players', { count: missingPlayers, max: room.maxPlayers })}
                                 </p>
                             ) : notReadyPlayer.length > 0 ?(
                                 <p className="text-center text-fg/80">

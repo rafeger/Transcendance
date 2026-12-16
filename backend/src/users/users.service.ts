@@ -75,7 +75,20 @@ export class UsersService implements OnModuleInit {
     userId: number,
     dto: UpdateProfileDto,
   ): Promise<PrivateUserDto> {
+    // même forme qu'à l'inscription et à la connexion (minuscules, sans
+    // espaces) : sinon « Bob@Mail.com » ne correspondrait plus au login, et
+    // deux comptes pourraient avoir le même email à la casse près
+    const email = dto.email?.trim().toLowerCase();
     try {
+      if (email !== undefined) {
+        const owner = await this.prisma.user.findUnique({
+          where: { email },
+          select: { id: true },
+        });
+        if (owner && owner.id !== userId) {
+          throw new ConflictException('This email is already used');
+        }
+      }
       if (dto.userName) {
         const existingUser = await this.prisma.user.findFirst({
           where: { userName: { equals: dto.userName, mode: 'insensitive' } },
@@ -89,7 +102,7 @@ export class UsersService implements OnModuleInit {
         data: {
           ...(dto.userName !== undefined && { userName: dto.userName }),
           ...(dto.bio !== undefined && { bio: dto.bio }),
-          ...(dto.email !== undefined && { email: dto.email}),
+          ...(email !== undefined && { email }),
         },
         select: PRIVATE_USER_SELECT,
       });
@@ -99,7 +112,8 @@ export class UsersService implements OnModuleInit {
         e instanceof Prisma.PrismaClientKnownRequestError &&
         e.code === 'P2002'
       ) {
-        throw new ConflictException('This username is already taken');
+        // pseudo ou email pris entre la vérification et l'écriture
+        throw new ConflictException('This username or email is already taken');
       }
       throw e;
     }

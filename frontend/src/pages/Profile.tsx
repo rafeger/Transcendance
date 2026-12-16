@@ -111,8 +111,8 @@ function Profile() {
             // si username déjà pris : error
             if (!response.ok) {
                 showToast({
-                    title: "Error",
-                    message: result.message || "Failed to update profile !",
+                    title: t('common.error'),
+                    message: result.message || t('profile.update_failed'),
                     variant: "error",
                 });
                 return;
@@ -131,15 +131,15 @@ function Profile() {
             setEdit(false);
             
             showToast({
-                title: "Success",
-                message: "Your profile has been updated!",
+                title: t('common.success'),
+                message: t('profile.updated'),
                 variant: "success",
             });
         }
         catch {
             showToast({
-                title: "Network Error",
-                message: "Unable to reach server",
+                title: t('common.network_error'),
+                message: t('common.server_unreachable'),
                 variant: "error",
             });
         }
@@ -247,7 +247,7 @@ function Profile() {
                 {statsError ? (
                     <p className="mt-4 text-error">{t('profile.stats_cards.error_stats')}</p>
                 ) : !stats ? (
-                    <p className="mt-4">{t('profile.stats_cards.loading')}</p>
+                    <p className="mt-4">{t('profile.stats_cards.loading_stats')}</p>
                 ) : (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 mt-4">
                         <StatCard title={t('profile.stats_cards.games_played')} value={stats.gamesPlayed} />

@@ -60,7 +60,9 @@
         "not": "Vous n'êtes pas dans le salon ",
         "join": "Rejoindre ce salon",
         "back": "Retour dans le lobby",
-        "Ready": "prêt"
+        "Ready": "prêt",
+        "missing_players_one": "En attente de {{count}} joueur supplémentaire : la partie commence quand le salon est complet ({{max}} joueurs) et que tout le monde est prêt.",
+        "missing_players_other": "En attente de {{count}} joueurs supplémentaires : la partie commence quand le salon est complet ({{max}} joueurs) et que tout le monde est prêt."
     },
     "join_room": {
         "title": "Rejoindre un salon",
@@ -126,7 +128,10 @@
             "change": "Changer d'avatar",
             "remove": "Supprimer",
             "preview_failed": "Aperçu : vérifiez le recadrage avant d'enregistrer.",
-            "preview_success": "PNG, JPEG ou WebP — recadrage carré."
+            "preview_success": "PNG, JPEG ou WebP — recadrage carré.",
+            "err_format": "Choisissez une image PNG, JPEG ou WebP.",
+            "err_too_large": "Cette image est trop lourde (10 Mo max).",
+            "err_unreadable": "Impossible de lire cette image."
         },
 
         "progress_bar": {
@@ -169,7 +174,9 @@
             "correct": "correcte(s)",
             "draw": "Match nul",
             "won": "Gagné"
-        }
+        },
+        "updated": "Votre profil a été mis à jour !",
+        "update_failed": "Impossible de mettre à jour votre profil."
     },
     "friends":{
         "request_sent":"Demande d'ami envoyée !",
@@ -228,7 +235,12 @@
         "you": "(Vous)",
         "earn_XP": "Gagnez de l'XP dans une partie pour apparaître dans le classement.",
         "finish": "Terminez une partie pour apparaître dans le classement.",
-        "nobody": "Personne n'a encore gagné d'XP."
+        "nobody": "Personne n'a encore gagné d'XP.",
+        "sort_points": "Points",
+        "sort_xp": "XP",
+        "sort_by": "Classer les joueurs par",
+        "games_count_one": "{{count}} partie",
+        "games_count_other": "{{count}} parties"
     },
     "auth": {
         "factor": "Authentification à deux facteurs",
@@ -276,7 +288,8 @@
     "footer": {
         "right": "Tous droits réservés.",
         "privacy": "Politique de confidentialité",
-        "terms": "Conditions d'utilisation"
+        "terms": "Conditions d'utilisation",
+        "legal_links": "Liens légaux"
     },
     "game_screen": {
         "leave": "Quitter la partie",
@@ -302,7 +315,11 @@
         "answer_correct": "bonne réponse",
         "answer_mine": "votre réponse",
         "spectating": "Vous observez",
-        "your_duel": "Votre duel"
+        "your_duel": "Votre duel",
+        "time_left": "Temps restant",
+        "seconds_left_one": "{{count}} seconde restante",
+        "seconds_left_other": "{{count}} secondes restantes",
+        "timer_frozen": "(chrono gelé)"
     },
     "podium": {
         "draw": "C'est un match nul!",
@@ -338,7 +355,12 @@
     "rewards_summary": {
         "level_up": "Niveau supérieur !",
         "level": "Niveau",
-        "unlocked": "Succès débloqués"
+        "unlocked": "Succès débloqués",
+        "achievement_unlocked": "Succès débloqué !",
+        "level_reached": "Vous avez atteint le niveau {{level}}.",
+        "xp_finished": "partie terminée",
+        "xp_correct": "bonnes réponses",
+        "xp_victory": "victoire"
     },
     "scoreboard": {
         "scores": "Scores",
@@ -414,7 +436,9 @@
         "leaderboard": "classement",
         "sorted": "peut être trié par XP.",
         "single_game": "dans une seule partie",
-        "unlocked_at": "Débloqué"
+        "unlocked_at": "Débloqué",
+        "sr_unlocked": "(débloqué)",
+        "sr_locked": "(verrouillé)"
     },
     "error404": {
         "not_found": "Page introuvable !",
@@ -485,5 +509,16 @@
         "input_placeholder": "Écrire un message...",
         "send": "Envoyer",
         "you": "Vous"
+    },
+    "common": {
+        "loading": "Chargement…",
+        "close": "Fermer",
+        "close_notification": "Fermer la notification",
+        "error": "Erreur",
+        "error_generic": "Une erreur est survenue.",
+        "success": "Succès",
+        "network_error": "Erreur réseau",
+        "server_unreachable": "Impossible de joindre le serveur.",
+        "reconnecting": "Connexion perdue — reconnexion en cours…"
     }
 }

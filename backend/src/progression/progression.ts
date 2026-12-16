@@ -234,7 +234,7 @@ const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     code: 'level_10',
     name: 'achievement_card.level_10.name',
-    description: 'Reach level 10.',
+    description: 'achievement_card.level_10.description',
     icon: '🎖️',
     progress: (t) => count(t.level, 10),
   },

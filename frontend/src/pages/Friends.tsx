@@ -104,7 +104,7 @@ function Friends() {
     onError: (err: Error) => {
       showToast({
         variant: 'error', 
-        message: err.message || t('friends.impossible_suppress')});
+        message: err.message || t('friends.impossible-suppress')});
     },
   });
 
@@ -284,7 +284,7 @@ function Friends() {
             {sentRequests.length > 0 && (
               <div>
                 <h2 className='text-xl font-semibold text-white'>
-                  {t('friends.sent_requests')}
+                  {t('friends.send_request')}
                 </h2>
                 <div className='mt-3 space-y-3'>
                   {sentRequests.map((req) => (

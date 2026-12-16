@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from './Button';
 import {
   ToastContext,
@@ -44,6 +45,7 @@ function Toast({
   toast: ToastItem;
   onDismiss: (id: number) => void;
 }) {
+  const { t } = useTranslation();
   const { id, title, message, variant = 'info', duration = 5000 } = toast;
   const Icon = icons[variant];
 
@@ -68,7 +70,7 @@ function Toast({
       <Button
         variant="ghost"
         size="sm"
-        aria-label="Fermer la notification"
+        aria-label={t('common.close_notification')}
         onClick={() => onDismiss(id)}
         className="-mt-1 -me-2"
       >

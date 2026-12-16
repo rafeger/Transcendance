@@ -40,7 +40,7 @@ export function TwoFactorSettings() {
       });
       setOtpauthUrl(res.otpauthUrl);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error');
+      setError(e instanceof Error ? e.message : t('common.error'));
     }
   };
 
@@ -60,7 +60,7 @@ export function TwoFactorSettings() {
       setCode('');
       await checkAuth(); // rafraîchit user.twoFactorEnabled
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error');
+      setError(e instanceof Error ? e.message : t('common.error'));
     }
   };
 
@@ -75,7 +75,7 @@ export function TwoFactorSettings() {
       reset();
       await checkAuth();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error');
+      setError(e instanceof Error ? e.message : t('common.error'));
     }
   };
 

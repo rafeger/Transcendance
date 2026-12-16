@@ -104,7 +104,7 @@ function Auth() {
       await checkAuth(); // la vraie session est posée → on recharge l'utilisateur
       navigate(from, { replace: true });
     } catch (err) {
-      setServerError(err instanceof Error ? err.message : 'An error occurred');
+      setServerError(err instanceof Error ? err.message : t('common.error_generic'));
     }
   };
 
