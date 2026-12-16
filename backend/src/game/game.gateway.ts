@@ -137,10 +137,13 @@ export class GameGateway implements OnModuleInit, OnModuleDestroy {
       throw error; // INTERNAL_ERROR (loggé par le filtre)
     }
 
-    // le salon a pu se vider pendant la préparation
+    // le salon a pu se vider pendant la préparation : la partie déjà créée
+    // en base ne sera jamais jouée, elle passe en CANCELLED (sinon elle
+    // resterait IN_PROGRESS jusqu'au prochain redémarrage du serveur)
     const room = this.rooms.getRoom(code);
     if (!room || room.state !== 'PLAYING' || room.players.length < 2) {
       this.reopen(code);
+      await this.cancelInDb(prepared.gameId);
       return { ok: false, code: 'NOT_ENOUGH_PLAYERS' };
     }
 

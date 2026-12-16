@@ -31,6 +31,18 @@ const FRIENDSHIP_INCLUDE = {
    friend: { select: PUBLIC_USER_SELECT } 
 } as const;
 
+// Verrou Postgres sur une paire d'utilisateurs, dans les deux sens (A→B et
+// B→A prennent le même), libéré automatiquement à la fin de la transaction.
+// $executeRaw : pg_advisory_xact_lock renvoie « void », que $queryRaw ne
+// sait pas lire.
+function lockPair(
+    tx: Prisma.TransactionClient,
+    a: number,
+    b: number,
+): Promise<number> {
+    return tx.$executeRaw`SELECT pg_advisory_xact_lock(${Math.min(a, b)}::int4, ${Math.max(a, b)}::int4)`;
+}
+
 @Injectable()
 export class FriendsService {
     private readonly logger = new Logger(FriendsService.name);
@@ -53,21 +65,30 @@ export class FriendsService {
             throw new NotFoundException('User not found');
         }
         
-        const existingFriend = await this.prisma.friendship.findFirst({
-            where: {OR:[ { userId: userId, friendId: friendId }, {
-                userId: friendId, friendId: userId }],
+        // Vérification et création dans une transaction verrouillée sur la
+        // paire (test de charge) : sans verrou, deux demandes croisées A→B
+        // et B→A envoyées au même instant passent toutes les deux la
+        // vérification et créent deux lignes, et la même demande envoyée
+        // deux fois finit en erreur 500 (contrainte d'unicité). Avec le
+        // verrou, la seconde attend la fin de la première, voit sa demande
+        // et répond 409.
+        const friendship = await this.prisma.$transaction(async (tx) => {
+            await lockPair(tx, userId, friendId);
+            const existingFriend = await tx.friendship.findFirst({
+                where: {OR:[ { userId: userId, friendId: friendId }, {
+                    userId: friendId, friendId: userId }],
+                }
+            });
+            if (existingFriend) {
+                const message = existingFriend.status === 'PENDING'
+                ? 'A friend request is already pending'
+                : 'You are already friends'
+                throw new ConflictException(message);
             }
-        });
-        if (existingFriend) {
-            const message = existingFriend.status === 'PENDING'
-            ? 'A friend request is already pending'
-            : 'You are already friends'
-            throw new ConflictException(message);
-        }
-        
-        const friendship = await this.prisma.friendship.create({
-            data: { userId: userId, friendId: friendId, status: 'PENDING'},
-            include: FRIENDSHIP_INCLUDE,
+            return tx.friendship.create({
+                data: { userId: userId, friendId: friendId, status: 'PENDING'},
+                include: FRIENDSHIP_INCLUDE,
+            });
         });
 
         const formattedFriendship = this.formatFriendship(friendship);
@@ -77,26 +98,36 @@ export class FriendsService {
     }
     
     async acceptRequest(userId: number, requestId: number): Promise<{message: string} & FriendshipDto> {
-        const request = await this.prisma.friendship.findUnique({
-            where: { id: requestId },
-            
+        // La demande ne passe en ACCEPTED que si elle est encore PENDING et
+        // adressée à ce joueur, en une seule requête : de deux acceptations
+        // simultanées, une seule réussit (une seule notification), et une
+        // demande annulée au même instant n'est jamais acceptée.
+        const { count } = await this.prisma.friendship.updateMany({
+            where: { id: requestId, friendId: userId, status: 'PENDING' },
+            data: { status: 'ACCEPTED' },
         });
-        if (!request) {
-            throw new NotFoundException('No request found');
+        if (count === 0) {
+            // rien n'a changé : mêmes réponses qu'avant selon l'état de la demande
+            const request = await this.prisma.friendship.findUnique({
+                where: { id: requestId },
+            });
+            if (!request) {
+                throw new NotFoundException('No request found');
+            }
+            if (request.friendId !== userId) {
+                throw new ForbiddenException;
+            }
+            throw new BadRequestException(); // plus PENDING
         }
-        if (request.friendId !== userId) {
-            throw new ForbiddenException;
-        }
-        if (request.status !== 'PENDING') {
-            throw new BadRequestException();
-        }
-        
-        const accepted = await this.prisma.friendship.update({
+
+        const accepted = await this.prisma.friendship.findUnique({
             where: { id: requestId },
-            data: { status: 'ACCEPTED'},
             include: FRIENDSHIP_INCLUDE,
         });
-        
+        if (!accepted) {
+            throw new NotFoundException('No request found'); // retirée juste après
+        }
+
         const formattedFriendship = this.formatFriendship(accepted);
 
          this.eventsGateway.emitToUser(accepted.userId, 'friend:request_accepted', { 
@@ -113,22 +144,28 @@ export class FriendsService {
     }
     
     async cancelRequest(userId: number, requestId: number) {
-        const previous = await this.prisma.friendship.findUnique({
-            where: { id: requestId },
+        // Supprimée seulement si elle est encore PENDING, en une seule
+        // requête : une demande acceptée au même instant n'est pas effacée.
+        const { count } = await this.prisma.friendship.deleteMany({
+            where: {
+                id: requestId,
+                status: 'PENDING',
+                OR: [{ userId: userId }, { friendId: userId }],
+            },
         });
-        if (!previous) {
-            throw new NotFoundException('No request found');
-        }
-        if (previous.status !== 'PENDING') {
-            throw new BadRequestException();
-        }
-        if (previous.userId !== userId && previous.friendId !== userId) {
+        if (count === 0) {
+            // rien n'a été supprimé : mêmes réponses qu'avant selon l'état
+            const previous = await this.prisma.friendship.findUnique({
+                where: { id: requestId },
+            });
+            if (!previous) {
+                throw new NotFoundException('No request found');
+            }
+            if (previous.status !== 'PENDING') {
+                throw new BadRequestException();
+            }
             throw new ForbiddenException('Action not allowed');
         }
-        
-        await this.prisma.friendship.delete({
-            where: { id: requestId },
-        });
         return { deleted: true };
     }
     
@@ -147,9 +184,14 @@ export class FriendsService {
             throw new NotFoundException('Friend not found');
         }
 
-        await this.prisma.friendship.delete({
-            where: { id: existingFriend.id},
+        // les deux amis se retirent au même instant : un seul effacement
+        // réussit, l'autre répond 404 comme si l'amitié n'existait déjà plus
+        const { count } = await this.prisma.friendship.deleteMany({
+            where: { id: existingFriend.id },
         });
+        if (count === 0) {
+            throw new NotFoundException('Friend not found');
+        }
         
         // message: `${friend.displayName} has been removed from your list`
         // On notifie l'ami supprimé (friendId) pour que sa liste se mette à jour en direct

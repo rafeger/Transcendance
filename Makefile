@@ -37,6 +37,10 @@ dev-prisma:
 	$(COMPOSE_DEV) exec backend npx prisma migrate dev --name $(name)
 	@printf "$(GREEN)✅ prisma schema updated$(RESET)\n"
 
+# test de charge : 30 à 50 joueurs simulés, puis contrôle de la base (docs/load-test.md)
+load-test:
+	$(COMPOSE_DEV) exec -e LT_PLAYERS=$(or $(players),40) -e LT_KEEP=$(keep) backend npx tsx scripts/load-test.ts
+
 test_env:
 	@printf "$(GREEN)\n=== CHECK ENV ===\n$(RESET)"
 	@if [ -f .env ] ; then \
@@ -68,6 +72,7 @@ help:
 	@printf "  $(GREEN)make$(RESET)         🚀 build and start the project\n"
 	@printf "  $(GREEN)make dev$(RESET)     🚀 build and start the project in dev mode\n"
 	@printf "  $(GREEN)make dev-prisma$(RESET)  🔄 🚀 create + apply a Prisma migration (name=…) — needs make dev running\n"
+	@printf "  $(GREEN)make load-test$(RESET)  🚦 load test: 30 to 50 simulated players (players=…, keep=1) — needs make dev running\n"
 	@printf "  $(GREEN)make down$(RESET)    🛑 stop containers (keep data)\n"
 	@printf "  $(GREEN)make down-dev$(RESET)  🛑 stop containers dev (keep data)\n"
 	@printf "  $(GREEN)make fclean$(RESET)  🧹 remove containers, images and volumes\n"
@@ -119,4 +124,4 @@ logs-backend-dev:
 	@$(COMPOSE_DEV) logs -f backend
 
 .PHONY: test_env all dev down down-dev fclean fclean-dev re re-dev  help debug logs logs-web logs-db logs-backend\
-logs-web-dev logs-db-dev logs-backend-dev debug-dev logs-dev dev-prisma demo
+logs-web-dev logs-db-dev logs-backend-dev debug-dev logs-dev dev-prisma demo load-test
