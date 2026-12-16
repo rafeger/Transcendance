@@ -100,7 +100,7 @@ function Header() {
 
 
   return (
-    <header className="border-b border-chrome-line bg-chrome">
+    <header className="relative border-b border-chrome-line bg-chrome">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5">
         {/* place gardée même vide : le logo ne bouge pas à la connexion */}
         <div className="relative z-50 min-w-15">
@@ -118,7 +118,7 @@ function Header() {
                 <IoSettingsSharp size={24} color='black'/>
               </Button>
               {isSettingOpen && (
-                <section className="mt-4 max-w-sm rounded-xl border bg-rose-200 p-5
+                <section className="absolute start-0 top-full mt-2 w-max max-w-[calc(100vw-2rem)] rounded-xl border bg-rose-200 p-5
                 dark:bg-blue-700 papyrus:border-border papyrus:bg-surface">
                   <h2 className="text-xl font-bold">
                     {t('header.settings')}
@@ -139,13 +139,13 @@ function Header() {
           )}
         </div>
 
-        <Link to="/" className="text-5xl font-extrabold tracking-wide">
+        <Link to="/" className="text-4xl font-extrabold tracking-wide sm:text-5xl">
           <span className='text-brand-1'>Quiz</span>
           <span className="text-brand-2">Arena</span>
         </Link>
         <nav
           aria-label={t('header.nav_main')}
-          className="hidden md:flex items-center gap-6"
+          className="hidden lg:flex items-center gap-6"
         >
           <NavLink
             to="/"
@@ -235,7 +235,7 @@ function Header() {
         <button type='button'
         ref={menuButtonRef}
         onClick={() => setMenuOpen(!isMenuOpen)}
-        className='rounded-lg p-2 text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800 md:hidden'
+        className='rounded-lg p-2 text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800 lg:hidden'
         aria-label={isMenuOpen ? t('header.close_menu') : t('header.open_menu')}
         aria-expanded={isMenuOpen} aria-controls={mobileNavId}>
           {isMenuOpen ? <IoClose size={26}/> : <IoMenu size={26}/>}
@@ -243,7 +243,7 @@ function Header() {
 
         {isMenuOpen && (
           <nav ref={mobileNavRef} id={mobileNavId} aria-label={t('header.nav_mobile')}
-          className="border-t border-slate-200 bg-white px-6 py-4 dark:border-white/10 dark:bg-slate-950 md:hidden">
+          className="absolute inset-x-0 top-full z-40 border-t border-slate-200 bg-white px-6 py-4 dark:border-white/10 dark:bg-slate-950 lg:hidden">
             <div className="mx-auto flex max-w-7xl flex-col gap-4">
               {[
                 { to: "/", label: t('header.home') },
