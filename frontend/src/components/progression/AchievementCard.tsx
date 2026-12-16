@@ -1,5 +1,6 @@
 import { ProgressBar } from '../ui';
 import type { AchievementStatus } from '../../types/progression';
+import { achievementText } from '../../lib/progression';
 import { useTranslation } from 'react-i18next';
 
 type Props = {
@@ -16,7 +17,8 @@ const formatDate = (iso: string) =>
 // seule l'icône est atténuée.
 function AchievementCard({ achievement, compact = false }: Props) {
   const { t } = useTranslation();
-  const { name, description, descriptionParams, icon, unlockedAt, progress } = achievement;
+  const { icon, unlockedAt, progress } = achievement;
+  const { name, description } = achievementText(t, achievement);
   const unlocked = unlockedAt !== null;
 
   return (
@@ -35,10 +37,13 @@ function AchievementCard({ achievement, compact = false }: Props) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-semibold">
-          {t(name)}
-          <span className="sr-only">{unlocked ? ' (unlocked)' : ' (locked)'}</span>
+          {name}
+          <span className="sr-only">
+            {' '}
+            {unlocked ? t('achievements.sr_unlocked') : t('achievements.sr_locked')}
+          </span>
         </p>
-        {!compact && <p className="text-sm text-muted">{t(description, descriptionParams ?? {})}</p>}
+        {!compact && <p className="text-sm text-muted">{description}</p>}
         {unlocked ? (
           <p className="mt-1 text-xs text-muted">{t('achievements.unlocked_at')} {formatDate(unlockedAt)}</p>
         ) : progress ? (
@@ -46,7 +51,7 @@ function AchievementCard({ achievement, compact = false }: Props) {
             className="mt-2"
             value={progress.current}
             max={progress.goal}
-            label={t(name)}
+            label={name}
             showLabel
             valueText={`${progress.current} / ${progress.goal}`}
           />

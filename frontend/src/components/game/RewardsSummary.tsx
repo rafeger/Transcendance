@@ -1,5 +1,6 @@
 import { ProgressBar } from "../ui";
 import type { PlayerRewards } from "../../types/game";
+import { achievementText } from "../../lib/progression";
 import { useTranslation } from "react-i18next";
 
 // Sur le podium : ce que la partie m'a rapporté (#45). XP poste par poste
@@ -8,9 +9,9 @@ function RewardsSummary({ rewards }: { rewards: PlayerRewards }) {
     const { t } = useTranslation();
     const { breakdown, xpGained, progress, previousLevel, achievements } = rewards;
     const parts = [
-        breakdown.participation > 0 && `game finished +${breakdown.participation}`,
-        breakdown.correctAnswers > 0 && `correct answers +${breakdown.correctAnswers}`,
-        breakdown.victory > 0 && `victory +${breakdown.victory}`,
+        breakdown.participation > 0 && `${t('rewards_summary.xp_finished')} +${breakdown.participation}`,
+        breakdown.correctAnswers > 0 && `${t('rewards_summary.xp_correct')} +${breakdown.correctAnswers}`,
+        breakdown.victory > 0 && `${t('rewards_summary.xp_victory')} +${breakdown.victory}`,
     ].filter(Boolean);
     const inLevel = progress.xp - progress.levelXp;
     const needed = progress.nextLevelXp - progress.levelXp;
@@ -29,12 +30,15 @@ function RewardsSummary({ rewards }: { rewards: PlayerRewards }) {
                 <>
                     <h3 className="mt-4 text-sm font-semibold">{t('rewards_summary.unlocked')}</h3>
                     <ul className="mt-2 flex flex-wrap gap-2">
-                        {achievements.map((a) => (
-                            <li key={a.code} title={a.description}
-                            className="rounded-full border border-good/50 bg-good/10 px-3 py-1 text-sm">
-                                <span aria-hidden="true">{a.icon}</span> {a.name}
-                            </li>
-                        ))}
+                        {achievements.map((a) => {
+                            const { name, description } = achievementText(t, a);
+                            return (
+                                <li key={a.code} title={description}
+                                className="rounded-full border border-good/50 bg-good/10 px-3 py-1 text-sm">
+                                    <span aria-hidden="true">{a.icon}</span> {name}
+                                </li>
+                            );
+                        })}
                     </ul>
                 </>
             )}

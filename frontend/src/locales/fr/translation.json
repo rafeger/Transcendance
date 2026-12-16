@@ -338,7 +338,12 @@
     "rewards_summary": {
         "level_up": "Niveau supérieur !",
         "level": "Niveau",
-        "unlocked": "Succès débloqués"
+        "unlocked": "Succès débloqués",
+        "achievement_unlocked": "Succès débloqué !",
+        "level_reached": "Vous avez atteint le niveau {{level}}.",
+        "xp_finished": "partie terminée",
+        "xp_correct": "bonnes réponses",
+        "xp_victory": "victoire"
     },
     "scoreboard": {
         "scores": "Scores",
@@ -534,7 +539,9 @@
         "leaderboard": "classement",
         "sorted": "peut être trié par XP.",
         "single_game": "dans une seule partie",
-        "unlocked_at": "Débloqué"
+        "unlocked_at": "Débloqué",
+        "sr_unlocked": "(débloqué)",
+        "sr_locked": "(verrouillé)"
     },
     "error404": {
         "not_found": "Page introuvable !",

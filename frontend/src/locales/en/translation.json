@@ -338,7 +338,12 @@
     "rewards_summary": {
         "level_up": "Level up!",
         "level": "Level",
-        "unlocked": "Achievements unlocked"
+        "unlocked": "Achievements unlocked",
+        "achievement_unlocked": "Achievement unlocked!",
+        "level_reached": "You reached level {{level}}.",
+        "xp_finished": "game finished",
+        "xp_correct": "correct answers",
+        "xp_victory": "victory"
     },
     "scoreboard": {
         "scores": "Scores",
@@ -534,7 +539,9 @@
         "leaderboard": "leaderboard",
         "sorted": "can be sorted by XP.",
         "single_game":"In a single game",
-        "unlocked_at": "Unlocked"
+        "unlocked_at": "Unlocked",
+        "sr_unlocked": "(unlocked)",
+        "sr_locked": "(locked)"
     },
     "error404": {
         "not_found": "Page not found!",

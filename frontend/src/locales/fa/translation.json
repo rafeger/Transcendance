@@ -339,7 +339,12 @@
     "rewards_summary": {
         "level_up": "سطح بالا!",
         "level": "سطح",
-        "unlocked": "دستاوردهای باز شده"
+        "unlocked": "دستاوردهای باز شده",
+        "achievement_unlocked": "دستاورد باز شد!",
+        "level_reached": "به سطح {{level}} رسیدید.",
+        "xp_finished": "پایان بازی",
+        "xp_correct": "پاسخ‌های درست",
+        "xp_victory": "پیروزی"
     },
     "scoreboard": {
         "scores": "امتیازها",
@@ -536,7 +541,9 @@
         "leaderboard": "رده‌بندی",
         "sorted": "را می‌توان بر اساس XP مرتب کرد.",
         "single_game":"در یک گام",
-        "unlocked_at": "باز شده در"
+        "unlocked_at": "باز شده در",
+        "sr_unlocked": "(باز شده)",
+        "sr_locked": "(قفل)"
     },
     "error404": {
         "not_found": "صفحه یافت نشد!",
