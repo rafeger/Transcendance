@@ -60,7 +60,8 @@
     "not": "현재 이 방에 참가하고 있지 않습니다.",
     "join": "이 방에 참가하기",
     "back": "로비로 돌아가기",
-    "Ready": "준비 완료"
+    "Ready": "준비 완료",
+    "missing_players_other": "{{count}}명의 플레이어를 더 기다리는 중: 방이 가득 차고({{max}}명) 모두 준비되면 게임이 시작됩니다."
   },
   "join_room": {
       "title": "방 참가하기",
@@ -126,7 +127,10 @@
       "change": "아바타 변경",
       "remove": "삭제",
       "preview_failed": "미리보기: 저장하기 전에 자르기 상태를 확인하세요.",
-      "preview_success": "PNG, JPEG 또는 WebP — 정사각형으로 자르기."
+      "preview_success": "PNG, JPEG 또는 WebP — 정사각형으로 자르기.",
+      "err_format": "PNG, JPEG 또는 WebP 이미지를 선택하세요.",
+      "err_too_large": "이미지가 너무 큽니다 (최대 10MB).",
+      "err_unreadable": "이미지를 읽을 수 없습니다."
     },
 
     "progress_bar": {
@@ -168,7 +172,9 @@
       "correct": "정답",
       "draw": "무승부",
       "won": "승리"
-    }
+    },
+    "updated": "프로필이 업데이트되었습니다!",
+    "update_failed": "프로필을 업데이트할 수 없습니다."
   },
   "friends": {
     "request_sent": "친구 요청을 보냈습니다!",
@@ -226,7 +232,11 @@
     "you": "(나)",
     "earn_XP": "랭킹에 등록되려면 게임에서 XP를 획득하세요.",
     "finish": "랭킹에 등록되려면 게임을 완료하세요.",
-    "nobody": "아직 XP를 획득한 사람이 없습니다."
+    "nobody": "아직 XP를 획득한 사람이 없습니다.",
+    "sort_points": "점수",
+    "sort_xp": "XP",
+    "sort_by": "플레이어 정렬 기준",
+    "games_count_other": "{{count}}게임"
   },
   "auth": {
     "factor": "2단계 인증",
@@ -274,7 +284,8 @@
   "footer": {
     "right": "모든 권리 보유.",
     "privacy": "개인정보 처리방침",
-    "terms": "이용약관"
+    "terms": "이용약관",
+    "legal_links": "법적 고지 링크"
   },
   "game_screen": {
     "leave": "게임 나가기",
@@ -300,7 +311,10 @@
     "answer_correct": "정답",
     "answer_mine": "내 답변",
     "spectating": "관전 중",
-    "your_duel": "당신의 대결"
+    "your_duel": "당신의 대결",
+    "time_left": "남은 시간",
+    "seconds_left_other": "{{count}}초 남음",
+    "timer_frozen": "(타이머 정지)"
   },
   "podium": {
     "draw": "무승부입니다!",
@@ -610,5 +624,16 @@
     "input_placeholder": "메시지 입력...",
     "send": "보내기",
     "you": "나"
+  },
+  "common": {
+    "loading": "불러오는 중…",
+    "close": "닫기",
+    "close_notification": "알림 닫기",
+    "error": "오류",
+    "error_generic": "오류가 발생했습니다.",
+    "success": "성공",
+    "network_error": "네트워크 오류",
+    "server_unreachable": "서버에 연결할 수 없습니다.",
+    "reconnecting": "연결이 끊어졌습니다 — 다시 연결하는 중…"
   }
 }

@@ -47,7 +47,7 @@ function PlayerCard({ player, isCurrentPlayer, isHost, onRemove, }: PlayerCardPr
                     </div>
 
                     {isHost && (
-                        <span className="text-sm text-warn">Host</span>
+                        <span className="text-sm text-warn">{t('waiting_room.host')}</span>
                     )}
                 </div>
             </div>

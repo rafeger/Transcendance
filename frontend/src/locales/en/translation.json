@@ -60,7 +60,9 @@
         "not": "You are not in the room ",
         "join": "Join this room",
         "back": "Back to lobby",
-        "Ready": "ready"
+        "Ready": "ready",
+        "missing_players_one": "Waiting for {{count}} more player: the game starts when the room is full ({{max}} players) and everyone is ready.",
+        "missing_players_other": "Waiting for {{count}} more players: the game starts when the room is full ({{max}} players) and everyone is ready."
     },
     "join_room": {
         "title": "Join a room",
@@ -126,7 +128,10 @@
             "change": "Change avatar",
             "remove": "Remove",
             "preview_failed": "Preview: check the cropping before saving.",
-            "preview_success": "PNG, JPEG or WebP — square reframe."
+            "preview_success": "PNG, JPEG or WebP — square reframe.",
+            "err_format": "Choose a PNG, JPEG or WebP image.",
+            "err_too_large": "This image is too large (10 MB max).",
+            "err_unreadable": "This image could not be read."
         },
 
         "progress_bar": {
@@ -169,7 +174,9 @@
             "correct": "correct",
             "draw": "Draw",
             "won": "Won"
-        }
+        },
+        "updated": "Your profile has been updated!",
+        "update_failed": "Could not update your profile."
     },
     "friends":{
         "request_sent":"Friend request sent!",
@@ -228,7 +235,12 @@
         "you":"(You)",
         "earn_XP": "Earn XP in a game to be ranked.",
         "finish": "Finish a game to be ranked.",
-        "nobody": "Nobody has earned XP yet."
+        "nobody": "Nobody has earned XP yet.",
+        "sort_points": "Points",
+        "sort_xp": "XP",
+        "sort_by": "Rank players by",
+        "games_count_one": "{{count}} game",
+        "games_count_other": "{{count}} games"
     },
     "auth": {
         "factor": "Two-factor authentication",
@@ -276,7 +288,8 @@
     "footer": {
         "right": "All rights reserved.",
         "privacy": "Privacy policy",
-        "terms": "Terms of use"
+        "terms": "Terms of use",
+        "legal_links": "Legal links"
     },
     "game_screen": {
         "leave": "Leave the game",
@@ -302,7 +315,11 @@
         "answer_correct": "correct answer",
         "answer_mine": "your answer",
         "spectating": "You're watching",
-        "your_duel": "Your duel"
+        "your_duel": "Your duel",
+        "time_left": "Time left",
+        "seconds_left_one": "{{count}} second left",
+        "seconds_left_other": "{{count}} seconds left",
+        "timer_frozen": "(timer frozen)"
     },
     "podium": {
         "draw": "It's a draw!",
@@ -612,5 +629,16 @@
         "input_placeholder": "Write a message...",
         "send": "Send",
         "you": "You"
+    },
+    "common": {
+        "loading": "Loading…",
+        "close": "Close",
+        "close_notification": "Close notification",
+        "error": "Error",
+        "error_generic": "An error occurred.",
+        "success": "Success",
+        "network_error": "Network error",
+        "server_unreachable": "Unable to reach the server.",
+        "reconnecting": "Connection lost — reconnecting…"
     }
 }

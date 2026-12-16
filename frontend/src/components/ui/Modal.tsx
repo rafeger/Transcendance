@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from './Button';
 
 type ModalSize = 'sm' | 'md' | 'lg';
@@ -38,6 +39,7 @@ export function Modal({
   footer,
   size = 'md',
 }: ModalProps) {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -79,7 +81,7 @@ export function Modal({
           <Button
             variant="ghost"
             size="sm"
-            aria-label="Fermer"
+            aria-label={t('common.close')}
             onClick={onClose}
             className="-mt-1 -me-2"
           >

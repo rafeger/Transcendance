@@ -74,18 +74,18 @@ export function AvatarUploader({
 
     setError(null);
     if (!ACCEPTED_TYPES.includes(file.type)) {
-      setError(t('avatar.err_format'));
+      setError(t('profile.avatar.err_format'));
       return;
     }
     if (file.size > MAX_SOURCE_BYTES) {
-      setError(t('avatar.err_too_large'));
+      setError(t('profile.avatar.err_too_large'));
       return;
     }
     try {
       const blob = await toAvatarBlob(file);
       setPreview({ blob, url: URL.createObjectURL(blob) });
     } catch {
-      setError(t('avatar.err_unreadable'));
+      setError(t('profile.avatar.err_unreadable'));
     }
   }
 

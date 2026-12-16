@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 // import { useForm } from 'react-hook-form';
 import { useEffect } from 'react';
@@ -32,21 +32,15 @@ const DevUi = import.meta.env.DEV
 
 function App() {
 
-  const [isReconnecting, setIsReconnecting] = useState(false);
-
   // check connection state + log debug
   useEffect(() => {
     const onConnect = () => {
       console.log('connected WS, id=', socket.id);
-      setIsReconnecting(false); // Cache le bandeau dès que ça revient
     };
 
+    // le bandeau « reconnexion » est affiché par le Layout (useRoom)
     const onDisconnect = (reason: string) => {
       console.log('disconnected WS :', reason);
-      // Si la coupure n'est pas volontaire (ex: perte réseau ou redémarrage serveur)
-      if (reason !== 'io client disconnect') {
-        setIsReconnecting(true); //Affiche bandeau "Reconnexion..."
-      }
     };
 
     const onError = (err: Error) => {
@@ -91,12 +85,6 @@ function App() {
 
   return (
     <BrowserRouter>
-      {isReconnecting && (
-        <div className='bg-amber-500 text-white text-center py-2 font-semibold fixed top-0 w-full z-50'>
-          Reconnection...
-        </div>
-      )}
-
     <RoomRouterSync />
 
       <Routes>

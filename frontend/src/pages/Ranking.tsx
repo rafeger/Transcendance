@@ -4,20 +4,21 @@ import { useAuth } from "../contexts/useAuth";
 import { useLeaderboard } from "../lib/stats";
 import type { LeaderboardLine, LeaderboardSort } from "../types/stats";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Link } from "react-router-dom";
 
 
+// libellés traduits dans le composant (clés ranking.sort_*)
 const SORTS: { value: LeaderboardSort; label: string }[] = [
-    { value: "score", label: "Points" },
-    { value: "xp", label: "XP" },
+    { value: "score", label: "ranking.sort_points" },
+    { value: "xp", label: "ranking.sort_xp" },
 ];
 
 // la valeur classée en gros, le reste en dessous
-const main = (line: LeaderboardLine, sort: LeaderboardSort) =>
-    sort === "xp" ? `${line.xp} XP` : `${line.score} pts`;
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const details = (line: LeaderboardLine, sort: LeaderboardSort) =>
-    `Level ${line.level} · ${sort === "xp" ? `${line.score} pts · ` : ""}${plural(line.gamesPlayed, "game")} · ${line.wins} won`;
+const main = (t: TFunction, line: LeaderboardLine, sort: LeaderboardSort) =>
+    sort === "xp" ? `${line.xp} XP` : `${line.score} ${t("ranking.pts")}`;
+const details = (t: TFunction, line: LeaderboardLine, sort: LeaderboardSort) =>
+    `${t("rewards_summary.level")} ${line.level} · ${sort === "xp" ? `${line.score} ${t("ranking.pts")} · ` : ""}${t("ranking.games_count", { count: line.gamesPlayed })} · ${line.wins} ${t("ranking.won")}`;
 
 // Classement réel (API #28) : par points (puis victoires) ou par XP (#45) ;
 // 10 joueurs par page, et ma ligne à part.
@@ -35,7 +36,7 @@ function Ranking() {
             <div className="mx-auto max-w-5xl">
                 <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
                     <h1 className="text-3xl font-bold">{t('ranking.leaderboard')}</h1>
-                    <div role="group" aria-label="Rank players by"
+                    <div role="group" aria-label={t('ranking.sort_by')}
                     className="inline-flex gap-1 rounded-control border border-border bg-surface p-1">
                         {SORTS.map((option) => (
                             <button key={option.value} type="button"
@@ -44,7 +45,7 @@ function Ranking() {
                             className="rounded-lg px-4 py-1.5 text-sm font-semibold text-fg transition-colors
                             hover:bg-fg/10 aria-pressed:bg-primary aria-pressed:text-white aria-pressed:hover:bg-primary
                             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                                {option.label}
+                                {t(option.label)}
                             </button>
                         ))}
                     </div>
@@ -59,7 +60,7 @@ function Ranking() {
                                     {me.userName}
                                 </p>
                                 <p className="text-sm text-muted">
-                                    {main(me, sort)} · {details(me, sort)}
+                                    {main(t, me, sort)} · {details(t, me, sort)}
                                 </p>
                             </div>
 
@@ -100,7 +101,7 @@ function Ranking() {
                                 <div className="min-w-0 truncate font-medium">
                                     <Link
                                         to={`/profile/${player.userName}`}
-                                        className="hover:unlerline"
+                                        className="hover:underline"
                                     >
                                         {player.userName}
                                     </Link>
@@ -110,9 +111,9 @@ function Ranking() {
                                 </div>
                             </div>
 
-                            <span className="shrink-0 text-end font-semibold">{main(player, sort)}
+                            <span className="shrink-0 text-end font-semibold">{main(t, player, sort)}
                                 <span className="block text-xs font-normal text-muted">
-                                    {details(player, sort)}
+                                    {details(t, player, sort)}
                                 </span>
                             </span>
                         </div>

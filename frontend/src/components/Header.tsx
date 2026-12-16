@@ -64,14 +64,12 @@ function Header() {
 
     const handleRequestsReceived = () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({variant:'info', message: "Demande d'ami reçue !"});
+      showToast({variant:'info', message: t('friends.request_recieved')});
     };
 
-    const hanleRequestsAccepted = (payload?: { message: string }) => {
+    const hanleRequestsAccepted = () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
-      showToast({
-        variant:'success', 
-        message: payload?.message || "Votre demande d'ami a été acceptée !" });
+      showToast({ variant: 'success', message: t('friends.request_accepted') });
     };
 
     const handleFriendsRemoved = () => {
@@ -88,7 +86,7 @@ function Header() {
       socket.off('friend:removed', handleFriendsRemoved)
     };
 
-  }, [isAuthenticated, queryClient, showToast]);
+  }, [isAuthenticated, queryClient, showToast, t]);
 
   const pendingCount = isAuthenticated ? receivedRequests.length : 0;
 
@@ -112,7 +110,7 @@ function Header() {
                 type="button"
                 onClick={() => setSettingOpen((open) => !open)}
                 aria-expanded={isSettingOpen}
-                aria-label="Settings"
+                aria-label={t('header.settings')}
                 className="rounded-lg border border-slate-300 bg-rose-200 px-4 py-2 transition hover:bg-rose-300
                 dark:border-white/20 dark:bg-blue-700 dark:hover:bg-blue-700
                 papyrus:border-border papyrus:bg-surface papyrus:hover:bg-raised"

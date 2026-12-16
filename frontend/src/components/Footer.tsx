@@ -35,7 +35,7 @@ function Footer() {
             href="https://instagram.com/"
             target="_blank"
             rel="noreferrer"
-            aria-label="Github"
+            aria-label="Instagram"
             className="text-nav transition hover:-translate-y-1 hover:text-nav-active"
           >
             <FaInstagram size={24} />
@@ -45,7 +45,7 @@ function Footer() {
             href="https://discord.com/"
             target="_blank"
             rel="noreferrer"
-            aria-label="Github"
+            aria-label="Discord"
             className="text-nav transition hover:-translate-y-1 hover:text-nav-active"
           >
             <FaDiscord size={24} />
@@ -53,7 +53,7 @@ function Footer() {
         </div>
 
         <nav
-          aria-label="Liens légaux"
+          aria-label={t('footer.legal_links')}
           className="flex flex-wrap justify-center gap-5 text-sm"
         >
           <Link to="/privacy" className="transition hover:text-nav-active">
